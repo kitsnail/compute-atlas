@@ -28,3 +28,10 @@ body:
       label: 读者与中心问题(仅内容页)
     validations:
       required: false
+  - type: textarea
+    id: logic
+    attributes:
+      label: 逻辑线与枢纽(仅内容页)
+      description: 缺口链、选型对比、时间顺序三选一,并写出贯穿全页的枢纽概念。
+    validations:
+      required: false
