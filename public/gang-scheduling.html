@@ -6,157 +6,191 @@
 <title>Gang 调度:为什么训练任务要么全部启动,要么都不启动</title>
 <meta name="description" content="分布式训练的一组 Pod 必须同时调度;默认的逐 Pod 调度会让部分 Pod 占着资源干等,gang 调度把它们当作一个整体处理。">
 <style>
-:root {
-  color-scheme: light dark;
-  --bg: #fcfcfb;
-  --fg: #1c1c1e;
-  --muted: #6a6a70;
-  --line: #e2e2dd;
-  --accent: #0b5cad;
-  --code-bg: #f1f1ee;
-  --measure: 40rem;
-  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
-    "Hiragino Sans GB", "Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif;
-  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+/* 站点样式。版式沿用 chip-to-cluster/src/shared/base.css,删除未用的页型样式。
+   全部系统字体,不引外部资源;样式在构建时内联。 */
+:root{
+  --ink:#0f172a; --body:#334155; --muted:#56647a; --faint:#5d6c81;
+  --line:#e2e8f0; --bg:#f6f8fb; --card:#ffffff;
+  --indigo:#4f46e5; --indigo-bg:#eef2ff; --indigo-line:#c7d2fe;
+  --teal:#0d9488; --teal-bg:#f0fdfa; --teal-line:#99f6e4;
+  --amber:#b45309; --amber-bg:#fffbeb; --amber-line:#fcd34d;
+  --rose:#be123c; --rose-bg:#fff1f2; --rose-line:#fecdd3;
+  --mono:'SF Mono',ui-monospace,Menlo,Consolas,'Liberation Mono',monospace;
 }
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #161618;
-    --fg: #e8e8e6;
-    --muted: #9a9aa2;
-    --line: #33333a;
-    --accent: #7db4f0;
-    --code-bg: #232327;
-  }
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--bg); color:var(--body);
+  font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC',sans-serif;
+  font-size:15px; line-height:1.75;
 }
+main{display:block}
+.wrap{max-width:1080px; margin:0 auto; padding:0 20px}
 
-* { box-sizing: border-box; }
+/* 页顶返回入口 */
+.topbar{background:var(--bg); border-bottom:1px solid var(--line)}
+.topbar .wrap{padding-top:9px; padding-bottom:9px}
+.backlink{display:inline-block; font-size:13px; color:var(--muted); text-decoration:none; padding:2px 10px 2px 8px; border:1px solid var(--line); border-radius:999px; background:#fff}
+.backlink::before{content:"←"; margin-right:6px}
+.backlink:hover{color:var(--indigo); border-color:var(--indigo-line)}
 
-body {
-  margin: 0;
-  padding: 3.5rem 1.35rem 5.5rem;
-  background: var(--bg);
-  color: var(--fg);
-  font: 17px/1.85 var(--sans);
-  -webkit-text-size-adjust: 100%;
-  text-rendering: optimizeLegibility;
-}
+/* 顶部 */
+.hero{background:linear-gradient(160deg,#1e1b4b 0%,#312e81 58%,#0f766e 100%); color:#e2e8f0; padding:42px 0 34px}
+.kicker{font-size:12.5px; letter-spacing:.16em; color:#a5b4fc; margin:0 0 10px}
+.hero h1{font-size:29px; line-height:1.35; margin:0 0 10px; color:#fff; font-weight:700; max-width:34em; text-wrap:balance}
+.hero .sub{margin:0 0 22px; color:#c7d2fe; font-size:14.5px; max-width:78ch}
+.verdict{background:rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.22); border-radius:12px; padding:14px 18px}
+.verdict p{margin:0}
+.verdict b{color:#fff}
+.verdict .tag{display:inline-block; font-size:12px; color:#0f172a; background:#5eead4; border-radius:999px; padding:1px 10px; margin-right:10px; font-weight:700}
 
-main { max-width: var(--measure); margin: 0 auto; }
+/* 版块 */
+.sec{padding:38px 0 6px}
+.sec .label{font-size:12px; letter-spacing:.14em; color:var(--faint); margin:0 0 6px}
+.sec h2{font-size:22px; color:var(--ink); margin:0 0 8px; line-height:1.4}
+.sec .lead{margin:0 0 20px; color:var(--body); font-size:15px; max-width:80ch}
+.sec h3{font-size:16px; color:var(--ink); margin:26px 0 10px}
+p{margin:0 0 12px}
+a{color:var(--indigo)}
+strong{color:var(--ink)}
+code{font-family:var(--mono); font-size:.88em; background:#f1f5f9; border:1px solid var(--line); border-radius:4px; padding:1px 5px; color:#0f172a; overflow-wrap:break-word}
+sup.ref{margin-left:.12em; font-size:.72em; line-height:0}
+sup.ref a{color:var(--indigo); text-decoration:none}
 
-::selection { background: color-mix(in srgb, var(--accent) 25%, transparent); }
+/* 卡片 / 标记 */
+.grid{display:grid; gap:14px}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+@media (max-width:820px){.g3{grid-template-columns:1fr} .g2{grid-template-columns:1fr}}
+.card{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 18px}
+.card h3,.card h4{margin:0 0 6px; font-size:15px; color:var(--ink)}
+.card p:last-child{margin-bottom:0}
+.card .n{display:inline-block; font-family:var(--mono); font-size:11.5px; color:var(--indigo); background:var(--indigo-bg); border-radius:4px; padding:0 6px; margin-right:8px}
+.card.teal{border-color:var(--teal-line); background:var(--teal-bg)}
+.card.warn{border-color:var(--amber-line); background:var(--amber-bg)}
+.card.grey{background:#fbfcfe}
 
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+/* 提示块 */
+.callout{border-left:4px solid var(--indigo); background:var(--indigo-bg); border-radius:0 10px 10px 0; padding:14px 18px; margin:0 0 16px}
+.callout.warn{border-color:var(--amber); background:var(--amber-bg)}
+.callout.danger{border-color:var(--rose); background:var(--rose-bg)}
+.callout.teal{border-color:var(--teal); background:var(--teal-bg)}
+.callout .t{font-weight:700; color:var(--ink); margin:0 0 6px}
+.callout p:last-child{margin-bottom:0}
+.takeaway{display:flex; gap:12px; align-items:baseline; background:var(--indigo-bg); border:1px solid var(--indigo-line); border-left:4px solid var(--indigo); border-radius:0 10px 10px 0; padding:11px 16px; margin:0 0 18px; font-size:14.5px; color:var(--ink)}
+.takeaway b{color:var(--indigo); white-space:nowrap; font-size:13px; letter-spacing:.02em}
 
-a { color: var(--accent); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
-a:hover { text-decoration-thickness: 2px; }
+/* 表格 */
+.tbl{width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line); border-radius:12px; overflow:hidden; font-size:13.5px; margin:0 0 16px}
+.tbl th{background:#f1f5f9; color:var(--ink); text-align:left; font-weight:700; padding:10px 12px; border-bottom:1px solid var(--line); white-space:nowrap}
+.tbl td{padding:10px 12px; border-bottom:1px solid #eef2f7; vertical-align:top}
+.tbl tr:last-child td{border-bottom:0}
+.tbl tbody tr:nth-child(even){background:#fcfdfe}
+.tbl code{white-space:nowrap}
+@media (max-width:820px){.tbl{display:block; overflow-x:auto}}
 
-h1 {
-  margin: 0.2rem 0 1rem;
-  font-size: clamp(1.55rem, 4.4vw, 2rem);
-  line-height: 1.32;
-  letter-spacing: -0.015em;
-  text-wrap: balance;
-}
+/* 页脚 */
+footer{margin-top:46px; padding:20px 0 64px; border-top:1px solid var(--line); font-size:13px; color:var(--muted)}
+footer a{color:var(--muted)}
+footer h4{color:var(--ink); font-size:13.5px; margin:16px 0 6px}
+footer h4:first-child{margin-top:0}
+footer ul{margin:0 0 10px; padding-left:20px}
+footer li{margin:0 0 3px}
+footer code{font-size:12.5px}
 
-h2 {
-  margin: 2.9rem 0 0.7rem;
-  font-size: 1.16rem;
-  line-height: 1.55;
-  letter-spacing: 0.005em;
-}
+/* 入口页 */
+ul.index{list-style:none; margin:0; padding:0}
+ul.index li{height:100%}
+ul.index a{font-weight:700; color:var(--ink); text-decoration:none}
+ul.index a:hover{color:var(--indigo); text-decoration:underline}
+ul.index p{margin:6px 0 0; color:var(--muted); font-size:13.5px}
 
-p { margin: 1rem 0; text-wrap: pretty; }
+/* 404 */
+.notfound{padding-top:12vh; text-align:center}
+.notfound h1{font-size:24px; color:var(--ink); margin:0 0 8px}
 
-.lede { color: color-mix(in srgb, var(--fg) 88%, var(--muted)); }
-
-.crumb {
-  margin: 0 0 2.2rem;
-  font-size: 0.82rem;
-  letter-spacing: 0.08em;
-  color: var(--muted);
-}
-
-.crumb a { color: inherit; text-decoration: none; }
-.crumb a:hover { color: var(--accent); text-decoration: underline; }
-
-code {
-  padding: 0.1em 0.34em;
-  border-radius: 4px;
-  background: var(--code-bg);
-  font-family: var(--mono);
-  font-size: 0.86em;
-  overflow-wrap: anywhere;
-}
-
-sup.ref { margin-left: 0.16em; font-size: 0.68em; line-height: 0; }
-sup.ref a { color: var(--muted); text-decoration: none; font-variant-numeric: tabular-nums; }
-sup.ref a:hover { color: var(--accent); text-decoration: underline; }
-
-footer {
-  margin-top: 4.2rem;
-  padding-top: 1.3rem;
-  border-top: 1px solid var(--line);
-  font-size: 0.86rem;
-  line-height: 1.7;
-  color: var(--muted);
-}
-
-footer ol { margin: 0.5rem 0 0; padding-left: 1.3rem; }
-footer li { margin: 0.55rem 0; }
-footer li::marker { color: var(--muted); }
-footer code { font-size: 0.92em; }
-footer .note { margin-top: 1.1rem; }
-
-ul.index { margin: 2rem 0 0; padding: 0; list-style: none; }
-ul.index li { padding: 1.05rem 0; border-bottom: 1px solid var(--line); }
-ul.index li:last-child { border-bottom: 0; }
-ul.index a { font-weight: 600; font-size: 1.02rem; text-decoration: none; }
-ul.index a:hover { text-decoration: underline; }
-ul.index p { margin: 0.3rem 0 0; font-size: 0.9rem; color: var(--muted); }
-
-main:has(> .back) { padding-top: 14vh; text-align: center; }
-main:has(> .back) h1 { margin-bottom: 0.6rem; }
-
-@media (max-width: 30rem) {
-  body { padding: 2.4rem 1.1rem 4rem; }
-}
-
-@media print {
-  :root { --bg: #fff; --fg: #000; --muted: #444; --accent: #000; --code-bg: #f4f4f4; }
-  body { padding: 0; font-size: 11pt; }
-  footer { break-inside: avoid; }
+@media print{
+  body{background:#fff; font-size:10.5pt}
+  .topbar,.hero{background:#fff; color:#000; border-bottom:1px solid #ccc}
+  .hero h1,.hero .sub,.kicker{color:#000}
+  .verdict{border-color:#999}
+  footer{break-inside:avoid}
 }
 </style>
 </head>
 <body>
 <main>
-<p class="crumb"><a href="index">compute-atlas</a></p>
+<div class="topbar"><div class="wrap"><a class="backlink" href="index">返回入口</a></div></div>
 
-<h1>Gang 调度:为什么训练任务要么全部启动,要么都不启动</h1>
+<section class="hero">
+  <div class="wrap">
+    <p class="kicker">调度</p>
+    <h1>Gang 调度:为什么训练任务要么全部启动,要么都不启动</h1>
+    <p class="sub">分布式训练的十几二十个 worker 必须同时到齐才有意义。读完这一页,你能说清默认调度在哪一步把人卡住、为什么"先上一半"等于白占 GPU,以及 Kueue 与降级后的行为差在哪。</p>
+    <div class="verdict">
+      <p><span class="tag">一句话</span>gang 调度把一组 Pod 当成一个整体交给调度器裁决,而不是让它们各自去抢节点。它要换掉的,正是默认的逐 Pod 隔离调度。</p>
+    </div>
+  </div>
+</section>
 
-<p class="lede">分布式训练通常由一组 Pod 协同完成,例如一个 job 拆成若干 worker。<strong>只要其中一部分 Pod 启动不了,已经启动的那部分就占着 GPU 空等</strong>,训练迟迟开始不了。Gang 调度要解决的就是这一组 Pod 的"全有或全无"。</p>
+<section class="sec">
+  <div class="wrap">
+    <p class="label">PROBLEM</p>
+    <h2>逐 Pod 调度卡在哪里</h2>
+    <p class="lead">调度器默认一次只看一个 Pod,独立决定它放到哪个节点<sup class="ref"><a href="#src-1">1</a></sup>。单个 Pod 这么调度没有问题,一组要协同的 Pod 就会出事。</p>
+    <p>先拿到资源的 Pod 不会让位:它们占着节点,组里剩下的 Pod 一直等不到位置,整组仍然开不了工。等得越久,已经起来的那些 GPU 就空转得越久。</p>
+    <div class="callout warn">
+      <p class="t">先上一半,等于白占</p>
+      <p>一半的 worker 拿到了卡也跑不起来,却把节点锁住,让别的任务也排不进来。集群看起来满的,产出却是零。</p>
+    </div>
+    <p>KEP-4671 给出的定义正是冲着这一点:调度器要把一组 Pod 作为整体处理,而不是沿用逐个隔离的方式。</p>
+  </div>
+</section>
 
-<h2>逐 Pod 调度卡在哪里</h2>
-<p>调度器默认一次只看一个 Pod,独立决定它放到哪个节点<sup class="ref"><a href="#src-1">1</a></sup>。KEP-4671 要求把一组 Pod 作为整体处理,而不是沿用这种逐个隔离的方式。</p>
-<p>问题是先拿到资源的 Pod 不会让位:它们占着节点,组里剩下的 Pod 一直等不到位置,整组仍无法开始训练。gang 调度改为先把这一组的资源凑齐,凑齐之后才一起启动。</p>
+<section class="sec">
+  <div class="wrap">
+    <p class="label">MECHANISM</p>
+    <h2>两种做法,差在“谁在哪一步裁决”</h2>
+    <p class="lead">差别不在调度算法,而在把“这一组要么全给、要么都不给”的判断放在哪个环节。放的位置不同,能管住的边界也不同。</p>
+    <table class="tbl">
+      <thead><tr><th>做法</th><th>谁裁决</th><th>另一半 Pod 的去向</th></tr></thead>
+      <tbody>
+        <tr><td>逐 Pod 绑定(默认)</td><td>kube-scheduler,每个 Pod 各自决定</td><td>先抢到节点的留在原地占着,其余持续等待</td></tr>
+        <tr><td>整体准入(Kueue)</td><td>Kueue 在创建 Pod 之前,以 Workload 为单位</td><td>整组不被准入时一起等,不产生半启动</td></tr>
+      </tbody>
+    </table>
+    <div class="card teal">
+      <h3><span class="n">Kueue</span>Workload 是准入的单位</h3>
+      <p>Kueue 不替代 kube-scheduler 的逐 Pod 绑定,它在更前面决定一组工作是否准入<sup class="ref"><a href="#src-2">2</a></sup>。在 Kueue 中,准入的单位是 Workload:一整组 Pod 构成一个 Workload,一起被准入,或者一起等待。</p>
+    </div>
+  </div>
+</section>
 
-<h2>Kueue 的做法:按 Workload 整体准入</h2>
-<p>Kueue 不替代 kube-scheduler 的逐 Pod 绑定,它在更前面决定一组工作是否准入<sup class="ref"><a href="#src-2">2</a></sup>。在 Kueue 中,准入的单位是 Workload:一整组 Pod 构成一个 Workload,一起被准入,或者一起等待。</p>
+<section class="sec">
+  <div class="wrap">
+    <p class="label">DEGRADATION</p>
+    <h2>降级之后,保证就没了</h2>
+    <p>这套保证依赖 PodGroup 对象。功能一旦降级,调度器恢复逐 Pod 调度,并忽略 PodGroup 的存在<sup class="ref"><a href="#src-3">3</a></sup>。</p>
+    <div class="callout danger">
+      <p class="t">降级后面临的和降级前一样</p>
+      <p>组内 Pod 又会被单独调度,半启动重新出现。用到整组保证的地方,需要知道集群此刻是不是在降级状态。</p>
+    </div>
+  </div>
+</section>
 
-<h2>降级之后</h2>
-<p>这套保证依赖 PodGroup 对象。功能一旦降级,调度器就恢复逐 Pod 调度,并忽略 PodGroup 的存在<sup class="ref"><a href="#src-3">3</a></sup>。降级之后,组内 Pod 又会被单独调度,整组一起启动的保证不再成立。</p>
-
-<footer>
-<p>来源</p>
-<ol>
-<li id="src-1">Kubernetes Enhancements,KEP-4671 Gang Scheduling。<a href="https://github.com/kubernetes/enhancements/blob/master/keps/sig-scheduling/4671-gang-scheduling/README.md">原文</a> <code>evidence/gang-scheduling.toml#kep-pod-by-pod</code></li>
-<li id="src-2">Kueue 文档,Concepts / Workload。<a href="https://kueue.sigs.k8s.io/docs/concepts/workload/">原文</a> <code>evidence/gang-scheduling.toml#kueue-unit-of-admission</code></li>
-<li id="src-3">KEP-4671 降级说明。<a href="https://github.com/kubernetes/enhancements/blob/master/keps/sig-scheduling/4671-gang-scheduling/README.md">原文</a> <code>evidence/gang-scheduling.toml#kep-revert-one-pod</code></li>
-</ol>
-<p class="note">Volcano 的页面对 gang 只有术语介绍,未给出 minMember 语义的原文,本页暂不收录。</p>
-</footer>
+<section class="sec">
+  <div class="wrap">
+    <footer>
+      <h4>来源与口径</h4>
+      <ul>
+        <li>以下资料均为 2026-12-01 取用。</li>
+        <li id="src-1">Kubernetes Enhancements,《KEP-4671 Gang Scheduling》:支撑 gang 调度要求把一组 Pod 作为整体、而非逐 Pod 隔离处理的定义。<a href="https://github.com/kubernetes/enhancements/blob/master/keps/sig-scheduling/4671-gang-scheduling/README.md">原文</a> <code>evidence/gang-scheduling.toml#kep-pod-by-pod</code></li>
+        <li id="src-2">Kueue 文档,《Concepts / Workload》:支撑 Workload 是 Kueue 的准入单位。<a href="https://kueue.sigs.k8s.io/docs/concepts/workload/">原文</a> <code>evidence/gang-scheduling.toml#kueue-unit-of-admission</code></li>
+        <li id="src-3">同上 KEP-4671 的降级说明:支撑降级后恢复逐 Pod 调度、忽略 PodGroup。<a href="https://github.com/kubernetes/enhancements/blob/master/keps/sig-scheduling/4671-gang-scheduling/README.md">原文</a> <code>evidence/gang-scheduling.toml#kep-revert-one-pod</code></li>
+        <li>Volcano 的页面对 gang 只有术语介绍,未给出 minMember 语义的原文;本页暂不收录,对比表里的 Kueue 一行也不代表两家等价。</li>
+      </ul>
+    </footer>
+  </div>
+</section>
 </main>
 </body>
 </html>
