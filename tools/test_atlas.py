@@ -1,3 +1,4 @@
+import hashlib
 import http.server
 import tempfile
 import threading
@@ -118,6 +119,72 @@ class EvidenceTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             self.assertTrue(evidence.check({"a": page()}, d))
             self.assertEqual(evidence.check({"a": page(status="draft")}, d), [])
+
+
+class EvidenceToolsTest(unittest.TestCase):
+    def setUp(self):
+        body = {"text": b"hello world, gang scheduling"}
+
+        class H(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                if self.path == "/missing":
+                    self.send_response(404)
+                    self.end_headers()
+                    return
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(body["text"])
+
+            def log_message(self, *a):
+                pass
+
+        self.body = body
+        self.srv = http.server.HTTPServer(("127.0.0.1", 0), H)
+        threading.Thread(target=self.srv.serve_forever, daemon=True).start()
+        self.base = f"http://127.0.0.1:{self.srv.server_port}"
+
+    def tearDown(self):
+        self.srv.shutdown()
+
+    def test_fetch_writes_cache_and_digest(self):
+        with tempfile.TemporaryDirectory() as d:
+            dest = Path(d, "x.html")
+            status, data, digest = evidence.fetch_url(self.base + "/doc", dest)
+            self.assertEqual(status, 200)
+            self.assertEqual(data, self.body["text"])
+            self.assertEqual(digest, hashlib.sha256(self.body["text"]).hexdigest())
+            self.assertEqual(dest.read_bytes(), self.body["text"])
+            self.assertEqual(evidence.fetch_url(self.base + "/missing", None)[0], 404)
+
+    def test_excerpt_hits_or_misses(self):
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d, "x.html")
+            f.write_bytes(self.body["text"])
+            self.assertIn("hello", evidence.excerpt(f, "hello"))
+            self.assertIsNone(evidence.excerpt(f, "nope"))
+
+    def test_excerpt_ignores_inline_markup_and_json_escapes(self):
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d, "x.html")
+            f.write_text('said "a <a href=/x>workload</a> is the unit of admission\\n'
+                         'in Kueue"', encoding="utf-8")
+            hit = evidence.excerpt(f, "a workload is the unit of admission in Kueue")
+            self.assertIsNotNone(hit)
+            self.assertIn("workload", hit)
+
+    def test_verify_reports_drift_and_missing_quote(self):
+        with tempfile.TemporaryDirectory() as d:
+            ev = Path(d, "ev")
+            ev.mkdir()
+            digest = hashlib.sha256(self.body["text"]).hexdigest()
+            (ev / "a.toml").write_text(
+                '[[source]]\nid = "s"\nurl = "%s/doc"\nversion = "v"\nfetched = "2026-12-01"\nsha256 = "%s"\n'
+                '[[claim]]\nid = "c"\ntext = "t"\nkind = "official"\nsource = "s"\nquote = "hello"\nverified = "supported"\n'
+                % (self.base, digest), encoding="utf-8")
+            self.assertEqual(evidence.verify(ev, Path(d, "cache")), [])
+            self.body["text"] = b"goodbye world"
+            errs = evidence.verify(ev, Path(d, "cache"))
+            self.assertEqual(len(errs), 2, errs)
 
 
 class BuildTest(unittest.TestCase):

@@ -1,5 +1,10 @@
-"""证据层校验(D-006):evidence/<页名>.toml。"""
+"""证据层:取证、摘录、核对与校验(D-006)。原文只落 gitignore 的 `.cache/`。"""
+import hashlib
+import html
+import re
 import tomllib
+import urllib.error
+import urllib.request
 from pathlib import Path
 
 from guards import footer_links
@@ -13,6 +18,90 @@ VERIFIED = ("supported", "unsupported", "pending")
 
 def _blank(v):
     return not isinstance(v, str) or not v.strip()
+
+
+# ---- 取证:直连抓取,原文落缓存,返回哈希供记录 ----
+
+UA = "compute-atlas-evidence/1"
+
+
+def fetch_url(url, dest=None):
+    """直连(不走代理),自有 UA。返回 (状态码, 字节, sha256);dest 非空时落盘。"""
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    req = urllib.request.Request(url, headers={"User-Agent": UA})
+    try:
+        with opener.open(req, timeout=30) as r:
+            status, data = r.status, r.read()
+    except urllib.error.HTTPError as e:
+        status, data = e.code, e.read()
+    digest = hashlib.sha256(data).hexdigest()
+    if dest is not None:
+        dest = Path(dest)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(data)
+    return status, data, digest
+
+
+def cache_file(cache_dir, url):
+    """同一 URL 固定落同一个缓存文件,重抓覆盖。"""
+    return Path(cache_dir) / (hashlib.sha256(url.encode()).hexdigest()[:16] + ".html")
+
+
+# ---- 摘录:必须在原文里逐字命中(忽略行内标记与空白差异) ----
+
+def plain(raw):
+    """原文转可比文本:去标签、解实体、还原 JSON 转义、合并空白。
+
+    行内 `<a>`/`<code>` 会把句子劈开,GitHub 又把正文塞进 JSON(`\\u003c`、`\\n`),
+    直接 find 会假阴性;比对前两边都归一。
+    """
+    raw = raw.replace("\\u003c", "<").replace("\\u003e", ">").replace("\\n", " ")
+    raw = re.sub(r"<[^>]+>", " ", raw)
+    return re.sub(r"\s+", " ", html.unescape(raw)).strip()
+
+
+def excerpt(path, text):
+    """在原文里定位摘录,命中返回上下文,未命中返回 None。"""
+    body = plain(Path(path).read_text(encoding="utf-8", errors="replace"))
+    q = re.sub(r"\s+", " ", text).strip()
+    pos = body.find(q)
+    if pos < 0:
+        return None
+    return body[max(0, pos - 60):pos + len(q) + 60]
+
+
+# ---- 核对:重抓并与记录的哈希、摘录比对 ----
+
+def verify(evidence_dir, cache_dir):
+    errs = []
+    fetched = {}
+    for f in sorted(Path(evidence_dir).glob("*.toml")):
+        try:
+            data = tomllib.loads(f.read_text(encoding="utf-8"))
+        except tomllib.TOMLDecodeError as e:
+            errs.append(f"evidence/{f.stem}: 不是合法 TOML:{e}")
+            continue
+        sources = {s.get("id"): s for s in data.get("source", [])}
+        for c in data.get("claim", []):
+            s = sources.get(c.get("source"))
+            if not s or _blank(s.get("url")):
+                continue
+            url = s["url"]
+            name = f"evidence/{f.stem}#{c.get('id', '?')}"
+            if url not in fetched:
+                fetched[url] = fetch_url(url, cache_file(cache_dir, url))
+            status, raw, digest = fetched[url]
+            if status != 200:
+                errs.append(f"{name}: source 返回 {status}")
+                continue
+            want = s.get("sha256")
+            if not _blank(want) and want != digest:
+                errs.append(f"{name}: source 内容已变 {want} → {digest}")
+            quote = c.get("quote")
+            if not _blank(quote) and re.sub(r"\s+", " ", quote).strip() not in plain(
+                    raw.decode("utf-8", errors="replace")):
+                errs.append(f"{name}: 原文里已找不到摘录")
+    return errs
 
 
 def check_file(name, data, page):

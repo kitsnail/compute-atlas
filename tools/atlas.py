@@ -53,10 +53,39 @@ def cmd_build(args):
     return 0
 
 
+EVIDENCE_USAGE = "用法: evidence check|fetch URL|excerpt FILE TEXT|verify"
+
+
 def cmd_evidence(args):
-    if args[:1] == ["check"]:
+    if not args:
+        print(EVIDENCE_USAGE)
+        return 2
+    sub, rest = args[0], args[1:]
+    if sub == "check" and not rest:
         return cmd_check([])
-    print("用法: evidence check(取证、摘录等子命令随首个取证任务加入)")
+    if sub == "fetch" and len(rest) == 1:
+        cache = ROOT / ".cache" / "evidence"
+        dest = evidence_mod.cache_file(cache, rest[0])
+        status, _data, digest = evidence_mod.fetch_url(rest[0], dest)
+        print(f"{status} sha256 {digest}")
+        print(f"cache: {dest.relative_to(ROOT)}")
+        return 0 if status == 200 else 1
+    if sub == "excerpt" and len(rest) == 2:
+        hit = evidence_mod.excerpt(rest[0], rest[1])
+        if hit is None:
+            print("未找到摘录")
+            return 1
+        print(hit)
+        return 0
+    if sub == "verify" and not rest:
+        errs = evidence_mod.verify(ROOT / "evidence", ROOT / ".cache" / "evidence")
+        for e in errs:
+            print(f"FAIL {e}")
+        if errs:
+            return 1
+        print("ok: 摘录与哈希一致")
+        return 0
+    print(EVIDENCE_USAGE)
     return 2
 
 
