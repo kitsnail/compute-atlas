@@ -114,9 +114,23 @@ class EvidenceTest(unittest.TestCase):
         p = page(body='<footer><a href="https://other/z">z</a></footer>')
         self.assertTrue(evidence.check_file("a", GOOD, p))
 
-    def test_partial_allowed_when_not_cited(self):
+    def test_partial_allowed_when_unused(self):
         data = {"source": GOOD["source"], "claim": [dict(GOOD["claim"][0], verified="partial")]}
-        self.assertEqual(evidence.check_file("a", data, page(body="<p>无引用</p>")), [])
+        self.assertEqual(evidence.check_file("a", data, page(body="<p>无依据</p>")), [])
+
+    def test_used_claim_must_be_supported(self):
+        data = {"source": GOOD["source"], "claim": [dict(GOOD["claim"][0], verified="partial", used_by=["a"])]}
+        self.assertTrue(evidence.check_file("a", data, page(), {"a": page()}))
+
+    def test_used_by_must_name_existing_page(self):
+        data = {"source": GOOD["source"], "claim": [dict(GOOD["claim"][0], used_by=["ghost"])]}
+        self.assertTrue(evidence.check_file("a", data, page(), {"a": page()}))
+        data["claim"][0]["used_by"] = ["a"]
+        self.assertEqual(evidence.check_file("a", data, page(), {"a": page()}), [])
+
+    def test_used_by_must_be_list_of_names(self):
+        data = {"source": GOOD["source"], "claim": [dict(GOOD["claim"][0], used_by="a")]}
+        self.assertTrue(evidence.check_file("a", data, page()))
 
     def test_evidence_may_precede_page_and_is_checked_as_draft(self):
         toml = (

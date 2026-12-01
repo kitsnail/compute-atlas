@@ -61,6 +61,7 @@ kind = "measured"
 source = "llama3-paper"
 quote = "During a 54-day snapshot period of pre-training, we experienced a total of 466 job interruptions."
 verified = "supported"
+used_by = ["failure-recovery"]
 
 [[claim]]
 id = "llama3-unexpected-419"
@@ -69,6 +70,7 @@ kind = "measured"
 source = "llama3-paper"
 quote = "The remaining 419 were unexpected interruptions"
 verified = "supported"
+used_by = ["failure-recovery"]
 
 [[claim]]
 id = "llama3-hw-share"
@@ -77,6 +79,7 @@ kind = "measured"
 source = "llama3-paper"
 quote = "Approximately 78% of the unexpected interruptions are attributed to confirmed hardware issues, such as GPU or host component failures, or suspected hardware-related issues like silent data corruption and unplanned individual host maintenance events."
 verified = "supported"
+used_by = ["failure-recovery"]
 
 [[claim]]
 id = "llama3-gpu-587"
@@ -101,6 +104,7 @@ kind = "official"
 source = "llama3-paper"
 quote = "the synchronous nature of training makes it less fault-tolerant—a single GPU failure may require a restart of the entire job."
 verified = "supported"
+used_by = ["failure-recovery"]
 
 [[claim]]
 id = "bloom-lost-7h"
@@ -109,6 +113,7 @@ kind = "measured"
 source = "bloom-chronicles"
 quote = "we lost 7.3h of work, it failed 2 iterations before checkpoint saving time"
 verified = "supported"
+used_by = ["failure-recovery"]
 
 [[claim]]
 id = "llama3-ckpt-tradeoff"
@@ -117,6 +122,7 @@ kind = "official"
 source = "llama3-paper"
 quote = "We aim to minimize GPU pause time during checkpointing and increase checkpoint frequency to reduce the amount of lost work after a recovery."
 verified = "supported"
+used_by = ["failure-recovery"]
 
 [[claim]]
 id = "bloom-ckpt-cost"
@@ -125,6 +131,7 @@ kind = "measured"
 source = "bloom-chronicles"
 quote = "With 2.3TB checkpoint size and 40 secs to save a checkpoint we don't want to do it too often."
 verified = "supported"
+used_by = ["failure-recovery"]
 
 [[claim]]
 id = "bloom-ckpt-interval"
@@ -133,6 +140,7 @@ kind = "measured"
 source = "bloom-chronicles"
 quote = "so now with 100 iterations per checkpoint we would lose at most 3h."
 verified = "supported"
+used_by = ["failure-recovery"]
 
 [[claim]]
 id = "bytecheckpoint-uniform-failure"
@@ -149,6 +157,7 @@ kind = "measured"
 source = "opt-27pct"
 quote = "The vast majority of restarts have been due to hardware failures"
 verified = "supported"
+used_by = ["failure-recovery"]
 
 [[claim]]
 id = "opt-buffer-nodes"
@@ -157,6 +166,7 @@ kind = "measured"
 source = "opt-27pct"
 quote = "to replace a bad node with once it goes down with ECC errors"
 verified = "supported"
+used_by = ["failure-recovery"]
 
 [[claim]]
 id = "opt-replace-hours"
@@ -165,6 +175,7 @@ kind = "measured"
 source = "opt-27pct"
 quote = "Replacement through the cloud interface can take hours for a single machine"
 verified = "supported"
+used_by = ["failure-recovery"]
 
 [[claim]]
 id = "xid-ecc-meaning"
@@ -173,6 +184,7 @@ kind = "official"
 source = "nvidia-xid"
 quote = "Xid94 represents consumption of poisoned memory; Xid 48 represents ECC/DBE errors"
 verified = "supported"
+used_by = ["failure-recovery"]
 
 [[claim]]
 id = "xid-drain-reset-state"
@@ -181,6 +193,7 @@ kind = "official"
 source = "nvidia-xid"
 quote = "After job drain GPU is put to \"reset required \" state so no new jobs can be launched."
 verified = "supported"
+used_by = ["failure-recovery"]
 
 [[claim]]
 id = "pytorch-monitored-barrier"
@@ -189,6 +202,7 @@ kind = "official"
 source = "pytorch-distributed"
 quote = "fails with helpful information about which rank may be faulty when crashing"
 verified = "supported"
+used_by = ["failure-recovery"]
 
 [[claim]]
 id = "acme-prompt-diagnosis"
@@ -197,6 +211,7 @@ kind = "measured"
 source = "acme-characterization"
 quote = "prompt diagnosis and recovery from these failures are crucial to enhance training efficiency."
 verified = "supported"
+used_by = ["failure-recovery"]
 
 [[claim]]
 id = "meta-large-jobs-failures"
@@ -205,6 +220,7 @@ kind = "measured"
 source = "meta-reliability"
 quote = "we expect infrastructure failures to impact large jobs, which are rare by absolute number of jobs but occupy significant runtime resources"
 verified = "supported"
+used_by = ["failure-recovery"]
 
 [[claim]]
 id = "acme-infra-failures-large-jobs"
