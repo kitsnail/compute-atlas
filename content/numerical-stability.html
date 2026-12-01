@@ -1,0 +1,96 @@
+<!--atlas
+title = "loss 尖峰可能不报错,只在指标上露出;PaLM 与 OPT 的做法是回到检查点并跳过一段数据"
+status = "draft"
+summary = "训练中的 loss 尖峰与数值错误往往不报错,先在 loss 与梯度范数上出现。已记录的应对是回到尖峰前的检查点,并跳过一段数据批次。"
+-->
+<div class="topbar"><div class="wrap"><a class="backlink" href="index">返回入口</a></div></div>
+
+<section class="hero">
+  <div class="wrap">
+    <p class="kicker">数值稳定</p>
+    <h1>loss 尖峰可能不报错,只在指标上露出;PaLM 与 OPT 的做法是回到检查点并跳过一段数据</h1>
+    <p class="sub">读完你能说清:尖峰为什么先出现在指标上,BF16 下的一类数值错误为什么能在训练中悄悄存在,以及两份训练记录各自采用了哪一种恢复动作、效果如何。</p>
+    <div class="verdict">
+      <p><span class="tag">一句话</span>数值错误未必触发任何报错,它先体现为 loss 尖峰或梯度范数异常。已有记录的应对是从尖峰前的检查点重启,并跳过一段数据批次;这两份记录都是单一项目的经验,不能外推为通用做法。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="label">SYMPTOM</p>
+    <h2>尖峰的出现没有规律:间隔不固定,可能出现在训练后期,小模型上未必见到</h2>
+    <p class="lead">PaLM 的训练记录描述了 loss 尖峰的形态。尖峰的间隔高度不规则,有时出现在训练的后期,在较小模型的训练中没有观察到。<span class="tag">单一来源</span></p>
+    <p>不规则意味着没有固定的周期可以用来预判。</p>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="label">SILENT</p>
+    <h2>数值错误可以在训练中不影响模型,只到合并或导出时才暴露</h2>
+    <p class="lead">BLOOM 的训练记录中,一处 BF16 优化器的缺陷使各 TP rank 的 layer norm 权重与偏置逐渐不同步。<span class="tag">单项目记录</span></p>
+    <p>该缺陷的原因是 BF16Optimizer 在 TP rank 大于 1 时没有裁剪梯度。记录称,训练过程中它不影响模型,因为每个 TP rank 只学习自己的权重;但训练结束后要把 4 个 TP rank 合并为 1 个,此时无论选用其中一个还是取平均,模型正确性都会受影响。</p>
+    <div class="callout warn">
+      <p class="t">训练中一切正常,问题在合并时才出现</p>
+      <p>这类错误在训练期间不影响模型,代价推迟到合并那一步。记录还称,同样的问题早于 BF16 训练方式,在所有 104B 检查点中都能发现。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="label">SPIKE</p>
+    <h2>尖峰在指标上可见:BLOOM 的首次 lm loss 尖峰约 30 次迭代内恢复</h2>
+    <p class="lead">指标层面的症状是 loss 突然抬升。BLOOM 记录中首次出现的 lm loss 尖峰,约 30 次迭代后恢复。<span class="tag">单项目记录</span></p>
+    <p>这次尖峰在约 30 次迭代内恢复,训练没有因此停下。其他项目的重启记录见下一节。</p>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="label">RESTART</p>
+    <h2>OPT-175B 的重启会在数百次更新内再次爆炸,说明只重启并不能消除根源</h2>
+    <p class="lead">OPT-175B 的 10% 进度记录称,从实验 11.4 起,每次重启后数百次更新内就出现梯度范数与 loss 爆炸以及 NaN,loss scale 也极不稳定,会一直降到严重下溢的程度。<span class="tag">单项目记录</span></p>
+    <p>27% 进度记录补充了另一面:梯度溢出与 loss scale 触到为防下溢而设的下限,会使训练停滞。该记录称,从检查点重启后有时能再跑约 100 步以上,才再次出现同样的溢出问题。<span class="tag">单项目记录</span></p>
+    <div class="callout warn">
+      <p class="t">重启争取的是时间,不是消除原因</p>
+      <p>两份 OPT 记录都显示,重启后问题会回来,只是回来的时间有长有短。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="label">MITIGATION</p>
+    <h2>PaLM 的做法是回到尖峰前约 100 步的检查点并跳过 200 到 500 个批次,之后同一位置没有再尖峰</h2>
+    <p class="lead">PaLM 的作者从尖峰开始前约 100 步的检查点重启,并跳过约 200 到 500 个数据批次,这些批次覆盖了尖峰之前和期间看到的数据。<span class="tag">单一来源</span></p>
+    <p>作者报告,采用这一办法后,loss 在同一位置没有再次尖峰。</p>
+    <div class="grid g2">
+      <div class="card">
+        <h3><span class="n">回退</span>回到尖峰前约 100 步</h3>
+        <p>重启点取在尖峰开始前约 100 步。</p>
+      </div>
+      <div class="card">
+        <h3><span class="n">跳过</span>跳过 200 到 500 个批次</h3>
+        <p>跳过的批次覆盖了尖峰之前和期间看到的数据。</p>
+      </div>
+    </div>
+    <p>作者并不认为尖峰可以简单归因于“坏数据”本身。<span class="tag">单一来源</span></p>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <footer>
+      <h4>来源与口径</h4>
+      <ul>
+        <li>以下资料均为 2026-12-02 取用。PaLM 为单一来源;OPT-175B 与 BLOOM-176B 为各自项目的训练记录,属单项目记录。</li>
+        <li>PaLM: Scaling Language Modeling with Pathways(arXiv 2204.02311v5):支撑尖峰的不规则间隔、100 步检查点回退与跳过 200 到 500 批次的办法、办法之后不再同位置尖峰,以及不归因于坏数据的判断。<a href="https://arxiv.org/html/2204.02311v5">原文</a></li>
+        <li>OPT-175B 训练记录 10% 进度更新:支撑实验 11.4 起重启后数百次更新内梯度与 loss 爆炸、NaN 与 loss scale 下溢。<a href="https://raw.githubusercontent.com/facebookresearch/metaseq/e99de43c92b1e9f6dd9a2ad1c8e8027f17476b2f/projects/OPT/chronicles/10_percent_update.md">原文</a></li>
+        <li>OPT-175B 训练记录 27% 进度更新:支撑梯度溢出与 loss scale 触下限导致停滞,以及重启后约 100 步以上才再次溢出。<a href="https://raw.githubusercontent.com/facebookresearch/metaseq/f2cd36798793604cf51ab8b8a2cb167c964f9667/projects/OPT/chronicles/27_percent_update.md">原文</a></li>
+        <li>BLOOM-176B 训练记录 chronicles.md:支撑首次 lm loss 尖峰约 30 次迭代内恢复、BF16Optimizer 在 TP rank 大于 1 时未裁剪梯度导致 layer norm 不同步、训练中不影响模型而合并后影响正确性,以及该问题早于 BF16、在所有 104B 检查点中可见。<a href="https://raw.githubusercontent.com/bigscience-workshop/bigscience/b43180abc0e3e9318676ee89dc042e18449d0ec2/train/tr11-176B-ml/chronicles.md">原文</a></li>
+      </ul>
+    </footer>
+  </div>
+</section>
