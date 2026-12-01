@@ -1,0 +1,30 @@
+name: task
+description: 唯一的任务模板。勘误加 erratum 标签;可由工具判定验收且无需取舍的加 auto 标签;内容页另填读者与中心问题。
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 问题
+      description: 要解决什么,为什么。
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 验收标准
+      description: 可验证的条目,每条能用命令或输出判定。
+    validations:
+      required: true
+  - type: textarea
+    id: deps
+    attributes:
+      label: 依赖
+      description: 依赖的 issue 或决策,没有写"无"。
+    validations:
+      required: true
+  - type: textarea
+    id: reader
+    attributes:
+      label: 读者与中心问题(仅内容页)
+    validations:
+      required: false

@@ -1,0 +1,119 @@
+import tempfile
+import unittest
+from pathlib import Path
+
+import build
+import evidence
+import guards
+import pages as pages_mod
+from pages import Page
+
+HEAD = '<!--atlas\ntitle = "T"\nstatus = "{s}"\nsummary = "一句话"\n-->\n'
+
+
+def page(name="a", body="<h1 id='x'>x</h1>", status="reviewed"):
+    return Page(name, "T", status, "一句话", body)
+
+
+class PagesTest(unittest.TestCase):
+    def load(self, files):
+        with tempfile.TemporaryDirectory() as d:
+            for n, t in files.items():
+                Path(d, n).write_text(t, encoding="utf-8")
+            return pages_mod.load(d)
+
+    def test_ok_and_template_skipped(self):
+        pages, errs = self.load({"a.html": HEAD.format(s="draft") + "<p>x</p>", "_t.html": "x"})
+        self.assertEqual(errs, [])
+        self.assertEqual(list(pages), ["a"])
+        self.assertFalse(pages["a"].published)
+
+    def test_errors(self):
+        for text in ["<p>x</p>", HEAD.format(s="bogus"), '<!--atlas\ntitle = "T"\n-->\n']:
+            _, errs = self.load({"a.html": text})
+            self.assertEqual(len(errs), 1, text)
+
+    def test_reserved_index(self):
+        _, errs = self.load({"index.html": HEAD.format(s="draft")})
+        self.assertEqual(len(errs), 1)
+
+
+class GuardsTest(unittest.TestCase):
+    def test_script_and_main(self):
+        self.assertTrue(guards.selfcontained(page(body="<script>1</script>")))
+        self.assertTrue(guards.selfcontained(page(body="<main>x</main>")))
+
+    def test_external_resources(self):
+        for b in ['<img src="https://x/y.png">', '<link href="//x/a.css">',
+                  '<style>a{background:url(https://x/a)}</style>', '<a href="https://x">x</a>']:
+            self.assertTrue(guards.selfcontained(page(body=b)), b)
+
+    def test_footer_https_link_allowed(self):
+        self.assertEqual(guards.selfcontained(page(body='<footer><a href="https://x/y">y</a></footer>')), [])
+        self.assertTrue(guards.selfcontained(page(body='<footer><a href="http://x/y">y</a></footer>')))
+
+    def test_links(self):
+        a = page("a", '<a href="b.html#x">b</a>')
+        b = page("b", "<h2 id='x'>x</h2>")
+        self.assertEqual(guards.links({"a": a, "b": b}), [])
+        self.assertTrue(guards.links({"a": page("a", '<a href="b.html#nope">b</a>'), "b": b}))
+        self.assertTrue(guards.links({"a": page("a", '<a href="zz.html">z</a>')}))
+
+    def test_published_links_to_draft(self):
+        a = page("a", '<a href="b.html">b</a>')
+        b = page("b", status="draft")
+        self.assertTrue(guards.links({"a": a, "b": b}))
+        a.status = "draft"
+        self.assertEqual(guards.links({"a": a, "b": b}), [])
+
+
+GOOD = {
+    "source": [{"id": "s1", "url": "https://x/doc", "version": "v1", "fetched": "2026-12-01"}],
+    "claim": [{"id": "c1", "text": "t", "kind": "official", "source": "s1", "quote": "q", "verified": "supported"}],
+}
+
+
+class EvidenceTest(unittest.TestCase):
+    def test_good(self):
+        p = page(body='<footer><a href="https://x/doc">d</a></footer>')
+        self.assertEqual(evidence.check_file("a", GOOD, p), [])
+
+    def test_missing_field_and_bad_ref(self):
+        data = {"source": GOOD["source"], "claim": [dict(GOOD["claim"][0], source="nope", quote="")]}
+        self.assertTrue(evidence.check_file("a", data, page()))
+
+    def test_pending_only_blocks_published(self):
+        data = {"source": GOOD["source"], "claim": [dict(GOOD["claim"][0], verified="pending")]}
+        self.assertTrue(evidence.check_file("a", data, page()))
+        self.assertEqual(evidence.check_file("a", data, page(status="draft")), [])
+
+    def test_footer_link_must_be_source(self):
+        p = page(body='<footer><a href="https://other/z">z</a></footer>')
+        self.assertTrue(evidence.check_file("a", GOOD, p))
+
+    def test_published_needs_evidence_file(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.assertTrue(evidence.check({"a": page()}, d))
+            self.assertEqual(evidence.check({"a": page(status="draft")}, d), [])
+
+
+class BuildTest(unittest.TestCase):
+    def test_draft_not_published_and_reproducible(self):
+        pages = {"a": page("a"), "b": page("b", status="draft")}
+        with tempfile.TemporaryDirectory() as d:
+            site = Path(d, "site")
+            site.mkdir()
+            site.joinpath("site.toml").write_text('url = "https://e.com"\n')
+            out1, out2 = Path(d, "o1"), Path(d, "o2")
+            build.build(pages, site, out1)
+            build.build(pages, site, out2)
+            names = sorted(p.name for p in out1.iterdir())
+            self.assertEqual(names, ["a.html", "index.html", "sitemap.xml"])
+            self.assertNotIn("b.html", (out1 / "index.html").read_text())
+            self.assertNotIn("b.html", (out1 / "sitemap.xml").read_text())
+            for n in names:
+                self.assertEqual((out1 / n).read_bytes(), (out2 / n).read_bytes())
+
+
+if __name__ == "__main__":
+    unittest.main()

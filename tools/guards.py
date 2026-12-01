@@ -1,0 +1,64 @@
+"""页面守卫:自包含、<main>、站内链接与锚点。每个函数返回错误字符串列表。"""
+import re
+
+FOOTER = re.compile(r"<footer\b.*?</footer>", re.S | re.I)
+EXTERNAL_ATTR = re.compile(r"""\b(?:src|href)\s*=\s*["']?\s*(?:https?:)?//""", re.I)
+EXTERNAL_URL = re.compile(r"""url\(\s*["']?\s*(?:https?:)?//""", re.I)
+FOOTER_HREF = re.compile(r"""<a\b[^>]*\bhref\s*=\s*["']([^"']+)["']""", re.I)
+HREF = re.compile(r"""\bhref\s*=\s*["']([^"']*)["']""", re.I)
+ID = re.compile(r"""\bid\s*=\s*["']([^"']+)["']""", re.I)
+
+
+def footer_links(body):
+    """页脚里的 https 链接,供证据守卫核对。"""
+    return {u for f in FOOTER.findall(body) for u in FOOTER_HREF.findall(f) if u.startswith("https://")}
+
+
+def selfcontained(page):
+    errs = []
+    footers = FOOTER.findall(page.body)
+    rest = FOOTER.sub("", page.body)
+    if re.search(r"<script\b", page.body, re.I):
+        errs.append(f"{page.name}: 含 <script>")
+    if re.search(r"<main\b", page.body, re.I):
+        errs.append(f"{page.name}: 正文不写 <main>,模板统一包一层")
+    if EXTERNAL_ATTR.search(rest) or EXTERNAL_URL.search(page.body) or re.search(r"@import", page.body):
+        errs.append(f"{page.name}: 含外部资源(页脚来源链接除外)")
+    for f in footers:
+        if re.search(r"\bsrc\s*=", f, re.I):
+            errs.append(f"{page.name}: 页脚不得含 src 资源")
+        for href in FOOTER_HREF.findall(f):
+            if re.match(r"(?:https?:)?//", href) and not href.startswith("https://"):
+                errs.append(f"{page.name}: 页脚外链只能用 https:{href}")
+    return errs
+
+
+def links(pages):
+    errs = []
+    for page in pages.values():
+        for href in HREF.findall(FOOTER.sub("", page.body)):
+            if re.match(r"(?:[a-z][a-z0-9+.-]*:|//)", href, re.I):
+                continue
+            target, _, anchor = href.partition("#")
+            tname = target[:-5] if target.endswith(".html") else target
+            if tname == "":
+                dest = page
+            elif tname == "index" and not anchor:
+                continue
+            elif tname in pages:
+                dest = pages[tname]
+            else:
+                errs.append(f"{page.name}: 链接指向未登记页面 {href}")
+                continue
+            if page.published and not dest.published:
+                errs.append(f"{page.name}: 已发布页面链接到草稿 {href}")
+            if anchor and anchor not in ID.findall(dest.body):
+                errs.append(f"{page.name}: 锚点不存在 {href}")
+    return errs
+
+
+def check_pages(pages):
+    errs = []
+    for p in pages.values():
+        errs += selfcontained(p)
+    return errs + links(pages)

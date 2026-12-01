@@ -1,0 +1,95 @@
+# AGENTS.md
+
+compute-atlas:AI 算力与 Kubernetes 生态的个人技术研究总结,从芯片到集群。
+主要由 AI Agent 编写与维护,kitsnail 决策与把关。
+
+本文件只写**现状**。历史在 git 与 [docs/decisions.md](docs/decisions.md),不在此留"原来是……"。
+
+## 三条原则
+
+1. **单一事实源**:每类信息只有一个权威位置,别处只链接、不复述。同一事实出现两处,视为缺陷,开 issue 修。
+2. **逻辑一致**:规则之间不矛盾。改一条规则,同时处理所有引用它的地方。
+3. **结构不随时间膨胀**:增长只发生在固定容器里(issue、`docs/decisions.md`、`content/`、`evidence/`),不新增文件类型或目录层级。
+
+每条规则要么能被 CI 检查,要么能一句话说清;说不清也查不了的不写。
+
+**够用即可,不过度设计**:没有现实需求的机制不预先建,等需要时再加。
+
+## 信息归属
+
+| 信息 | 唯一位置 | 别处怎么处理 |
+| --- | --- | --- |
+| 任务与进度 | issue、里程碑 | 不在文档、记忆文件里另记 |
+| 重大决定及理由 | `docs/decisions.md` | 本文件只写结论并链接条目 |
+| 当前硬规则 | 本文件 | README、模板不复述 |
+| 页面元信息 | 页面文件头 | 索引、sitemap 由构建生成,不手写 |
+| 页面论断依据 | `evidence/` 对应文件 | 页脚只放来源链接 |
+| 构建产物 | `public/` | 只由构建生成,不手改 |
+| 个人偏好与教训 | 记忆文件 | 不放任务状态与项目规则 |
+
+## 仓库地图
+
+顶层目录固定,**新增顶层目录属于决策项,先问 kitsnail**。
+
+- `content/`:页面(模板在 `content/_templates/`)
+- `site/`:共享 CSS、`_headers`、`site.toml`(站点地址)、`wrangler.jsonc`
+- `evidence/`:研究总结,与页面一一对应,不放中间产物
+- `docs/`:只有 `decisions.md`
+- `tools/`:构建与守卫,只用 Python 标准库,带测试
+- `public/`:构建产物,入库,不手改([D-001](docs/decisions.md))
+- `.github/`:模板与 CI
+
+目录按需创建,尚未建立的以实际存在为准。
+
+## 工作流
+
+- **issue 是唯一任务登记处。** 只有一个 `task` 模板:问题、可验证的验收标准、依赖;内容页另写读者与中心问题。勘误用同一模板加 `erratum` 标签。禁用空白 issue。
+- **标签只有五个**:`content`、`infra`、`decision`、`erratum`、`auto`。不加。前四个表示类型,`auto` 表示可由定时轮询自动完成,没有 `auto` 即需与 kitsnail 交互([D-008](docs/decisions.md))。
+- **能否自动的判据**:验收能由工具判定且不需要 kitsnail 取舍,才可标 `auto`(取证、机械校验、整理资料、页面初稿)。需判断的(定中心问题、冷读与优化、决策、设置)不标。自动任务执行中发现需要判断,停下并在 issue 评论说明,去掉 `auto`。
+- **页面拆两张 issue**:初稿(`auto`,依赖取证)与冷读优化(交互,依赖初稿)。
+- **派发**:定时轮询与交互会话用同一规则。候选是当前里程碑下(当前 = 有到期日的开放里程碑中到期最早者,无到期日的如 `infra` 始终参与;到期日由 kitsnail 设置)、依赖均已关闭、尚未被领取的 issue,取最小编号;轮询只取带 `auto` 的。**已领取**指存在带 `Closes #N` 的开放 PR,或存在远程分支 `<类型>/<N>-<slug>`,所以动手前先开带编号的分支。开放的任务 PR 达到上限(数值在记忆文件)或 main 红时不派发。
+- **里程碑**:目前只有长期的 `infra`。领域里程碑待内容模型定后按需创建。进度由 GitHub 统计,不手写复选框。
+- **issue 做完即关**,不留长期 epic。每季度过一遍未关 issue。
+- **PR**:一个问题一个 PR;Conventional Commits;署名只用 kitsnail,**不加** `Co-Authored-By`、"Generated with" 等行,PR 正文同理。
+  - 内容页与决策 PR 必须写 `Closes #N`(CI 检查);小修(错别字、CI 微调、依赖升级)可写 `No-issue: 原因`。
+  - 正文三块:动机与关联 issue、范围、验证(命令与输出,标明已验证/未验证);另加一致性检查:这条规则是否与已有规则冲突,是否已有权威位置。
+  - 检查全绿后 squash 合并,无需人工批准;合并后自动删分支。
+  - 合并后核对线上状态码与大小(`curl --noproxy '*'` 直连);`public/` 无变更时(如 `draft` 初稿)不必。
+- **main 红了**:修复 PR 优先,修好前不合并其他 PR。
+- **读者冷读结论**记为 issue 评论。
+
+## 决策
+
+写入 `docs/decisions.md`,追加式。收录条件:**有两个以上可行方案,且选错代价高、难回退**。流程规则、写作约定、命令用法写在本文件,不入决策日志。
+
+- 每条 5 到 10 行:编号(D-001)、日期、状态、背景、决定、否决的备选(一行)、后果。
+- 被推翻时只改旧条目的状态行为 `Superseded by D-0xx`,再追加新条目。
+- 长篇比较留在带 `decision` 标签的 issue,日志里只放链接。
+- 超过 30 条时由 kitsnail 决定是否合并整理。
+
+## 命令
+
+```bash
+python3 -I tools/atlas.py test              # 工具与守卫的测试(标准库 unittest)
+python3 -I tools/atlas.py check             # 全部守卫,通过输出一行
+python3 -I tools/atlas.py build [--out DIR] # content/ + site/ → public/
+python3 -I tools/atlas.py evidence …        # 证据层的取证、校验、核对([D-006](docs/decisions.md))
+python3 -I tools/atlas.py verify-live URL   # 合并后核对线上状态码与大小
+```
+
+本地与 CI 调用同一组命令,命令清单只在此处。npm 仅用于固定版本的 wrangler,不承载项目命令([D-007](docs/decisions.md))。
+
+## 构建与部署
+
+- 产物入库,CI 构建到临时目录并与 `public/` 做 `diff -r`,不一致则失败([D-001](docs/decisions.md))。
+- 页面元信息写在页面文件头,构建汇总索引与 sitemap([D-002](docs/decisions.md))。
+- 部署:Cloudflare Workers 静态资源,只部署 `public/`,Cloudflare 侧不构建([D-003](docs/decisions.md))。
+- 分支保护:只要求 GitHub Actions 的 `build`,不要求分支与 main 同步([D-004](docs/decisions.md))。
+- 页面元信息必含 `status`(`draft` 或 `reviewed`);`draft` 页不进 `public/` 的页面、索引与 sitemap,冷读通过后改为 `reviewed` 才发布([D-008](docs/decisions.md))。
+- 聚合产物(索引页、sitemap)在并发合并后冲突时,重新构建,不手工合并。
+
+## 边界
+
+- **自主**:读、本地构建、起草、分支上提交、跑检查、开 PR、检查全绿后合并。
+- **先问**:仓库可见性与设置、分支保护、凭据、新增顶层目录、需要取舍的决策项(给 2 到 3 个方案与推荐)。
+- **禁止**:凭据入库、直推 `main` 或强推、绕过守卫、编造出处、手改 `public/`。

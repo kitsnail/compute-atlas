@@ -1,0 +1,31 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 测试
+        run: python3 -I tools/atlas.py test
+      - name: 守卫
+        run: python3 -I tools/atlas.py check
+      - name: 产物可复现
+        run: |
+          python3 -I tools/atlas.py build --out /tmp/atlas-out
+          mkdir -p public
+          diff -r public /tmp/atlas-out
+      - name: PR 关联 issue
+        if: github.event_name == 'pull_request'
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          if printf '%s' "$BODY" | grep -Eq '(Closes|Fixes) #[0-9]+|No-issue: .+'; then
+            echo ok
+          else
+            echo '::error::PR 正文须含 "Closes #N" 或 "No-issue: 原因"'; exit 1
+          fi
