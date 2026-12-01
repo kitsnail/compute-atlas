@@ -1,0 +1,308 @@
+[[source]]
+id = "llama3-paper"
+url = "https://arxiv.org/html/2407.21783v3"
+version = "Llama 3 Herd of Models 论文 arXiv 2407.21783v3 HTML 版"
+fetched = "2026-12-02"
+sha256 = "30595a452414eb355aa49cb8d93a7f7c7a9ae644c82f04cf749e29e759f2a584"
+
+[[claim]]
+id = "llama3-interruptions-54d"
+text = "Llama 3 预训练的 54 天快照期内共发生 466 次任务中断,其中 419 次是非计划中断。"
+kind = "measured"
+source = "llama3-paper"
+quote = "During a 54-day snapshot period of pre-training, we experienced a total of 466 job interruptions."
+verified = "supported"
+
+[[claim]]
+id = "llama3-hw-share"
+text = "在非计划中断中,约 78% 归因于已确认或疑似的硬件问题,GPU 问题是最大一类,占全部非计划中断的 58.7%。"
+kind = "measured"
+source = "llama3-paper"
+quote = "Approximately 78% of the unexpected interruptions are attributed to confirmed hardware issues, such as GPU or host component failures, or suspected hardware-related issues like silent data corruption and unplanned individual host maintenance events."
+verified = "supported"
+
+[[claim]]
+id = "llama3-sync-restart"
+text = "训练是同步的,因此容错能力弱:单个 GPU 故障可能要求重启整个作业。"
+kind = "official"
+source = "llama3-paper"
+quote = "the synchronous nature of training makes it less fault-tolerant—a single GPU failure may require a restart of the entire job."
+verified = "supported"
+
+[[source]]
+id = "megascale-paper"
+url = "https://arxiv.org/html/2402.15627"
+version = "MegaScale 论文 arXiv 2402.15627 HTML 版(抓取时的当前版本)"
+fetched = "2026-12-02"
+sha256 = "46a368a61c72fbe9ab55e04503a4cd063bbf99c2738b3f0aeee9558452ff75ae"
+
+[[source]]
+id = "bloom-chronicles"
+url = "https://raw.githubusercontent.com/bigscience-workshop/bigscience/master/train/tr11-176B-ml/chronicles.md"
+version = "BLOOM-176B 训练记录 chronicles.md(抓取时的 master 分支)"
+fetched = "2026-12-02"
+sha256 = "a9998b1caa6cce7f79e87314081d7d0bdfe363ec221cad9a926d80bac133778d"
+
+[[source]]
+id = "opt-27pct"
+url = "https://raw.githubusercontent.com/facebookresearch/metaseq/main/projects/OPT/chronicles/27_percent_update.md"
+version = "OPT-175B 训练记录 27% 进度更新(抓取时的 main 分支)"
+fetched = "2026-12-02"
+sha256 = "0f9fd1af29379afcb8f0b5414d83a4a68d846e3a651aa3fceea16b27514722a5"
+
+[[source]]
+id = "opt-10pct"
+url = "https://raw.githubusercontent.com/facebookresearch/metaseq/main/projects/OPT/chronicles/10_percent_update.md"
+version = "OPT-175B 训练记录 10% 进度更新(抓取时的 main 分支)"
+fetched = "2026-12-02"
+sha256 = "e513a10222e0123fd326a091837423e1cd371db27225227cd37d44a3dc6c0b95"
+
+[[claim]]
+id = "megascale-norm"
+text = "MegaScale 论文称,故障与掉队者(straggler)在 LLM 训练中是常态而非例外。"
+kind = "measured"
+source = "megascale-paper"
+quote = "Failures and stragglers are the norm rather than the exception for LLM training."
+verified = "supported"
+
+[[claim]]
+id = "megascale-straggler"
+text = "MegaScale 论文称,一个掉队者不仅拖慢自身,还会拖慢涉及数万 GPU 的整个作业。"
+kind = "measured"
+source = "megascale-paper"
+quote = "A straggler not only affects its own work, but slows down the entire job involving tens of thousands of GPUs."
+verified = "supported"
+
+[[claim]]
+id = "llama3-ckpt-tradeoff"
+text = "Llama 3 论文称,团队希望提高 checkpoint 频率以减少恢复后损失的工作,同时尽量减少 checkpoint 时 GPU 的停顿时间。"
+kind = "official"
+source = "llama3-paper"
+quote = "We aim to minimize GPU pause time during checkpointing and increase checkpoint frequency to reduce the amount of lost work after a recovery."
+verified = "supported"
+
+[[claim]]
+id = "bloom-lost-7h"
+text = "BLOOM 训练记录中,一次 GPU 故障使团队损失 7.3 小时工作量,因为故障发生在两次 checkpoint 之间。"
+kind = "measured"
+source = "bloom-chronicles"
+quote = "we lost 7.3h of work, it failed 2 iterations before checkpoint saving time"
+verified = "supported"
+
+[[claim]]
+id = "bloom-ckpt-cost"
+text = "BLOOM 训练记录写明 checkpoint 大小 2.3TB、保存一次约 40 秒,因此不敢太频繁地保存;调整为每 100 次迭代保存一次,最多损失约 3 小时。"
+kind = "measured"
+source = "bloom-chronicles"
+quote = "With 2.3TB checkpoint size and 40 secs to save a checkpoint we don't want to do it too often."
+verified = "supported"
+
+[[claim]]
+id = "bloom-hang-limbo"
+text = "BLOOM 训练记录称,训练进程崩溃后 SLURM 作业不退出,训练挂起在那里,若无人值守则不会重启。"
+kind = "measured"
+source = "bloom-chronicles"
+quote = "the training just hangs there in limbo and doesn't get a chance to restart."
+verified = "supported"
+
+[[claim]]
+id = "bloom-deadlock-eval"
+text = "BLOOM 训练记录中,评估阶段出现死锁竞态,通过在评估前加入 dist.barrier 解决,此前损失约 6 小时工作。"
+kind = "measured"
+source = "bloom-chronicles"
+quote = "Lost 6h of work until this got resolves."
+verified = "supported"
+
+[[claim]]
+id = "bloom-silent-clip"
+text = "BLOOM 训练记录发现 BF16Optimizer 在张量并行秩大于 1 时没有裁剪梯度,这是一个不报错的静默数值问题。"
+kind = "measured"
+source = "bloom-chronicles"
+quote = "We discovered a bug in BF16Optimizer that didn't clip gradients in TP ranks > 1"
+verified = "supported"
+
+[[claim]]
+id = "opt-40-restarts"
+text = "OPT-175B 训练记录称,在 2021 年 11 月 17 日至 12 月 3 日之间发生 40 次以上重启,原因包括硬件、基础设施和实验稳定性问题。"
+kind = "measured"
+source = "opt-27pct"
+quote = "we've had 40+ restarts in the 175B experiment for a variety of hardware, infrastructure, or experimental stability issues."
+verified = "supported"
+
+[[claim]]
+id = "opt-hw-restarts"
+text = "OPT-175B 训练记录称,绝大多数重启由硬件故障引起,而且无法及时补充足够的备用节点来替换出现 ECC 错误的坏节点。"
+kind = "measured"
+source = "opt-27pct"
+quote = "The vast majority of restarts have been due to hardware failures"
+verified = "supported"
+
+[[claim]]
+id = "opt-post-restart-instability"
+text = "OPT-175B 训练记录称,从实验 11.4 起,每次重启后数百次更新内就出现梯度范数与损失爆炸、NaN 与损失尺度剧烈波动。"
+kind = "measured"
+source = "opt-10pct"
+quote = "we saw grad norm explosions / loss explosions / nans after a couple hundred updates after each restart"
+verified = "supported"
+
+[[source]]
+id = "pytorch-distributed"
+url = "https://raw.githubusercontent.com/pytorch/pytorch/v2.5.0/docs/source/distributed.rst"
+version = "PyTorch v2.5.0 标签下 docs/source/distributed.rst(固定标签,字节稳定)"
+fetched = "2026-12-02"
+sha256 = "c92c775de550fdb74baf840b223edad55edf02ba7cef8d3a4bd26b8545790d36"
+
+[[claim]]
+id = "llama3-straggler-hw"
+text = "Llama 3 论文称,硬件问题有时会造成仍能工作但变慢的掉队者,而且很难检测。"
+kind = "official"
+source = "llama3-paper"
+quote = "Sometimes, hardware issues may cause still-functioning but slow stragglers that are hard to detect."
+verified = "supported"
+
+[[claim]]
+id = "llama3-straggler-scale"
+text = "Llama 3 论文称,单个掉队者就能拖慢数千个其他 GPU,表现为通信能正常完成但很慢。"
+kind = "official"
+source = "llama3-paper"
+quote = "Even a single straggler can slow down thousands of other GPUs, often appearing as functioning but slow communications."
+verified = "supported"
+
+[[claim]]
+id = "pytorch-hang-mismatch"
+text = "PyTorch 官方文档承认,集合通信挂起可能由集合操作类型或消息大小不匹配引起。"
+kind = "official"
+source = "pytorch-distributed"
+quote = "caused by collective type or message size mismatch."
+verified = "supported"
+
+[[source]]
+id = "palm-paper"
+url = "https://arxiv.org/html/2204.02311"
+version = "PaLM 论文 arXiv 2204.02311 HTML 版(抓取时的当前版本)"
+fetched = "2026-12-02"
+sha256 = "f6cedc10e18b656b4bce9daeedc276d832f0c94f216d2abd1978f05321821b2b"
+
+[[claim]]
+id = "palm-spikes"
+text = "PaLM 论文称,最大模型训练中损失出现尖峰约 20 次,即使启用了梯度裁剪,而且出现时间不规则。"
+kind = "measured"
+source = "palm-paper"
+quote = "we observed spikes in the loss roughly 20 times during training, despite the fact that gradient clipping was enabled."
+verified = "supported"
+
+[[claim]]
+id = "palm-rollback-skip"
+text = "PaLM 论文称,缓解损失尖峰的做法是:从尖峰前约 100 步的 checkpoint 重启,并跳过约 200 到 500 个数据批次;其作者不认为尖峰是由坏数据引起的。"
+kind = "measured"
+source = "palm-paper"
+quote = "We re-started training from a checkpoint roughly 100 steps before the spike started, and skipped roughly 200–500 data batches"
+verified = "supported"
+
+[[claim]]
+id = "bloom-first-spike"
+text = "BLOOM 训练记录称,这是其第一次出现 lm loss 尖峰,约 30 次迭代后恢复。"
+kind = "measured"
+source = "bloom-chronicles"
+quote = "this is the first time we had an lm loss spike. Luckily it recovered in ~30 iterations"
+verified = "supported"
+
+[[claim]]
+id = "megascale-dataloader"
+text = "MegaScale 论文称,每个 GPU worker 各自的数据加载器会争抢磁盘读带宽,形成瓶颈。"
+kind = "measured"
+source = "megascale-paper"
+quote = "This leads to competition among workers for disk read bandwidth, thereby creating a bottleneck."
+verified = "supported"
+
+[[claim]]
+id = "llama3-congestion"
+text = "Llama 3 论文称,慢服务器造成的持续拥塞与网络反压在训练中很常见,深缓冲交换机用于缓解。"
+kind = "official"
+source = "llama3-paper"
+quote = "This setup helps limit the impact of persistent congestion and network back pressure caused by slow servers, which is common in training."
+verified = "supported"
+
+[[source]]
+id = "nvidia-xid"
+url = "https://docs.nvidia.com/deploy/xid-errors/analyzing-xid-catalog.html"
+version = "NVIDIA XID Errors 文档 Analyzing Xid Errors with the Xid Catalog(抓取时的当前版本)"
+fetched = "2026-12-02"
+sha256 = "e35dbe993fb799e52dcfa391af12352c94e3155c31db1d288aa23831db962688"
+
+[[source]]
+id = "meta-reliability"
+url = "https://arxiv.org/html/2410.21680"
+version = "Revisiting Reliability in Large-Scale ML Research Clusters 论文 arXiv 2410.21680 HTML 版(抓取时的当前版本)"
+fetched = "2026-12-02"
+sha256 = "826490f82ea2d0f74d7fad239c77dea65557a254873a91441e185fd1e1f332d4"
+
+[[source]]
+id = "acme-characterization"
+url = "https://arxiv.org/html/2403.07648"
+version = "Characterization of LLM Development in the Datacenter(Acme 论文) arXiv 2403.07648 HTML 版(抓取时的当前版本)"
+fetched = "2026-12-02"
+sha256 = "aef2aad488a86d61ec5d34250b46dcf0729bd4b53917cb05b85e0a37452f0e47"
+
+[[source]]
+id = "bytecheckpoint-paper"
+url = "https://arxiv.org/html/2407.20143"
+version = "ByteCheckpoint 论文 arXiv 2407.20143 HTML 版(抓取时的当前版本)"
+fetched = "2026-12-02"
+sha256 = "e561a2023fd5b6a609fd2181f29b287221cd21de8927e65b07ab8e9dc0f8fdae"
+
+[[claim]]
+id = "xid-ecc-drain-reset"
+text = "NVIDIA 官方 XID 目录称,Xid 48 表示 ECC/DBE 错误,Xid 94 表示读取了被毒化的内存。"
+kind = "official"
+source = "nvidia-xid"
+quote = "Xid94 represents consumption of poisoned memory; Xid 48 represents ECC/DBE errors"
+verified = "supported"
+
+[[claim]]
+id = "xid-drain-reset-state"
+text = "NVIDIA 官方 XID 目录称,链路致命情况下 GPU 进入'drain and reset recommended'状态直到作业排空,排空后进入'reset required'状态,此时不能启动新作业。"
+kind = "official"
+source = "nvidia-xid"
+quote = "After job drain GPU is put to \"reset required \" state so no new jobs can be launched."
+verified = "supported"
+
+[[claim]]
+id = "pytorch-monitored-barrier"
+text = "PyTorch 官方文档称,monitored_barrier 在崩溃时会给出哪个 rank 可能有故障的信息,用于定位挂起的节点。"
+kind = "official"
+source = "pytorch-distributed"
+quote = "fails with helpful information about which rank may be faulty when crashing"
+verified = "supported"
+
+[[claim]]
+id = "acme-prompt-diagnosis"
+text = "Acme 论文称,基础设施故障在长期预训练中很常见,会显著降低训练效率,因此及时诊断与恢复至关重要。"
+kind = "measured"
+source = "acme-characterization"
+quote = "prompt diagnosis and recovery from these failures are crucial to enhance training efficiency."
+verified = "supported"
+
+[[claim]]
+id = "meta-large-jobs-failures"
+text = "Meta 集群可靠性论文称,预计基础设施故障会影响大作业:大作业在作业数上很少,却占用大量运行时间。"
+kind = "measured"
+source = "meta-reliability"
+quote = "we expect infrastructure failures to impact large jobs, which are rare by absolute number of jobs but occupy significant runtime resources"
+verified = "supported"
+
+[[claim]]
+id = "meta-hw-runtime-share"
+text = "Meta 集群可靠性论文称,归因于硬件的故障影响了 19% 的 GPU 运行时间。"
+kind = "measured"
+source = "meta-reliability"
+quote = "Attributed hardware failures impact 19% of GPU runtime"
+verified = "supported"
+
+[[claim]]
+id = "bytecheckpoint-uniform-failure"
+text = "ByteCheckpoint 论文在推导平均浪费时间时假设故障在一个 checkpoint 区间内均匀分布;浪费时间与保存、加载耗时和 checkpoint 间隔相关。"
+kind = "measured"
+source = "bytecheckpoint-paper"
+quote = "Assume failures are evenly distributed within one checkpoint interval"
+verified = "supported"
