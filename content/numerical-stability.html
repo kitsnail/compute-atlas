@@ -1,58 +1,59 @@
 <!--atlas
-title = "loss 尖峰可能不报错,只在指标上露出;PaLM 与 OPT 的做法是回到检查点并跳过一段数据"
+title = "loss 尖峰先露在指标上;PaLM 回退并跳过数据批次,OPT 只重启,问题会回来"
 status = "draft"
-summary = "训练中的 loss 尖峰与数值错误往往不报错,先在 loss 与梯度范数上出现。已记录的应对是回到尖峰前的检查点,并跳过一段数据批次。"
+summary = "loss 尖峰先在指标上出现。PaLM 回退到尖峰前约 100 步并跳过一段数据批次;OPT-175B 只重启,问题会回来。"
 -->
 <div class="topbar"><div class="wrap"><a class="backlink" href="index">返回入口</a></div></div>
 
 <section class="hero">
   <div class="wrap">
     <p class="kicker">数值稳定</p>
-    <h1>loss 尖峰可能不报错,只在指标上露出;PaLM 与 OPT 的做法是回到检查点并跳过一段数据</h1>
-    <p class="sub">读完你能说清:尖峰为什么先出现在指标上,BF16 下的一类数值错误为什么能在训练中悄悄存在,以及两份训练记录各自采用了哪一种恢复动作、效果如何。</p>
+    <h1>loss 尖峰先露在指标上;PaLM 回退并跳过数据批次,OPT 只重启,问题会回来</h1>
+    <p class="sub">读完你能说清:尖峰为什么先出现在指标上,BF16 下的一类数值错误为什么能在训练中不影响模型、到合并时才暴露,以及两份训练记录各自采用了哪种恢复动作、效果如何。</p>
     <div class="verdict">
-      <p><span class="tag">一句话</span>数值错误未必触发任何报错,它先体现为 loss 尖峰或梯度范数异常。已有记录的应对是从尖峰前的检查点重启,并跳过一段数据批次;这两份记录都是单一项目的经验,不能外推为通用做法。</p>
+      <p><span class="tag">一句话</span>loss 尖峰与梯度范数异常先出现在指标上。PaLM 回退到尖峰前约 100 步并跳过一段数据批次(单一来源);OPT-175B 只重启,问题会回来(单项目记录)。两者都是单个项目的经验,不能外推为通用做法。</p>
     </div>
+    <p class="sub">本页的两个口径:"单一来源"指只有 PaLM 一份记录支撑的内容;"单项目记录"指只出自 OPT-175B 或 BLOOM-176B 某一个项目训练记录的内容。页脚列出各来源。</p>
   </div>
 </section>
 
 <section class="sec">
   <div class="wrap">
-    <p class="label">SYMPTOM</p>
-    <h2>尖峰的出现没有规律:间隔不固定,可能出现在训练后期,小模型上未必见到</h2>
-    <p class="lead">PaLM 的训练记录描述了 loss 尖峰的形态。尖峰的间隔高度不规则,有时出现在训练的后期,在较小模型的训练中没有观察到。<span class="tag">单一来源</span></p>
-    <p>不规则意味着没有固定的周期可以用来预判。</p>
+    <p class="label">现象</p>
+    <h2>尖峰的出现没有规律:间隔不固定,有时在训练后期才出现,较小的模型上没有见到</h2>
+    <p class="lead">loss 是训练目标的损失值,尖峰指它突然抬升。PaLM 的训练记录描述了尖峰的形态:间隔高度不规则,有时出现在训练的后期,在较小模型的训练中没有观察到。</p>
+    <p>不规则意味着没有固定的周期可以用来预判下一次尖峰何时到来。</p>
   </div>
 </section>
 
 <section class="sec">
   <div class="wrap">
-    <p class="label">SILENT</p>
-    <h2>数值错误可以在训练中不影响模型,只到合并或导出时才暴露</h2>
-    <p class="lead">BLOOM 的训练记录中,一处 BF16 优化器的缺陷使各 TP rank 的 layer norm 权重与偏置逐渐不同步。<span class="tag">单项目记录</span></p>
-    <p>该缺陷的原因是 BF16Optimizer 在 TP rank 大于 1 时没有裁剪梯度。记录称,训练过程中它不影响模型,因为每个 TP rank 只学习自己的权重;但训练结束后要把 4 个 TP rank 合并为 1 个,此时无论选用其中一个还是取平均,模型正确性都会受影响。</p>
+    <p class="label">静默</p>
+    <h2>数值错误可以在训练中不影响模型,只到合并时才暴露</h2>
+    <p class="lead">数值错误指训练计算中数值出现偏差的问题。BLOOM 的训练记录中,一处 BF16 优化器的缺陷使各 TP rank 的 layer norm 权重与偏置不再同步。BF16 是一种 16 位浮点数格式;TP rank 是张量并行时模型的一份分片;layer norm 是归一化层的参数。</p>
+    <p>缺陷的原因是 BF16 优化器在 TP rank 大于 1 时没有裁剪梯度。训练过程中,每个 TP rank 只学习自己的那部分权重,所以模型本身不受影响。但训练结束后要把 4 个 TP rank 合并为 1 个,此时无论选用其中一个还是取平均,模型的正确性都会受到影响。</p>
     <div class="callout warn">
-      <p class="t">训练中一切正常,问题在合并时才出现</p>
-      <p>这类错误在训练期间不影响模型,代价推迟到合并那一步。记录还称,同样的问题早于 BF16 训练方式,在所有 104B 检查点中都能发现。</p>
+      <p class="t">训练期间不影响模型,代价推迟到合并那一步</p>
+      <p>记录还称,这个不同步问题早于 BF16 训练方式,在所有 104B 检查点中都能发现。</p>
     </div>
   </div>
 </section>
 
 <section class="sec">
   <div class="wrap">
-    <p class="label">SPIKE</p>
-    <h2>尖峰在指标上可见:BLOOM 的首次 lm loss 尖峰约 30 次迭代内恢复</h2>
-    <p class="lead">指标层面的症状是 loss 突然抬升。BLOOM 记录中首次出现的 lm loss 尖峰,约 30 次迭代后恢复。<span class="tag">单项目记录</span></p>
-    <p>这次尖峰在约 30 次迭代内恢复,训练没有因此停下。其他项目的重启记录见下一节。</p>
+    <p class="label">指标</p>
+    <h2>尖峰在指标上可见:BLOOM 记录的首次 lm loss 尖峰,约 30 次迭代内就恢复了</h2>
+    <p class="lead">lm loss 是语言模型训练的主要损失值,指标层面的症状就是它突然抬升。BLOOM 记录称,这是它第一次出现 lm loss 尖峰,约 30 次迭代后恢复。</p>
+    <p>这次尖峰很短暂。OPT-175B 的情况有所不同,见下一节。</p>
   </div>
 </section>
 
 <section class="sec">
   <div class="wrap">
-    <p class="label">RESTART</p>
-    <h2>OPT-175B 的重启会在数百次更新内再次爆炸,说明只重启并不能消除根源</h2>
-    <p class="lead">OPT-175B 的 10% 进度记录称,从实验 11.4 起,每次重启后数百次更新内就出现梯度范数与 loss 爆炸以及 NaN,loss scale 也极不稳定,会一直降到严重下溢的程度。<span class="tag">单项目记录</span></p>
-    <p>27% 进度记录补充了另一面:梯度溢出与 loss scale 触到为防下溢而设的下限,会使训练停滞。该记录称,从检查点重启后有时能再跑约 100 步以上,才再次出现同样的溢出问题。<span class="tag">单项目记录</span></p>
+    <p class="label">重启</p>
+    <h2>OPT-175B 只重启不能根除问题:重启后问题会回来,回来的时间有长有短</h2>
+    <p class="lead">OPT-175B 的 10% 进度记录称,从实验 11.4 起,每次重启后数百次更新内就出现梯度范数与 loss 爆炸以及 NaN,loss scale 也极不稳定,一直降到严重下溢的程度。梯度范数是梯度向量的长度,反映每次参数更新的幅度;loss scale 是训练时乘在损失上的放大系数,用来避免梯度下溢;NaN 是非数,表示计算结果已无效;下溢指数值小到无法表示而变成零或失真。</p>
+    <p>27% 进度记录补充了另一面:梯度溢出与 loss scale 触到为防下溢而设的下限,会使训练停滞。该记录称,从检查点重启后有时能再跑约 100 步以上,才再次出现同样的溢出问题。</p>
     <div class="callout warn">
       <p class="t">重启争取的是时间,不是消除原因</p>
       <p>两份 OPT 记录都显示,重启后问题会回来,只是回来的时间有长有短。</p>
@@ -62,21 +63,10 @@ summary = "训练中的 loss 尖峰与数值错误往往不报错,先在 loss �
 
 <section class="sec">
   <div class="wrap">
-    <p class="label">MITIGATION</p>
-    <h2>PaLM 的做法是回到尖峰前约 100 步的检查点并跳过 200 到 500 个批次,之后同一位置没有再尖峰</h2>
-    <p class="lead">PaLM 的作者从尖峰开始前约 100 步的检查点重启,并跳过约 200 到 500 个数据批次,这些批次覆盖了尖峰之前和期间看到的数据。<span class="tag">单一来源</span></p>
-    <p>作者报告,采用这一办法后,loss 在同一位置没有再次尖峰。</p>
-    <div class="grid g2">
-      <div class="card">
-        <h3><span class="n">回退</span>回到尖峰前约 100 步</h3>
-        <p>重启点取在尖峰开始前约 100 步。</p>
-      </div>
-      <div class="card">
-        <h3><span class="n">跳过</span>跳过 200 到 500 个批次</h3>
-        <p>跳过的批次覆盖了尖峰之前和期间看到的数据。</p>
-      </div>
-    </div>
-    <p>作者并不认为尖峰可以简单归因于“坏数据”本身。<span class="tag">单一来源</span></p>
+    <p class="label">办法</p>
+    <h2>PaLM 回退到尖峰前约 100 步并跳过 200 到 500 个批次后,同一位置没有再次尖峰</h2>
+    <p class="lead">PaLM 的作者做了两件事:从尖峰开始前约 100 步的检查点重新训练,并跳过约 200 到 500 个数据批次。这些被跳过的批次覆盖了尖峰之前和期间看到的数据。作者报告,采用这一办法后,loss 在同一位置没有再次尖峰。</p>
+    <p>作者也不认为尖峰可以简单归因于"坏数据"本身。这一办法的效果有据可查。</p>
   </div>
 </section>
 
