@@ -76,7 +76,7 @@ compute-atlas:AI 算力与 Kubernetes 生态的个人技术研究总结,从芯�
 python3 -I tools/atlas.py test              # 工具与守卫的测试(标准库 unittest)
 python3 -I tools/atlas.py check             # 全部守卫,通过输出一行
 python3 -I tools/atlas.py build [--out DIR] # content/ + site/ → public/
-python3 -I tools/atlas.py evidence …        # 证据层的取证、校验、核对([D-006](docs/decisions.md))
+python3 -I tools/atlas.py evidence …        # 证据层的取证、摘录、核对、校验([D-006](docs/decisions.md))
 python3 -I tools/atlas.py verify-live URL   # 合并后核对线上状态码与大小
 ```
 
