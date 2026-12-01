@@ -46,6 +46,7 @@ summary = "分布式训练的一组 Pod 必须同时调度;默认的逐 Pod 调�
       <h3><span class="n">Kueue</span>Workload 是准入的单位</h3>
       <p>Kueue 不替代 kube-scheduler 的逐 Pod 绑定,它在更前面决定一组工作是否准入<sup class="ref"><a href="#src-2">2</a></sup>。在 Kueue 中,准入的单位是 Workload:一整组 Pod 构成一个 Workload,一起被准入,或者一起等待。</p>
     </div>
+    <p>Volcano 是另一条路,本页不把它并排进表。它的调度器有同样的字面保证:至少 minMember 个 Pod 能一起调度,才放行这组 Pod,资源不够就一直等<sup class="ref"><a href="#src-3">3</a></sup>;但这个判断在队列里做 —— 按分给队列的资源算,不够还会驱逐一些 Pod 腾地方<sup class="ref"><a href="#src-4">4</a></sup>。Kueue 的裁决在创建 Pod 之前,Volcano 的在队列内部,截断点不同;并排成一行,容易被读成两家等价。</p>
   </div>
 </section>
 
@@ -53,7 +54,7 @@ summary = "分布式训练的一组 Pod 必须同时调度;默认的逐 Pod 调�
   <div class="wrap">
     <p class="label">DEGRADATION</p>
     <h2>降级之后,保证就没了</h2>
-    <p>这套保证依赖 PodGroup 对象。功能一旦降级,调度器恢复逐 Pod 调度,并忽略 PodGroup 的存在<sup class="ref"><a href="#src-3">3</a></sup>。</p>
+    <p>这套保证依赖 PodGroup 对象。功能一旦降级,调度器恢复逐 Pod 调度,并忽略 PodGroup 的存在<sup class="ref"><a href="#src-5">5</a></sup>。</p>
     <div class="callout danger">
       <p class="t">降级后面临的和降级前一样</p>
       <p>组内 Pod 又会被单独调度,半启动重新出现。用到整组保证的地方,需要知道集群此刻是不是在降级状态。</p>
@@ -69,8 +70,9 @@ summary = "分布式训练的一组 Pod 必须同时调度;默认的逐 Pod 调�
         <li>以下资料均为 2026-12-02 取用。</li>
         <li id="src-1">Kubernetes Enhancements,《KEP-4671 Gang Scheduling》:支撑 gang 调度要求把一组 Pod 作为整体、而非逐 Pod 隔离处理的定义。<a href="https://raw.githubusercontent.com/kubernetes/enhancements/master/keps/sig-scheduling/4671-gang-scheduling/README.md">原文</a> <code>evidence/gang-scheduling.toml#kep-pod-by-pod</code></li>
         <li id="src-2">Kueue 文档,《Concepts / Workload》:支撑 Workload 是 Kueue 的准入单位。<a href="https://kueue.sigs.k8s.io/docs/concepts/workload/">原文</a> <code>evidence/gang-scheduling.toml#kueue-unit-of-admission</code></li>
-        <li id="src-3">同上 KEP-4671 的降级说明:支撑降级后恢复逐 Pod 调度、忽略 PodGroup。<a href="https://raw.githubusercontent.com/kubernetes/enhancements/master/keps/sig-scheduling/4671-gang-scheduling/README.md">原文</a> <code>evidence/gang-scheduling.toml#kep-revert-one-pod</code></li>
-        <li>Volcano 的官方教程给出了 minMember 的语义,已取证(<code>evidence/gang-scheduling.toml#volcano-minmember</code>),本页正文尚未引用它;对比表里的 Kueue 一行也不代表两家等价。</li>
+        <li id="src-3">Volcano 文档,《Tutorials》:支撑"至少 minMember 个 Pod 能一起调度,才放行这组 Pod"。<a href="https://volcano.sh/en/docs/tutorials/">原文</a> <code>evidence/gang-scheduling.toml#volcano-minmember</code></li>
+        <li id="src-4">Volcano 文档,《Plugins》gang 插件:支撑该判断在队列内做、按队列已分配资源计算,不足时驱逐 Pod。<a href="https://volcano.sh/en/docs/plugins/">原文</a> <code>evidence/gang-scheduling.toml#volcano-plugin-queue</code></li>
+        <li id="src-5">同上 KEP-4671 的降级说明:支撑降级后恢复逐 Pod 调度、忽略 PodGroup。<a href="https://raw.githubusercontent.com/kubernetes/enhancements/master/keps/sig-scheduling/4671-gang-scheduling/README.md">原文</a> <code>evidence/gang-scheduling.toml#kep-revert-one-pod</code></li>
       </ul>
     </footer>
   </div>
