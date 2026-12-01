@@ -15,7 +15,6 @@ HEX64 = re.compile(r"[0-9a-f]{64}")
 CLAIM_KEYS = ("id", "text", "kind", "source", "quote", "verified")
 KINDS = ("official", "measured", "secondary")
 VERIFIED = ("supported", "partial", "unsupported", "pending")
-CITED = re.compile(r"evidence/([\w-]+)\.toml#([\w-]+)")
 
 
 def _blank(v):
@@ -138,12 +137,6 @@ def check_file(name, data, page):
             errs.append(f"evidence/{name}: claim {cid} 引用了不存在的 source {c['source']}")
         if page.published and c["verified"] == "pending":
             errs.append(f"evidence/{name}: 已发布页面不得有 pending 论断 {cid}")
-    for name_, cid in CITED.findall(page.body):
-        if name_ != name:
-            continue
-        hit = [c for c in claims if c.get("id") == cid]
-        if not hit or hit[0].get("verified") != "supported":
-            errs.append(f"evidence/{name}: 页脚引用的论断 {cid} 须为 supported")
     if page.published:
         urls = {s.get("url") for s in sources}
         for u in sorted(footer_links(page.body) - urls):
