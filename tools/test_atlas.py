@@ -108,9 +108,10 @@ class BuildTest(unittest.TestCase):
             build.build(pages, site, out1)
             build.build(pages, site, out2)
             names = sorted(p.name for p in out1.iterdir())
-            self.assertEqual(names, ["a.html", "index.html", "sitemap.xml"])
-            self.assertNotIn("b.html", (out1 / "index.html").read_text())
-            self.assertNotIn("b.html", (out1 / "sitemap.xml").read_text())
+            self.assertEqual(names, ["404.html", "a.html", "index.html", "sitemap.xml"])
+            self.assertNotIn('href="b"', (out1 / "index.html").read_text())
+            self.assertNotIn("/b<", (out1 / "sitemap.xml").read_text())
+            self.assertIn("https://e.com/a<", (out1 / "sitemap.xml").read_text())
             for n in names:
                 self.assertEqual((out1 / n).read_bytes(), (out2 / n).read_bytes())
 

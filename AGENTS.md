@@ -32,10 +32,11 @@ compute-atlas:AI 算力与 Kubernetes 生态的个人技术研究总结,从芯�
 顶层目录固定,**新增顶层目录属于决策项,先问 kitsnail**。
 
 - `content/`:页面(模板在 `content/_templates/`)
-- `site/`:共享 CSS、`_headers`、`site.toml`(站点地址)、`wrangler.jsonc`
+- `site/`:共享 CSS、`_headers`、`site.toml`(站点地址)
 - `evidence/`:研究总结,与页面一一对应,不放中间产物
 - `docs/`:只有 `decisions.md`
 - `tools/`:构建与守卫,只用 Python 标准库,带测试
+- 根目录文件:`wrangler.jsonc`(站点行为)、`package.json`(仅固定 wrangler 版本)
 - `public/`:构建产物,入库,不手改([D-001](docs/decisions.md))
 - `.github/`:模板与 CI
 
@@ -83,7 +84,8 @@ python3 -I tools/atlas.py verify-live URL   # 合并后核对线上状态码与�
 
 - 产物入库,CI 构建到临时目录并与 `public/` 做 `diff -r`,不一致则失败([D-001](docs/decisions.md))。
 - 页面元信息写在页面文件头,构建汇总索引与 sitemap([D-002](docs/decisions.md))。
-- 部署:Cloudflare Workers 静态资源,只部署 `public/`,Cloudflare 侧不构建([D-003](docs/decisions.md))。
+- 部署:Cloudflare Workers 静态资源,只部署 `public/`,Cloudflare 侧不构建([D-003](docs/decisions.md))。dashboard → Settings → Build 的值(Cloudflare 只从这里读,`wrangler.jsonc` 写不了):构建命令**留空**,部署命令 `npx wrangler deploy`,根目录留空。`public/` 必须在提交里,否则部署因目录不存在而失败。
+- 规范网址不带 `.html`;`404.html` 由构建生成。
 - 分支保护:只要求 GitHub Actions 的 `build`,不要求分支与 main 同步([D-004](docs/decisions.md))。
 - 页面元信息必含 `status`(`draft` 或 `reviewed`);`draft` 页不进 `public/` 的页面、索引与 sitemap,冷读通过后改为 `reviewed` 才发布([D-008](docs/decisions.md))。
 - 聚合产物(索引页、sitemap)在并发合并后冲突时,重新构建,不手工合并。

@@ -1,0 +1,18 @@
+// 站点行为的唯一来源(D-003)。构建命令与部署命令不在本文件里,Cloudflare 只从 dashboard 读,
+// 设置见 AGENTS.md「构建与部署」。Cloudflare 不构建,只部署入库的 public/。
+{
+  // 与线上 Worker 名一致,决定 <name>.<account>.workers.dev
+  "name": "compute-atlas",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public",
+    // 找不到资源时返回最近的 404.html 并保留 404 状态码;默认值不是它,
+    // 缺了这行坏链得到的是空白页。404.html 由构建生成。
+    "not_found_handling": "404-page",
+    // 规范网址不带 .html:/x 返回 200,/x.html 与 /x/ 都 307 到 /x。默认值,显式写出以钉住行为。
+    "html_handling": "auto-trailing-slash"
+  },
+  // 非生产分支的预览构建(`wrangler preview`)要求配置里有 previews 块,可为空;
+  // 它读当前分支的配置,所以必须先在 main 上。
+  "previews": {}
+}
