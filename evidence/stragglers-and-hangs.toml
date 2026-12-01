@@ -171,3 +171,11 @@ source = "llama3-paper"
 quote = "the synchronous nature of training makes it less fault-tolerant—a single GPU failure may require a restart of the entire job."
 verified = "supported"
 used_by = ["stragglers-and-hangs"]
+
+[[claim]]
+id = "pytorch-nccl-mismatch-hang"
+text = "PyTorch 官方文档称,使用 NCCL 后端时,集合调用的输入形状不匹配这类应用错误很可能表现为挂起,且在复杂场景中难以定位根因。"
+kind = "official"
+source = "pytorch-distributed"
+quote = "With the ``NCCL`` backend, such an application would likely result in a hang which can be challenging to root-cause in nontrivial scenarios."
+verified = "supported"
