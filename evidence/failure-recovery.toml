@@ -205,3 +205,11 @@ kind = "measured"
 source = "meta-reliability"
 quote = "we expect infrastructure failures to impact large jobs, which are rare by absolute number of jobs but occupy significant runtime resources"
 verified = "supported"
+
+[[claim]]
+id = "acme-infra-failures-large-jobs"
+text = "Acme 论文称,基础设施原因失败的作业通常占用大量 GPU,它们占去超过 82% 的 GPU 时间,却只占失败作业数的 11%。"
+kind = "measured"
+source = "acme-characterization"
+quote = "jobs that fail because of infrastructure issues often use a substantial number of GPUs ( GPU Demand ) and require considerable effort to restart ( Time to Restart ). They take over 82% GPU resources ( GPU Time ) with only 11% failed job quantity ( Num )."
+verified = "partial"
