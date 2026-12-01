@@ -25,7 +25,7 @@ TEMPLATE = """<!doctype html>
 </html>
 """
 
-INDEX_BODY = "<h1>compute-atlas</h1>\n<ul>\n{items}\n</ul>\n"
+INDEX_BODY = '<h1>compute-atlas</h1>\n<p class="lede">AI 算力与 Kubernetes 生态的个人技术研究总结。</p>\n<ul class="index">\n{items}\n</ul>\n'
 
 
 def render(page, css):
@@ -44,11 +44,11 @@ def build(pages, site_dir, out):
     published = [p for p in pages.values() if p.published]
 
     items = "\n".join(
-        f'<li><a href="{p.name}">{html.escape(p.title)}</a>:{html.escape(p.summary)}</li>'
+        f'<li><a href="{p.name}">{html.escape(p.title)}</a><p>{html.escape(p.summary)}</p></li>'
         for p in published)
     index = Page("index", "compute-atlas", "reviewed", "AI 算力与 Kubernetes 生态的个人技术研究总结", INDEX_BODY.format(items=items))
     (out / "index.html").write_text(render(index, css), encoding="utf-8")
-    missing = Page("404", "页面不存在", "reviewed", "没有找到这个页面", '<h1>页面不存在</h1>\n<p><a href="/">回到入口</a></p>\n')
+    missing = Page("404", "页面不存在", "reviewed", "没有找到这个页面", '<h1>页面不存在</h1>\n<p class="back"><a href="/">回到入口</a></p>\n')
     (out / "404.html").write_text(render(missing, css), encoding="utf-8")
     for p in published:
         (out / f"{p.name}.html").write_text(render(p, css), encoding="utf-8")
