@@ -33,6 +33,7 @@ kind = "measured"
 source = "megascale-paper"
 quote = "A straggler not only affects its own work, but slows down the entire job involving tens of thousands of GPUs."
 verified = "supported"
+used_by = ["stragglers-and-hangs"]
 
 [[claim]]
 id = "mega-slowest-determines"
@@ -41,6 +42,7 @@ kind = "measured"
 source = "megascale-paper"
 quote = "The training efficiency is predominantly determined by the slowest machine’s performance (i.e., stragglers)"
 verified = "supported"
+used_by = ["stragglers-and-hangs"]
 
 [[claim]]
 id = "mega-allreduce-waits-slowest"
@@ -57,6 +59,7 @@ kind = "measured"
 source = "llama3-paper"
 quote = "Even a single straggler can slow down thousands of other GPUs, often appearing as functioning but slow communications."
 verified = "supported"
+used_by = ["stragglers-and-hangs"]
 
 [[claim]]
 id = "llama3-hw-slow-straggler"
@@ -65,6 +68,7 @@ kind = "measured"
 source = "llama3-paper"
 quote = "Sometimes, hardware issues may cause still-functioning but slow stragglers that are hard to detect."
 verified = "supported"
+used_by = ["stragglers-and-hangs"]
 
 [[claim]]
 id = "mega-hang-cascade"
@@ -81,6 +85,7 @@ kind = "measured"
 source = "megascale-paper"
 quote = "when a single GPU worker experiences a fault, the entire cluster of nodes can stall in the NCCL communication operations, ultimately leading to a system-wide timeout."
 verified = "supported"
+used_by = ["stragglers-and-hangs"]
 
 [[claim]]
 id = "llama3-stall-no-error"
@@ -89,6 +94,7 @@ kind = "measured"
 source = "llama3-paper"
 quote = "failures in either the remote GPU or NVLink connectivity often manifest as stalled load/store operations within CUDA kernels without returning a clear error code."
 verified = "supported"
+used_by = ["stragglers-and-hangs"]
 
 [[claim]]
 id = "bloom-hang-no-timeout"
@@ -97,6 +103,7 @@ kind = "measured"
 source = "bloom-chronicles"
 quote = "No timeouts from NCCL or distributed, just gpus spinning at 100%."
 verified = "supported"
+used_by = ["stragglers-and-hangs"]
 
 [[claim]]
 id = "bloom-hang-dataloader"
@@ -105,6 +112,7 @@ kind = "measured"
 source = "bloom-chronicles"
 quote = "discovered that the deadlock happens in DataLoader"
 verified = "supported"
+used_by = ["stragglers-and-hangs"]
 
 [[claim]]
 id = "bloom-slow-node-search"
@@ -153,3 +161,4 @@ kind = "measured"
 source = "llama3-paper"
 quote = "persistent congestion and network back pressure caused by slow servers, which is common in training"
 verified = "supported"
+used_by = ["stragglers-and-hangs"]
