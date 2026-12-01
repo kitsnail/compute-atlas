@@ -28,11 +28,11 @@ sha256 = "a9998b1caa6cce7f79e87314081d7d0bdfe363ec221cad9a926d80bac133778d"
 
 [[claim]]
 id = "palm-spikes-20"
-text = "PaLM 最大模型训练中观察到约 20 次 loss 尖峰,且梯度裁剪已开启。(单一来源)"
+text = "PaLM 训练中观察到约 20 次 loss 尖峰,且梯度裁剪已开启。(单一来源)"
 kind = "measured"
 source = "palm"
 quote = "we observed spikes in the loss roughly 20 times during training, despite the fact that gradient clipping was enabled."
-verified = "pending"
+verified = "partial"
 
 [[claim]]
 id = "palm-spikes-irregular"
@@ -40,7 +40,7 @@ text = "这些尖峰间隔高度不规则,有时出现在训练后期,较小模�
 kind = "measured"
 source = "palm"
 quote = "These spikes occurred at highly irregular intervals, sometimes happening late into training, and were not observed when training the smaller models."
-verified = "pending"
+verified = "supported"
 
 [[claim]]
 id = "palm-skip-mitigation"
@@ -48,7 +48,7 @@ text = "作者采用的缓解办法是从尖峰前约 100 步的检查点重启,
 kind = "official"
 source = "palm"
 quote = "We re-started training from a checkpoint roughly 100 steps before the spike started, and skipped roughly 200–500 data batches, which cover the batches that were seen before and during the spike."
-verified = "pending"
+verified = "supported"
 
 [[claim]]
 id = "palm-skip-effect"
@@ -56,7 +56,7 @@ text = "作者报告,采用该办法后同一位置的 loss 不再再次尖峰�
 kind = "official"
 source = "palm"
 quote = "With this mitigation, the loss did not spike again at the same point."
-verified = "pending"
+verified = "supported"
 
 [[claim]]
 id = "palm-not-bad-data"
@@ -64,15 +64,15 @@ text = "作者认为尖峰不能简单归因于“坏数据”本身。(单一�
 kind = "official"
 source = "palm"
 quote = "We do not believe that the spikes were caused by “bad data” per se"
-verified = "pending"
+verified = "supported"
 
 [[claim]]
 id = "palm-batch-state-combination"
-text = "作者据消融实验推断,尖峰只在特定数据批次与特定模型参数状态结合时出现。(单一来源)"
+text = "作者推断,尖峰只在特定数据批次与特定模型参数状态结合时出现。(单一来源)"
 kind = "official"
 source = "palm"
 quote = "This implies that spikes only occur due to the combination of specific data batches with a particular model parameter state."
-verified = "pending"
+verified = "partial"
 
 [[claim]]
 id = "opt10-explosions-after-restart"
@@ -80,7 +80,7 @@ text = "OPT-175B 10% 进度记录称,实验 11.4 起每次重启后数百次更�
 kind = "official"
 source = "opt-10pct"
 quote = "From experiment 11.4 onward, we saw grad norm explosions / loss explosions / nans after a couple hundred updates after each restart, along with extremely unstable loss scales that would drop to the point of massively underflowing."
-verified = "pending"
+verified = "supported"
 
 [[claim]]
 id = "opt27-overflow-halt"
@@ -88,7 +88,7 @@ text = "OPT-175B 27% 进度记录称,梯度溢出与 loss scale 触到下限(为
 kind = "official"
 source = "opt-27pct"
 quote = "gradient overflow errors / loss scale hitting the minimum threshold (which was put in place to avoid underflowing) which also causes training to grind to a halt."
-verified = "pending"
+verified = "supported"
 
 [[claim]]
 id = "opt27-restart-100-steps"
@@ -96,15 +96,15 @@ text = "同一记录称,从检查点重启后有时能再跑约 100 步以上,�
 kind = "official"
 source = "opt-27pct"
 quote = "found that occasionally training would get a bit further (~100 or more steps) before hitting the same issue again."
-verified = "pending"
+verified = "supported"
 
 [[claim]]
 id = "opt27-lower-lr"
-text = "团队决定保留 Adam 并降低学习率;记录称这似乎降低了梯度与激活范数。(单项目记录)"
+text = "团队决定保留 Adam,并尝试降低学习率;记录称这似乎降低了梯度与激活范数。(单项目记录)"
 kind = "official"
 source = "opt-27pct"
 quote = "we have made the decision to continue with Adam but instead try lowering the LR, which seems to have a surprising effect on reducing gradient and activation norms"
-verified = "pending"
+verified = "partial"
 
 [[claim]]
 id = "bloom-first-spike-recovered"
@@ -112,15 +112,15 @@ text = "BLOOM-176B 训练记录中首次出现 lm loss 尖峰,记录称约 30 �
 kind = "measured"
 source = "bloom-chronicles"
 quote = "this is the first time we had an lm loss spike. Luckily it recovered in ~30 iterations:"
-verified = "pending"
+verified = "supported"
 
 [[claim]]
 id = "bloom-spike-log-no-error-flag"
-text = "尖峰迭代(31219)的日志中 lm loss 升至约 5.10、grad norm 升至 960,而 skipped 与 nan 计数均为 0,即框架未报任何错误。(单项目记录)"
+text = "日志中 lm loss 约为 5.10、grad norm 为 960,而 skipped 与 nan 计数均为 0。(单项目记录)"
 kind = "measured"
 source = "bloom-chronicles"
 quote = "lm loss: 5.098124E+00 | grad norm: 960.351 | num zeros: 0.0 | number of skipped iterations:   0 | number of nan iterations:   0"
-verified = "pending"
+verified = "partial"
 
 [[claim]]
 id = "bloom-bf16-layernorm-desync"
@@ -128,7 +128,7 @@ text = "BLOOM 团队发现 BF16Optimizer 在 TP rank 大于 1 时未裁剪梯度
 kind = "official"
 source = "bloom-chronicles"
 quote = "We discovered a bug in BF16Optimizer that didn't clip gradients in TP ranks > 1, leading to layer norm weights and biases getting out of sync."
-verified = "pending"
+verified = "supported"
 
 [[claim]]
 id = "bloom-silent-until-merge"
@@ -136,7 +136,7 @@ text = "记录称,该不同步在训练中不影响模型本身,但在训练结�
 kind = "official"
 source = "bloom-chronicles"
 quote = "This doesn't impact the model while it's training, as each TP rank just learns its own weights. But it will be a problem once the model training has been finished and TP ranks need to be merged from 4 to 1. Since if we use one of them or average the model's correctness will be impacted."
-verified = "pending"
+verified = "supported"
 
 [[claim]]
 id = "bloom-predates-bf16"
@@ -144,4 +144,4 @@ text = "记录称,该问题早于 BF16 训练方式,在所有 104B 检查点中�
 kind = "official"
 source = "bloom-chronicles"
 quote = "And it predates BF16 as I have discovered this same problem in all 104B checkpoints."
-verified = "pending"
+verified = "supported"
