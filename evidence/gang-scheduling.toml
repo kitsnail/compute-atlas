@@ -27,6 +27,21 @@ source = "volcano-tutorials"
 quote = "Volcano's scheduler ensures that at least minMember (2 in this example) pods can be scheduled together before it allows any pods from this deployment to be launched."
 verified = "supported"
 
+[[source]]
+id = "volcano-plugins"
+url = "https://volcano.sh/en/docs/plugins/"
+version = "Volcano 官方文档 Plugins(抓取时的当前版本)"
+fetched = "2026-12-02"
+sha256 = "c3db9dcd58a12064286908a6f4699dee71c108b87b3f36b94eaa61eacbf8bb20"
+
+[[claim]]
+id = "volcano-plugin-queue"
+text = "Volcano 的 gang 插件按队列算资源:它检查在驱逐并回收一些 Pod 之后,分给队列的资源是否够跑 minavailable 个 Pod。"
+kind = "official"
+source = "volcano-plugins"
+quote = "It checks whether the resources allocated to the queue can meet the resources required by the task to run minavailable pods after trying to evict some pods and reclaim resources."
+verified = "supported"
+
 [[claim]]
 id = "kueue-unit-of-admission"
 text = "在 Kueue 中,Workload 是准入的单位。"
