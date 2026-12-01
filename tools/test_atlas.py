@@ -94,6 +94,17 @@ class EvidenceTest(unittest.TestCase):
         p = page(body='<footer><a href="https://other/z">z</a></footer>')
         self.assertTrue(evidence.check_file("a", GOOD, p))
 
+    def test_evidence_may_precede_page_and_is_checked_as_draft(self):
+        toml = (
+            '[[source]]\nid = "s"\nurl = "https://example.org/x"\nversion = "v1"\nfetched = "2026-12-01"\n'
+            '[[claim]]\nid = "c"\ntext = "t"\nkind = "official"\nsource = "s"\nquote = "q"\nverified = "%s"\n'
+        )
+        with tempfile.TemporaryDirectory() as ok, tempfile.TemporaryDirectory() as bad:
+            (Path(ok) / "a.toml").write_text(toml % "supported", encoding="utf-8")
+            self.assertEqual(evidence.check({}, ok), [])
+            (Path(bad) / "b.toml").write_text(toml % "maybe", encoding="utf-8")
+            self.assertTrue(evidence.check({}, bad))
+
     def test_published_needs_evidence_file(self):
         with tempfile.TemporaryDirectory() as d:
             self.assertTrue(evidence.check({"a": page()}, d))

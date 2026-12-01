@@ -3,6 +3,7 @@ import tomllib
 from pathlib import Path
 
 from guards import footer_links
+from pages import Page
 
 SOURCE_KEYS = ("id", "url", "version", "fetched")
 CLAIM_KEYS = ("id", "text", "kind", "source", "quote", "verified")
@@ -57,15 +58,14 @@ def check(pages, evidence_dir):
     files = sorted(evidence_dir.glob("*.toml")) if evidence_dir.is_dir() else []
     names = {f.stem for f in files}
     for f in files:
-        if f.stem not in pages:
-            errs.append(f"evidence/{f.stem}: 没有同名页面")
-            continue
+        # 证据可先于页面存在:页面未建时按 draft 校验格式(D-008,draft 不发布)。
+        page = pages.get(f.stem) or Page(f.stem, "", "draft", "", "")
         try:
             data = tomllib.loads(f.read_text(encoding="utf-8"))
         except tomllib.TOMLDecodeError as e:
             errs.append(f"evidence/{f.stem}: 不是合法 TOML:{e}")
             continue
-        errs += check_file(f.stem, data, pages[f.stem])
+        errs += check_file(f.stem, data, page)
     for p in pages.values():
         if p.published and p.name not in names:
             errs.append(f"{p.name}: 已发布页面缺少 evidence/{p.name}.toml")
