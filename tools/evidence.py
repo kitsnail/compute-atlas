@@ -10,7 +10,8 @@ from pathlib import Path
 from guards import footer_links
 from pages import Page
 
-SOURCE_KEYS = ("id", "url", "version", "fetched")
+SOURCE_KEYS = ("id", "url", "version", "fetched", "sha256")
+HEX64 = re.compile(r"[0-9a-f]{64}")
 CLAIM_KEYS = ("id", "text", "kind", "source", "quote", "verified")
 KINDS = ("official", "measured", "secondary")
 VERIFIED = ("supported", "unsupported", "pending")
@@ -115,6 +116,8 @@ def check_file(name, data, page):
             errs.append(f"evidence/{name}: source {s.get('id', '?')} 缺 {', '.join(miss)}")
         elif not s["url"].startswith("https://"):
             errs.append(f"evidence/{name}: source {s['id']} 的 url 须为 https")
+        elif not HEX64.fullmatch(s["sha256"]):
+            errs.append(f"evidence/{name}: source {s['id']} 的 sha256 须为 64 位小写十六进制")
         ids.add(s.get("id"))
     seen = set()
     for c in claims:

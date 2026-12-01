@@ -50,6 +50,7 @@ compute-atlas:AI 算力与 Kubernetes 生态的个人技术研究总结,从芯�
 - **页面拆两张 issue**:初稿(`auto`,依赖取证)与冷读优化(交互,依赖初稿)。
 - **取证先于页面**:取证可先于页面存在,`evidence check` 对没有同名页面的证据按 `draft` 校验,所以取证 issue 不依赖页面。
 - **摘录取自原文**:`quote` 必须从 `evidence fetch` 落盘的原文里取,并用 `evidence excerpt` 定位过。摘要工具只作线索;只有摘要没有原文时 `verified = pending`,不得填 `supported`。
+- **原文地址**:`source` 的字段与取值由 `tools/evidence.py` 校验;`url` 必须指向字节稳定的原文,并按 `evidence fetch` 打印的 `sha256` 记录哈希。代码托管上的文档用 raw 文件地址:GitHub 渲染页每次请求带 `fetch-nonce`、`request-id` 等随机值,哈希必然变化,不能作 `url`。
 - **页面引用**:正文论断挂上标编号 `<sup class="ref"><a href="#src-N">N</a></sup>`,`N` 每页从 1 顺序递增;页脚逐条列来源,给原文 https 链接与 `evidence/<页名>.toml#<claim-id>`。内容页验收标准统一写「引用按本约定」,不再写 `file#id`。页脚链接必须落在该页证据的 source 里(守卫检查)。
 - **派发**:定时轮询与交互会话用同一规则。候选属于当前里程碑或始终参与(当前里程碑 = 有到期日的开放里程碑中到期最早者;无到期日的里程碑与无里程碑的 issue 都始终参与;到期日由 kitsnail 设置)、依赖均已关闭、尚未被领取的 issue,取最小编号;轮询只取带 `auto` 的。**已领取**指存在带 `Closes #N` 的开放 PR,或存在远程分支 `<类型>/<N>-<slug>`,所以动手前先开带编号的分支。开放的任务 PR 达到上限 2 或 main 红时不派发。
 - **里程碑**:目前只有长期的 `infra`。领域里程碑待内容模型定后按需创建。进度由 GitHub 统计,不手写复选框。

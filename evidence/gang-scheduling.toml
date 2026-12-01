@@ -2,13 +2,15 @@
 id = "kueue-workload"
 url = "https://kueue.sigs.k8s.io/docs/concepts/workload/"
 version = "Kueue 官方文档 Concepts/Workload(抓取时的当前版本)"
-fetched = "2026-12-01"
+fetched = "2026-12-02"
+sha256 = "8ef7ac02f20a861e28cbbf4cedaf09b397420edda4c8d04c09391982df781b2d"
 
 [[source]]
 id = "kep-4671"
-url = "https://github.com/kubernetes/enhancements/blob/master/keps/sig-scheduling/4671-gang-scheduling/README.md"
-version = "KEP-4671 Gang Scheduling,master 分支"
-fetched = "2026-12-01"
+url = "https://raw.githubusercontent.com/kubernetes/enhancements/master/keps/sig-scheduling/4671-gang-scheduling/README.md"
+version = "KEP-4671 Gang Scheduling,master 分支的原文文件"
+fetched = "2026-12-02"
+sha256 = "13d9beffab5f69c652736178944ff694be62fb7e1f30a6b8cb6e092839b57226"
 
 [[claim]]
 id = "kueue-unit-of-admission"
@@ -31,5 +33,5 @@ id = "kep-revert-one-pod"
 text = "KEP-4671 的降级说明写明:降级后调度器恢复为逐 Pod 调度,忽略 PodGroup 对象的存在。"
 kind = "official"
 source = "kep-4671"
-quote = "scheduler reverts to the original behavior of scheduling one pod at a time ignoring existence of PodGroup objects"
+quote = "scheduler reverts to the original behavior of scheduling one pod at a time ignoring existence of `PodGroup` objects"
 verified = "supported"
