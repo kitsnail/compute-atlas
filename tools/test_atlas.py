@@ -81,7 +81,8 @@ class GuardsTest(unittest.TestCase):
 
 
 GOOD = {
-    "source": [{"id": "s1", "url": "https://x/doc", "version": "v1", "fetched": "2026-12-01"}],
+    "source": [{"id": "s1", "url": "https://x/doc", "version": "v1", "fetched": "2026-12-01",
+                "sha256": "a" * 64}],
     "claim": [{"id": "c1", "text": "t", "kind": "official", "source": "s1", "quote": "q", "verified": "supported"}],
 }
 
@@ -90,6 +91,15 @@ class EvidenceTest(unittest.TestCase):
     def test_good(self):
         p = page(body='<footer><a href="https://x/doc">d</a></footer>')
         self.assertEqual(evidence.check_file("a", GOOD, p), [])
+
+    def test_source_hash_required_and_hex64(self):
+        for bad in (None, "abc", "A" * 64):
+            src = dict(GOOD["source"][0])
+            if bad is None:
+                del src["sha256"]
+            else:
+                src["sha256"] = bad
+            self.assertTrue(evidence.check_file("a", {"source": [src], "claim": GOOD["claim"]}, page()), bad)
 
     def test_missing_field_and_bad_ref(self):
         data = {"source": GOOD["source"], "claim": [dict(GOOD["claim"][0], source="nope", quote="")]}
@@ -107,12 +117,13 @@ class EvidenceTest(unittest.TestCase):
     def test_evidence_may_precede_page_and_is_checked_as_draft(self):
         toml = (
             '[[source]]\nid = "s"\nurl = "https://example.org/x"\nversion = "v1"\nfetched = "2026-12-01"\n'
+            'sha256 = "%s"\n'
             '[[claim]]\nid = "c"\ntext = "t"\nkind = "official"\nsource = "s"\nquote = "q"\nverified = "%s"\n'
         )
         with tempfile.TemporaryDirectory() as ok, tempfile.TemporaryDirectory() as bad:
-            (Path(ok) / "a.toml").write_text(toml % "supported", encoding="utf-8")
+            (Path(ok) / "a.toml").write_text(toml % ("a" * 64, "supported"), encoding="utf-8")
             self.assertEqual(evidence.check({}, ok), [])
-            (Path(bad) / "b.toml").write_text(toml % "maybe", encoding="utf-8")
+            (Path(bad) / "b.toml").write_text(toml % ("a" * 64, "maybe"), encoding="utf-8")
             self.assertTrue(evidence.check({}, bad))
 
     def test_published_needs_evidence_file(self):
