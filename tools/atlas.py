@@ -1,6 +1,7 @@
 """唯一入口:python3 -I tools/atlas.py <test|check|build|evidence|verify-live>(D-007)。"""
 import sys
 import unittest
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -59,15 +60,24 @@ def cmd_evidence(args):
     return 2
 
 
+def fetch(url):
+    """直连(不走代理),自有 UA(默认 Python-urllib 会被 Cloudflare 拦成 403)。返回 (状态码, 字节数)。"""
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    req = urllib.request.Request(url, headers={"User-Agent": "compute-atlas-verify/1"})
+    try:
+        with opener.open(req, timeout=30) as r:
+            return r.status, len(r.read())
+    except urllib.error.HTTPError as e:
+        return e.code, len(e.read())
+
+
 def cmd_verify_live(args):
     if len(args) != 1:
         print("用法: verify-live URL")
         return 2
-    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-    with opener.open(args[0], timeout=30) as r:
-        size = len(r.read())
-        print(f"{r.status} {size} bytes")
-        return 0 if r.status == 200 and size > 0 else 1
+    status, size = fetch(args[0])
+    print(f"{status} {size} bytes")
+    return 0 if status == 200 and size > 0 else 1
 
 
 COMMANDS = {"test": cmd_test, "check": cmd_check, "build": cmd_build,

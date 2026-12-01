@@ -1,7 +1,10 @@
+import http.server
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 
+import atlas
 import build
 import evidence
 import guards
@@ -114,6 +117,29 @@ class BuildTest(unittest.TestCase):
             self.assertIn("https://e.com/a<", (out1 / "sitemap.xml").read_text())
             for n in names:
                 self.assertEqual((out1 / n).read_bytes(), (out2 / n).read_bytes())
+
+
+class VerifyLiveTest(unittest.TestCase):
+    def test_fetch_status_size_and_ua(self):
+        seen = []
+
+        class H(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                seen.append(self.headers["User-Agent"])
+                self.send_response(200 if self.path == "/ok" else 404)
+                self.end_headers()
+                self.wfile.write(b"hello")
+
+            def log_message(self, *a):
+                pass
+
+        srv = http.server.HTTPServer(("127.0.0.1", 0), H)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        base = f"http://127.0.0.1:{srv.server_port}"
+        self.assertEqual(atlas.fetch(base + "/ok"), (200, 5))
+        self.assertEqual(atlas.fetch(base + "/missing"), (404, 5))
+        srv.shutdown()
+        self.assertTrue(all(u.startswith("compute-atlas-verify") for u in seen))
 
 
 if __name__ == "__main__":
