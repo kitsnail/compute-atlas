@@ -12,6 +12,21 @@ version = "KEP-4671 Gang Scheduling,master 分支的原文文件"
 fetched = "2026-12-02"
 sha256 = "13d9beffab5f69c652736178944ff694be62fb7e1f30a6b8cb6e092839b57226"
 
+[[source]]
+id = "volcano-tutorials"
+url = "https://volcano.sh/en/docs/tutorials/"
+version = "Volcano 官方文档 Tutorials(抓取时的当前版本)"
+fetched = "2026-12-02"
+sha256 = "e02886e19c6548e08ba9b24b4ed21b76fc36dd759cd8df742f6f2346d679bacf"
+
+[[claim]]
+id = "volcano-minmember"
+text = "Volcano 官方教程写明:调度器保证至少有 minMember 个 Pod 能一起调度,才会放行这组 Pod;资源不足时它们一直处于 Pending。"
+kind = "official"
+source = "volcano-tutorials"
+quote = "Volcano's scheduler ensures that at least minMember (2 in this example) pods can be scheduled together before it allows any pods from this deployment to be launched."
+verified = "supported"
+
 [[claim]]
 id = "kueue-unit-of-admission"
 text = "在 Kueue 中,Workload 是准入的单位。"
