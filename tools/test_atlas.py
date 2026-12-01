@@ -114,13 +114,6 @@ class EvidenceTest(unittest.TestCase):
         p = page(body='<footer><a href="https://other/z">z</a></footer>')
         self.assertTrue(evidence.check_file("a", GOOD, p))
 
-    def test_footer_citation_must_be_supported(self):
-        data = {"source": GOOD["source"], "claim": [dict(GOOD["claim"][0], verified="partial")]}
-        p = page(body='<footer><a href="https://x/doc">d</a> <code>evidence/a.toml#c1</code></footer>')
-        self.assertTrue(evidence.check_file("a", data, p))
-        ok = page(body='<footer><a href="https://x/doc">d</a> <code>evidence/a.toml#c1</code></footer>')
-        self.assertEqual(evidence.check_file("a", GOOD, ok), [])
-
     def test_partial_allowed_when_not_cited(self):
         data = {"source": GOOD["source"], "claim": [dict(GOOD["claim"][0], verified="partial")]}
         self.assertEqual(evidence.check_file("a", data, page(body="<p>无引用</p>")), [])

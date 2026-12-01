@@ -58,8 +58,8 @@ summary = "同步训练没有局部容错:一张卡坏了,整作业重启并回�
     <p class="label">TRADEOFF</p>
     <h2>检查点间隔是一道取舍题:间隔越长,丢得越多;间隔越短,保存越频繁</h2>
     <p class="lead">丢工作的上限由间隔决定,而保存本身也占用训练时间。两列都是真实代价,表中每格都标明了是哪一份记录给出的。</p>
-    <table class="tbl nowrap-1">
-      <thead><tr><th></th><th>间隔变长</th><th>间隔变短</th></tr></thead>
+    <table class="tbl">
+      <thead><tr><th>属性</th><th>间隔变长</th><th>间隔变短</th></tr></thead>
       <tbody>
         <tr><td>故障后最多丢掉的工作</td><td>变多。BLOOM 每 100 次迭代保存一次,故障最多损失约 3 小时</td><td>变少</td></tr>
         <tr><td>保存占用的训练时间</td><td>变少</td><td>变多。BLOOM 的检查点为 2.3TB,保存一次约 40 秒,团队因此不想过于频繁地保存</td></tr>
@@ -115,7 +115,7 @@ summary = "同步训练没有局部容错:一张卡坏了,整作业重启并回�
   <div class="wrap">
     <p class="label">LIMITS</p>
     <h2>最优间隔的公式与规模的影响,这一页没有给出</h2>
-    <p>最优间隔的原始公式(Young、Daly)没有取到,所以这里只给定性取舍。Meta 的可靠性论文称,基础设施故障预计影响大作业:大作业数量少,却占用大量运行时间。这是单一来源,规模与故障率的关系另见 #39。</p>
+    <p>最优间隔的原始公式(Young、Daly)没有取到,所以这里只给定性取舍。Meta 的可靠性论文称,基础设施故障预计影响大作业:大作业数量少,却占用大量运行时间。这是单一来源,规模与故障率的关系目前没有第二份来源。</p>
     <ul>
       <li>慢卡拖慢整作业、集合通信挂起、loss 尖峰与数值问题,不在本页,留给后续页面。</li>
     </ul>
@@ -128,15 +128,14 @@ summary = "同步训练没有局部容错:一张卡坏了,整作业重启并回�
       <h4>来源与口径</h4>
       <ul>
         <li>以下资料均为 2026-12-02 取用。</li>
-        <li>Llama 3 Herd of Models 论文(arXiv 2407.21783v3):支撑中断次数、硬件占比、同步训练的容错与检查点权衡目标。<a href="https://arxiv.org/html/2407.21783v3">原文</a> <code>evidence/failure-recovery.toml#llama3-interruptions-54d</code> <code>evidence/failure-recovery.toml#llama3-unexpected-419</code> <code>evidence/failure-recovery.toml#llama3-hw-share</code> <code>evidence/failure-recovery.toml#llama3-sync-restart</code> <code>evidence/failure-recovery.toml#llama3-ckpt-tradeoff</code></li>
-        <li>BLOOM-176B 训练记录(chronicles.md):支撑一次故障损失 7.3 小时工作量,以及检查点 2.3TB、保存约 40 秒、每 100 次迭代保存的实测配置(单项目记录)。<a href="https://raw.githubusercontent.com/bigscience-workshop/bigscience/master/train/tr11-176B-ml/chronicles.md">原文</a> <code>evidence/failure-recovery.toml#bloom-lost-7h</code> <code>evidence/failure-recovery.toml#bloom-ckpt-cost</code> <code>evidence/failure-recovery.toml#bloom-ckpt-interval</code></li>
-        <li>OPT-175B 训练记录,27% 进度更新(单项目记录):支撑绝大多数重启由硬件引起、备用节点与替换耗时。<a href="https://raw.githubusercontent.com/facebookresearch/metaseq/main/projects/OPT/chronicles/27_percent_update.md">原文</a> <code>evidence/failure-recovery.toml#opt-hw-majority</code> <code>evidence/failure-recovery.toml#opt-buffer-nodes</code> <code>evidence/failure-recovery.toml#opt-replace-hours</code></li>
-        <li>NVIDIA XID Errors 文档(Xid Catalog):支撑 Xid 48、Xid 94 的含义,以及排空后 GPU 需复位。<a href="https://docs.nvidia.com/deploy/xid-errors/analyzing-xid-catalog.html">原文</a> <code>evidence/failure-recovery.toml#xid-ecc-meaning</code> <code>evidence/failure-recovery.toml#xid-drain-reset-state</code></li>
-        <li>PyTorch 文档 distributed.rst(v2.5.0):支撑 monitored_barrier 在崩溃时给出可能故障的 rank。<a href="https://raw.githubusercontent.com/pytorch/pytorch/v2.5.0/docs/source/distributed.rst">原文</a> <code>evidence/failure-recovery.toml#pytorch-monitored-barrier</code></li>
-        <li>Characterization of LLM Development in the Datacenter(Acme):支撑及时诊断与恢复对训练效率的重要性。<a href="https://arxiv.org/html/2403.07648">原文</a> <code>evidence/failure-recovery.toml#acme-prompt-diagnosis</code></li>
-        <li>Revisiting Reliability in Large-Scale ML Research Clusters(Meta):支撑基础设施故障预计影响大作业(单一来源)。<a href="https://arxiv.org/html/2410.21680">原文</a> <code>evidence/failure-recovery.toml#meta-large-jobs-failures</code></li>
+        <li>Llama 3 Herd of Models 论文(arXiv 2407.21783v3):支撑中断次数、硬件占比、同步训练的容错与检查点权衡目标。<a href="https://arxiv.org/html/2407.21783v3">原文</a></li>
+        <li>BLOOM-176B 训练记录(chronicles.md):支撑一次故障损失 7.3 小时工作量,以及检查点 2.3TB、保存约 40 秒、每 100 次迭代保存的实测配置(单项目记录)。<a href="https://raw.githubusercontent.com/bigscience-workshop/bigscience/master/train/tr11-176B-ml/chronicles.md">原文</a></li>
+        <li>OPT-175B 训练记录,27% 进度更新(单项目记录):支撑绝大多数重启由硬件引起、备用节点与替换耗时。<a href="https://raw.githubusercontent.com/facebookresearch/metaseq/main/projects/OPT/chronicles/27_percent_update.md">原文</a></li>
+        <li>NVIDIA XID Errors 文档(Xid Catalog):支撑 Xid 48、Xid 94 的含义,以及排空后 GPU 需复位。<a href="https://docs.nvidia.com/deploy/xid-errors/analyzing-xid-catalog.html">原文</a></li>
+        <li>PyTorch 文档 distributed.rst(v2.5.0):支撑 monitored_barrier 在崩溃时给出可能故障的 rank。<a href="https://raw.githubusercontent.com/pytorch/pytorch/v2.5.0/docs/source/distributed.rst">原文</a></li>
+        <li>Characterization of LLM Development in the Datacenter(Acme):支撑及时诊断与恢复对训练效率的重要性。<a href="https://arxiv.org/html/2403.07648">原文</a></li>
+        <li>Revisiting Reliability in Large-Scale ML Research Clusters(Meta):支撑基础设施故障预计影响大作业(单一来源)。<a href="https://arxiv.org/html/2410.21680">原文</a></li>
       </ul>
-      <p>未覆盖:最优检查点间隔的原始公式(Young、Daly)未取到;大规模故障率的独立来源见 #39。</p>
     </footer>
   </div>
 </section>
