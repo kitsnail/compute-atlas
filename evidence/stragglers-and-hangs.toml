@@ -170,6 +170,7 @@ kind = "official"
 source = "llama3-paper"
 quote = "the synchronous nature of training makes it less fault-tolerant—a single GPU failure may require a restart of the entire job."
 verified = "supported"
+used_by = ["stragglers-and-hangs"]
 
 [[claim]]
 id = "pytorch-nccl-mismatch-hang"
