@@ -1,0 +1,55 @@
+<!-- 复制本文件到 content/<页名>.html 后,删掉这段说明,填满占位。
+     规则见 AGENTS.md「工作流」:初稿 status 用 draft,冷读通过才改 reviewed。
+     论断必须能在 evidence/<页名>.toml 里找到,正文用 src-N 上标,写法按 AGENTS.md「页面引用」。 -->
+<!--atlas
+title = "<标题:一句能当结论读的话>"
+status = "draft"
+summary = "<一句话摘要,不换行,构建时进 meta description>"
+-->
+<div class="topbar"><div class="wrap"><a class="backlink" href="index">返回入口</a></div></div>
+
+<section class="hero">
+  <div class="wrap">
+    <p class="kicker"><领域,如 调度 / 网络 / 存储></p>
+    <h1><与文件头 title 一致></h1>
+    <p class="sub"><读者读完能说清什么,两三句,写具体的判断而不写"了解某某"></p>
+    <div class="verdict">
+      <p><span class="tag">一句话</span><先给结论:这一页要换掉或说明的是什么></p>
+    </div>
+  </div>
+</section>
+
+<!-- 以下每个 section 是小节,份数按论断走,不凑;删掉不需要的 -->
+<section class="sec">
+  <div class="wrap">
+    <p class="label">PROBLEM</p>
+    <h2><小节标题></h2>
+    <p class="lead"><本节开头就是结论><sup class="ref"><a href="#src-1">1</a></sup>。</p>
+    <p><推导,由因到果,不堆名词。></p>
+    <div class="callout warn">
+      <p class="t"><代价或反直觉之处></p>
+      <p><一句展开></p>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="label">MECHANISM</p>
+    <h2><机制怎么运作></h2>
+    <p><按执行顺序写对象与判断,引用对应论断<sup class="ref"><a href="#src-2">2</a></sup>。</p>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <footer>
+      <h4>来源与口径</h4>
+      <ul>
+        <li>以下资料均为 <YYYY-MM-DD> 取用。</li>
+        <li id="src-1"><作者、标题>:<它支撑哪条论断>。<a href="<原文 https 地址>">原文</a> <code>evidence/<页名>.toml#<claim-id></code></li>
+        <li id="src-2">同上 <claim-id>:<它支撑哪条论断>。<a href="<原文 https 地址>">原文</a> <code>evidence/<页名>.toml#<claim-id></code></li>
+      </ul>
+    </footer>
+  </div>
+</section>

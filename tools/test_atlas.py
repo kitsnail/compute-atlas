@@ -36,6 +36,15 @@ class PagesTest(unittest.TestCase):
             _, errs = self.load({"a.html": text})
             self.assertEqual(len(errs), 1, text)
 
+    def test_subdir_template_skipped(self):
+        with tempfile.TemporaryDirectory() as d:
+            Path(d, "_templates").mkdir()
+            Path(d, "_templates", "page.html").write_text("x")
+            Path(d, "a.html").write_text(HEAD.format(s="draft"))
+            pages, errs = pages_mod.load(d)
+            self.assertEqual(errs, [])
+            self.assertEqual(list(pages), ["a"])
+
     def test_reserved_index(self):
         _, errs = self.load({"index.html": HEAD.format(s="draft")})
         self.assertEqual(len(errs), 1)
