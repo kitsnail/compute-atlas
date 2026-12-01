@@ -1,0 +1,121 @@
+<!--atlas
+title = "一张卡坏了,为什么整个训练要一起停,又为什么会丢掉几个小时的工作"
+status = "draft"
+summary = "同步训练没有局部容错:一张卡坏了,整作业要重启,工作量退回到上一次检查点。检查点稀则丢得多,密则保存拖慢训练。"
+-->
+<div class="topbar"><div class="wrap"><a class="backlink" href="index">返回入口</a></div></div>
+
+<section class="hero">
+  <div class="wrap">
+    <p class="kicker">故障与恢复</p>
+    <h1>一张卡坏了,为什么整个训练要一起停,又为什么会丢掉几个小时的工作</h1>
+    <p class="sub">读完这一页,你能说清同步训练里单卡故障如何变成整作业重启,重启为什么丢工作量,检查点频率与备用节点各自换掉什么。</p>
+    <div class="verdict">
+      <p><span class="tag">一句话</span>同步训练没有局部容错:一张卡坏了,整作业要重启,工作量只能退回到上一次检查点。检查点越稀,丢得越多;越密,保存本身越拖慢训练。这里没有免费的一边。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="label">PROBLEM</p>
+    <h2>故障不是偶发事件</h2>
+    <p class="lead">Llama 3 的预训练在 54 天快照期内记录了 466 次任务中断,其中 419 次是非计划中断<sup class="ref"><a href="#src-1">1</a></sup><sup class="ref"><a href="#src-2">2</a></sup>。</p>
+    <p>非计划中断里约 78% 与硬件有关,GPU 是最大的一类,占全部非计划中断的 58.7%<sup class="ref"><a href="#src-3">3</a></sup><sup class="ref"><a href="#src-4">4</a></sup>。Meta 另一篇关于集群可靠性的论文报告,归因于硬件的故障影响了 19% 的 GPU 运行时间<sup class="ref"><a href="#src-5">5</a></sup>。这是单一来源的数字,只能作量级参考。</p>
+    <div class="callout warn">
+      <p class="t">中断是常态,不是事故</p>
+      <p>按 466 次中断摊到 54 天,平均每天都有中断。如果每次都要人工介入,有效训练时间会先被运维吃掉。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="label">MECHANISM</p>
+    <h2>同步训练:一张卡坏了,整组停</h2>
+    <p class="lead">训练每一步,所有 GPU 都要同步交换梯度。Llama 3 论文的说法是:同步训练容错能力弱,单个 GPU 故障可能要求重启整个作业<sup class="ref"><a href="#src-6">6</a></sup>。</p>
+    <p>重启不是从故障那一刻接上,而是回到最近一次检查点。BLOOM 的训练记录里,一次 GPU 崩溃造成了 7.3 小时的工作量损失,原因是故障发生在下一次检查点保存之前<sup class="ref"><a href="#src-7">7</a></sup>。</p>
+    <div class="callout danger">
+      <p class="t">丢掉的是检查点之后的全部工作</p>
+      <p>所以单次损失的上限,由检查点间隔决定,而不由故障次数决定。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="label">TRADEOFF</p>
+    <h2>检查点间隔:丢得少与存得勤互相抵消</h2>
+    <p class="lead">检查点越频繁,故障后丢的工作越少,但保存本身占用训练时间。Llama 3 论文的目标写得很直接:尽量减少检查点时的 GPU 停顿,同时提高检查点频率,以减少恢复后丢失的工作<sup class="ref"><a href="#src-8">8</a></sup>。</p>
+    <p>BLOOM 的记录给出了一组具体数字:检查点为 2.3TB,保存一次约 40 秒,团队因此不想过于频繁地保存<sup class="ref"><a href="#src-9">9</a></sup>。之后改为每 100 次迭代保存一次,故障最多损失约 3 小时<sup class="ref"><a href="#src-10">10</a></sup>。</p>
+    <div class="callout warn">
+      <p class="t">这里不给最优间隔的数字</p>
+      <p>常见的取舍模型来自 ByteCheckpoint 论文的附录,它在推导平均浪费时间时假设故障在一个检查点区间内均匀分布<sup class="ref"><a href="#src-11">11</a></sup>。最优值依赖故障率与保存耗时,本页不替代实测,原始公式的出处也还未取到。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="label">RECOVERY</p>
+    <h2>备用节点:替换坏机器的时间决定停机多久</h2>
+    <p class="lead">坏节点不能原地修好,要换机器。OPT-175B 的训练记录称,绝大多数重启是由硬件故障引起的<sup class="ref"><a href="#src-12">12</a></sup>。没有足够的备用节点,就难以替换因 ECC 错误下线的坏节点<sup class="ref"><a href="#src-13">13</a></sup>。通过云平台替换单台机器,可能要数小时<sup class="ref"><a href="#src-14">14</a></sup>。</p>
+    <p>推论(由上面几条合起来得出,没有单个来源直接证明):停机时长 ≈ 检测故障的时间 + 替换机器的时间 + 从检查点恢复的时间。备用节点压缩的是中间那一项。</p>
+    <div class="callout warn">
+      <p class="t">热备是闲置资源</p>
+      <p>备用节点在没有故障时也占着资源。本页没有取到成本数据,比例要在具体集群里按故障率与停机代价核算。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="label">DIAGNOSIS</p>
+    <h2>一张卡坏了,从哪里查起</h2>
+    <p class="lead">NVIDIA 的 XID 目录说明,Xid 48 表示 ECC/DBE 错误,Xid 94 表示读取了被毒化的内存<sup class="ref"><a href="#src-15">15</a></sup>。作业排空后,GPU 进入需要复位的状态,在此之前不能启动新作业<sup class="ref"><a href="#src-16">16</a></sup>。</p>
+    <p>集合通信挂住时,PyTorch 的 monitored_barrier 在崩溃时会给出哪个 rank 可能有故障的信息<sup class="ref"><a href="#src-17">17</a></sup>。Acme 论文称,对这类故障及时诊断与恢复,对提高训练效率至关重要<sup class="ref"><a href="#src-18">18</a></sup>。</p>
+    <p>推论:先用 XID 日志找到故障的卡,再用 barrier 信息确认是哪个 rank,最后决定隔离与复位。这个顺序是综合几条来源得出的,不是任何一条来源直接给出的流程。</p>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="label">LIMITS</p>
+    <h2>本页没有覆盖的</h2>
+    <p>Meta 可靠性论文预计基础设施故障会影响大作业:大作业数量少,却占用大量运行时间<sup class="ref"><a href="#src-19">19</a></sup>。这是单一来源,规模与故障率的关系见后续取证。</p>
+    <ul>
+      <li>最优检查点间隔的公式(Young/Daly)未取到,本页只给定性取舍。</li>
+      <li>慢卡拖慢整作业、集合通信挂起、loss 尖峰与数值问题不在本页,留给后续页面。</li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <footer>
+      <h4>来源与口径</h4>
+      <ul>
+        <li>以下资料均为 2026-12-02 取用。</li>
+        <li id="src-1">Llama 3 Herd of Models 论文:支撑 466 次中断(54 天快照期)。<a href="https://arxiv.org/html/2407.21783v3">原文</a> <code>evidence/failure-recovery.toml#llama3-interruptions-54d</code></li>
+        <li id="src-2">同上:支撑其中 419 次为非计划中断。<a href="https://arxiv.org/html/2407.21783v3">原文</a> <code>evidence/failure-recovery.toml#llama3-unexpected-419</code></li>
+        <li id="src-3">同上:支撑约 78% 的非计划中断归因于硬件。<a href="https://arxiv.org/html/2407.21783v3">原文</a> <code>evidence/failure-recovery.toml#llama3-hw-share</code></li>
+        <li id="src-4">同上:支撑 GPU 问题占全部非计划中断的 58.7%。<a href="https://arxiv.org/html/2407.21783v3">原文</a> <code>evidence/failure-recovery.toml#llama3-gpu-587</code></li>
+        <li id="src-5">Revisiting Reliability in Large-Scale ML Research Clusters(Meta):支撑硬件故障影响 19% 的 GPU 运行时间(单一来源)。<a href="https://arxiv.org/html/2410.21680">原文</a> <code>evidence/failure-recovery.toml#meta-hw-runtime-share</code></li>
+        <li id="src-6">Llama 3 论文:支撑同步训练容错弱、单 GPU 故障可能要求整作业重启。<a href="https://arxiv.org/html/2407.21783v3">原文</a> <code>evidence/failure-recovery.toml#llama3-sync-restart</code></li>
+        <li id="src-7">BLOOM-176B 训练记录(chronicles.md):支撑一次故障损失 7.3 小时工作量(单项目)。<a href="https://raw.githubusercontent.com/bigscience-workshop/bigscience/master/train/tr11-176B-ml/chronicles.md">原文</a> <code>evidence/failure-recovery.toml#bloom-lost-7h</code></li>
+        <li id="src-8">Llama 3 论文:支撑检查点频率与恢复后丢失工作的权衡目标。<a href="https://arxiv.org/html/2407.21783v3">原文</a> <code>evidence/failure-recovery.toml#llama3-ckpt-tradeoff</code></li>
+        <li id="src-9">BLOOM-176B 训练记录:支撑检查点 2.3TB、保存约 40 秒(单项目)。<a href="https://raw.githubusercontent.com/bigscience-workshop/bigscience/master/train/tr11-176B-ml/chronicles.md">原文</a> <code>evidence/failure-recovery.toml#bloom-ckpt-cost</code></li>
+        <li id="src-10">BLOOM-176B 训练记录:支撑改为每 100 次迭代保存、最多损失约 3 小时(单项目)。<a href="https://raw.githubusercontent.com/bigscience-workshop/bigscience/master/train/tr11-176B-ml/chronicles.md">原文</a> <code>evidence/failure-recovery.toml#bloom-ckpt-interval</code></li>
+        <li id="src-11">ByteCheckpoint 论文附录:支撑浪费时间推导中的均匀分布假设。<a href="https://arxiv.org/html/2407.20143">原文</a> <code>evidence/failure-recovery.toml#bytecheckpoint-uniform-failure</code></li>
+        <li id="src-12">OPT-175B 训练记录,27% 进度更新:支撑绝大多数重启由硬件故障引起(单项目)。<a href="https://raw.githubusercontent.com/facebookresearch/metaseq/main/projects/OPT/chronicles/27_percent_update.md">原文</a> <code>evidence/failure-recovery.toml#opt-hw-majority</code></li>
+        <li id="src-13">同上:支撑缺少备用节点时难以替换因 ECC 错误下线的坏节点(单项目)。<a href="https://raw.githubusercontent.com/facebookresearch/metaseq/main/projects/OPT/chronicles/27_percent_update.md">原文</a> <code>evidence/failure-recovery.toml#opt-buffer-nodes</code></li>
+        <li id="src-14">同上:支撑通过云平台替换单台机器可能要数小时(单项目)。<a href="https://raw.githubusercontent.com/facebookresearch/metaseq/main/projects/OPT/chronicles/27_percent_update.md">原文</a> <code>evidence/failure-recovery.toml#opt-replace-hours</code></li>
+        <li id="src-15">NVIDIA XID Errors 文档(Xid Catalog):支撑 Xid 48 为 ECC/DBE,Xid 94 为读取被毒化内存。<a href="https://docs.nvidia.com/deploy/xid-errors/analyzing-xid-catalog.html">原文</a> <code>evidence/failure-recovery.toml#xid-ecc-meaning</code></li>
+        <li id="src-16">同上:支撑作业排空后 GPU 进入需要复位的状态,之前不能启动新作业。<a href="https://docs.nvidia.com/deploy/xid-errors/analyzing-xid-catalog.html">原文</a> <code>evidence/failure-recovery.toml#xid-drain-reset-state</code></li>
+        <li id="src-17">PyTorch 文档 distributed.rst(v2.5.0):支撑 monitored_barrier 在崩溃时给出可能故障的 rank。<a href="https://raw.githubusercontent.com/pytorch/pytorch/v2.5.0/docs/source/distributed.rst">原文</a> <code>evidence/failure-recovery.toml#pytorch-monitored-barrier</code></li>
+        <li id="src-18">Characterization of LLM Development in the Datacenter(Acme):支撑及时诊断与恢复的重要性。<a href="https://arxiv.org/html/2403.07648">原文</a> <code>evidence/failure-recovery.toml#acme-prompt-diagnosis</code></li>
+        <li id="src-19">Revisiting Reliability in Large-Scale ML Research Clusters(Meta):支撑基础设施故障预计影响大作业(单一来源)。<a href="https://arxiv.org/html/2410.21680">原文</a> <code>evidence/failure-recovery.toml#meta-large-jobs-failures</code></li>
+      </ul>
+    </footer>
+  </div>
+</section>
