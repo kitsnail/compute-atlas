@@ -1,0 +1,21 @@
+<!--atlas
+title = "Gang 调度:为什么训练任务要么全部启动,要么都不启动"
+status = "draft"
+summary = "分布式训练的一组 Pod 必须同时调度;默认的逐 Pod 调度会让部分 Pod 占着资源干等,gang 调度把它们当作一个整体处理。"
+-->
+<h1>Gang 调度:为什么训练任务要么全部启动,要么都不启动</h1>
+
+<p>分布式训练通常由一组 Pod 协同完成,例如一个 job 拆成若干 worker。只要其中一部分 Pod 无法启动,已经启动的那部分就会占着 GPU 等待,却无法开始训练。Gang 调度要解决的,就是这一组 Pod 的"全有或全无"问题。</p>
+
+<h2>默认调度为什么会卡住</h2>
+<p>传统做法是逐 Pod 调度:调度器一次只看一个 Pod,独立决定它放到哪个节点。<span class="cite">依据:<code>evidence/gang-scheduling.toml#kep-pod-by-pod</code></span>KEP-4671 把 gang 调度定义为:调度器要把一组 Pod 作为整体处理,而不是沿用这种逐 Pod 隔离的方式。</p>
+<p>推论(未由证据直接证明):若组内只有部分 Pod 获得资源,这部分会一直占用节点资源,而整组仍无法开始训练。这正是 gang 调度要避免的情形。</p>
+
+<h2>Kueue:以 Workload 为准入单位</h2>
+<p>Kueue 不替代 kube-scheduler 的逐 Pod 绑定,而是在更前面决定一组工作是否准入。<span class="cite">依据:<code>evidence/gang-scheduling.toml#kueue-unit-of-admission</code></span>在 Kueue 中,Workload 是准入的单位。也就是说,一整组 Pod 作为一个 Workload 被整体准入或等待。</p>
+
+<h2>降级行为</h2>
+<p>gang 调度依赖 PodGroup 对象。如果功能降级,情况会退回到原来的逐 Pod 调度。<span class="cite">依据:<code>evidence/gang-scheduling.toml#kep-revert-one-pod</code></span>KEP-4671 的降级说明写明:调度器恢复为逐 Pod 调度,并忽略 PodGroup 对象的存在。使用方需要知道,降级后整组保证不再成立。</p>
+
+<h2>尚未覆盖</h2>
+<p>本页没有收录 Volcano 的 gang 语义。取证时,Volcano 官方页面中没有找到与 minMember 语义对应的原文,因此不作出结论。</p>
