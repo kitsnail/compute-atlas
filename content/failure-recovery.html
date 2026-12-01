@@ -1,0 +1,142 @@
+<!--atlas
+title = "同步训练里一张卡坏了就是整作业坏了:丢多少由检查点间隔定,停多久由替换速度定"
+status = "draft"
+summary = "同步训练没有局部容错:一张卡坏了,整作业重启并回到最近一次检查点。丢多少由检查点间隔决定,停多久由替换机器的速度决定。"
+-->
+<div class="topbar"><div class="wrap"><a class="backlink" href="index">返回入口</a></div></div>
+
+<section class="hero">
+  <div class="wrap">
+    <p class="kicker">故障与恢复</p>
+    <h1>同步训练里一张卡坏了就是整作业坏了:丢多少由检查点间隔定,停多久由替换速度定</h1>
+    <p class="sub">读完你能说清:单卡故障为什么让整个作业停下,停下后丢的为什么是检查点之后的全部工作,以及检查点间隔与备用节点各自压缩的是哪一段。</p>
+    <div class="verdict">
+      <p><span class="tag">一句话</span>同步训练没有局部容错。一张卡坏了,整作业要重启并回到最近一次检查点;丢多少由检查点间隔决定,停多久由替换机器的速度决定。两者都有代价,没有免费的一边。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="label">PROBLEM</p>
+    <h2>同步训练里,一张卡坏了,整作业就停下,停前的进度只能退回检查点</h2>
+    <p class="lead">故障不是偶发事件。Llama 3 预训练的 54 天快照期内记录了 466 次任务中断,其中 419 次是非计划中断;约 78% 的非计划中断与硬件有关。</p>
+    <figure class="fig">
+      <div class="figbox">
+        <svg viewBox="0 0 920 230" role="img" aria-label="故障恢复的因果链:一张卡故障,经同步训练导致整作业停下,重启后回到最近检查点,检查点之后的工作丢失;检查点间隔决定丢失的量">
+          <defs>
+            <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#334155"/></marker>
+          </defs>
+          <rect x="20" y="60" width="170" height="70" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+          <text x="105" y="90" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">一张卡故障</text>
+          <text x="105" y="112" font-size="12" text-anchor="middle" fill="#56647a">硬件问题为主</text>
+          <rect x="250" y="60" width="170" height="70" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+          <text x="335" y="90" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">整作业停下</text>
+          <text x="335" y="112" font-size="12" text-anchor="middle" fill="#56647a">同步训练不能局部续跑</text>
+          <rect x="480" y="60" width="170" height="70" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+          <text x="565" y="90" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">回到最近检查点</text>
+          <text x="565" y="112" font-size="12" text-anchor="middle" fill="#56647a">重启后读回进度</text>
+          <rect x="710" y="60" width="190" height="70" rx="12" fill="#fff1f2" stroke="#fecdd3" stroke-width="1.5"/>
+          <text x="805" y="90" font-size="14" font-weight="700" text-anchor="middle" fill="#be123c">检查点之后的工作丢失</text>
+          <text x="805" y="112" font-size="12" text-anchor="middle" fill="#56647a">损失量是这一段</text>
+          <line x1="190" y1="95" x2="248" y2="95" stroke="#334155" stroke-width="1.8" marker-end="url(#ar)"/>
+          <line x1="420" y1="95" x2="478" y2="95" stroke="#334155" stroke-width="1.8" marker-end="url(#ar)"/>
+          <line x1="650" y1="95" x2="708" y2="95" stroke="#334155" stroke-width="1.8" marker-end="url(#ar)"/>
+          <rect x="480" y="172" width="170" height="44" rx="10" fill="#eef2ff" stroke="#c7d2fe" stroke-width="1.5"/>
+          <text x="565" y="199" font-size="13" font-weight="700" text-anchor="middle" fill="#4f46e5">检查点间隔(取舍)</text>
+          <line x1="565" y1="170" x2="745" y2="136" stroke="#4f46e5" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#ar)"/>
+        </svg>
+      </div>
+      <figcaption><b>读法:</b>实线箭头从左往右是因果推进:故障导致整作业停下,停下后回到检查点,检查点之后的工作丢失。紫色虚线从下往上,表示检查点间隔决定丢失的那一段有多长。</figcaption>
+    </figure>
+    <p>BLOOM 的训练记录里,一次 GPU 崩溃造成了 7.3 小时的工作量损失,原因是故障发生在下一次检查点保存之前。所以问题不在故障本身,而在它把损失放大到整作业的范围。下一节看这段损失的上限由什么决定。</p>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="label">TRADEOFF</p>
+    <h2>检查点间隔是一道取舍题:间隔越长,丢得越多;间隔越短,保存越频繁</h2>
+    <p class="lead">丢工作的上限由间隔决定,而保存本身也占用训练时间。两列都是真实代价,表中每格都标明了是哪一份记录给出的。</p>
+    <table class="tbl nowrap-1">
+      <thead><tr><th></th><th>间隔变长</th><th>间隔变短</th></tr></thead>
+      <tbody>
+        <tr><td>故障后最多丢掉的工作</td><td>变多。BLOOM 每 100 次迭代保存一次,故障最多损失约 3 小时</td><td>变少</td></tr>
+        <tr><td>保存占用的训练时间</td><td>变少</td><td>变多。BLOOM 的检查点为 2.3TB,保存一次约 40 秒,团队因此不想过于频繁地保存</td></tr>
+      </tbody>
+    </table>
+    <p>Llama 3 的做法是两头同时压:尽量减少检查点时 GPU 的停顿,同时提高检查点频率,以减少恢复后丢失的工作。这说明取舍的关键不在选哪一边,而在把保存的停顿压下来。</p>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="label">RECOVERY</p>
+    <h2>丢掉的工作靠检查点压缩,停机的时长要靠备用节点压缩</h2>
+    <p class="lead">坏节点不能原地修好,要换机器。OPT-175B 的训练记录称,绝大多数重启是由硬件故障引起的。</p>
+    <div class="grid g3">
+      <div class="card">
+        <h3><span class="n">检查点</span>压缩丢工</h3>
+        <p>间隔越短,故障后丢的越少;代价是保存更频繁。取舍见上一节。</p>
+      </div>
+      <div class="card">
+        <h3><span class="n">备用节点</span>压缩替换</h3>
+        <p>缺少足够的备用节点,就难以替换因 ECC 错误下线的坏节点。OPT 的记录里,通过云平台替换单台机器可能要数小时。</p>
+      </div>
+      <div class="card">
+        <h3><span class="n">排查</span>压缩定位</h3>
+        <p>先找出坏的卡,再确认是哪个 rank 挂住了。下一节展开。</p>
+      </div>
+    </div>
+    <p>推论(由上面几条合起来得出,没有单个来源直接给出):停机时长大致等于检测故障、替换机器、从检查点恢复三段之和。备用节点压缩的是中间那一段。</p>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="label">DIAGNOSIS</p>
+    <h2>先用 XID 找到坏卡,再用 barrier 信息确认挂住的 rank</h2>
+    <p class="lead">两份官方文档分别说明了这两步能看到什么。</p>
+    <div class="grid g2">
+      <div class="card">
+        <h3><span class="n">XID</span>找到坏卡</h3>
+        <p>Xid 48 表示 ECC/DBE 错误,Xid 94 表示读取了被毒化的内存。作业排空后,GPU 进入需要复位的状态,在复位之前不能启动新作业。</p>
+      </div>
+      <div class="card">
+        <h3><span class="n">barrier</span>确认挂住的 rank</h3>
+        <p>monitored_barrier 在超时崩溃时,会给出哪个 rank 可能有故障的信息。</p>
+      </div>
+    </div>
+    <p>推论:处理顺序是先隔离坏卡并复位,再从检查点续跑。这个顺序由两份来源拼出,不是任何一份直接给出的流程。Acme 论文称,对这类故障及时诊断与恢复,对训练效率至关重要。</p>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="label">LIMITS</p>
+    <h2>最优间隔的公式与规模的影响,这一页没有给出</h2>
+    <p>最优间隔的原始公式(Young、Daly)没有取到,所以这里只给定性取舍。Meta 的可靠性论文称,基础设施故障预计影响大作业:大作业数量少,却占用大量运行时间。这是单一来源,规模与故障率的关系另见 #39。</p>
+    <ul>
+      <li>慢卡拖慢整作业、集合通信挂起、loss 尖峰与数值问题,不在本页,留给后续页面。</li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <footer>
+      <h4>来源与口径</h4>
+      <ul>
+        <li>以下资料均为 2026-12-02 取用。</li>
+        <li>Llama 3 Herd of Models 论文(arXiv 2407.21783v3):支撑中断次数、硬件占比、同步训练的容错与检查点权衡目标。<a href="https://arxiv.org/html/2407.21783v3">原文</a> <code>evidence/failure-recovery.toml#llama3-interruptions-54d</code> <code>evidence/failure-recovery.toml#llama3-unexpected-419</code> <code>evidence/failure-recovery.toml#llama3-hw-share</code> <code>evidence/failure-recovery.toml#llama3-sync-restart</code> <code>evidence/failure-recovery.toml#llama3-ckpt-tradeoff</code></li>
+        <li>BLOOM-176B 训练记录(chronicles.md):支撑一次故障损失 7.3 小时工作量,以及检查点 2.3TB、保存约 40 秒、每 100 次迭代保存的实测配置(单项目记录)。<a href="https://raw.githubusercontent.com/bigscience-workshop/bigscience/master/train/tr11-176B-ml/chronicles.md">原文</a> <code>evidence/failure-recovery.toml#bloom-lost-7h</code> <code>evidence/failure-recovery.toml#bloom-ckpt-cost</code> <code>evidence/failure-recovery.toml#bloom-ckpt-interval</code></li>
+        <li>OPT-175B 训练记录,27% 进度更新(单项目记录):支撑绝大多数重启由硬件引起、备用节点与替换耗时。<a href="https://raw.githubusercontent.com/facebookresearch/metaseq/main/projects/OPT/chronicles/27_percent_update.md">原文</a> <code>evidence/failure-recovery.toml#opt-hw-majority</code> <code>evidence/failure-recovery.toml#opt-buffer-nodes</code> <code>evidence/failure-recovery.toml#opt-replace-hours</code></li>
+        <li>NVIDIA XID Errors 文档(Xid Catalog):支撑 Xid 48、Xid 94 的含义,以及排空后 GPU 需复位。<a href="https://docs.nvidia.com/deploy/xid-errors/analyzing-xid-catalog.html">原文</a> <code>evidence/failure-recovery.toml#xid-ecc-meaning</code> <code>evidence/failure-recovery.toml#xid-drain-reset-state</code></li>
+        <li>PyTorch 文档 distributed.rst(v2.5.0):支撑 monitored_barrier 在崩溃时给出可能故障的 rank。<a href="https://raw.githubusercontent.com/pytorch/pytorch/v2.5.0/docs/source/distributed.rst">原文</a> <code>evidence/failure-recovery.toml#pytorch-monitored-barrier</code></li>
+        <li>Characterization of LLM Development in the Datacenter(Acme):支撑及时诊断与恢复对训练效率的重要性。<a href="https://arxiv.org/html/2403.07648">原文</a> <code>evidence/failure-recovery.toml#acme-prompt-diagnosis</code></li>
+        <li>Revisiting Reliability in Large-Scale ML Research Clusters(Meta):支撑基础设施故障预计影响大作业(单一来源)。<a href="https://arxiv.org/html/2410.21680">原文</a> <code>evidence/failure-recovery.toml#meta-large-jobs-failures</code></li>
+      </ul>
+      <p>未覆盖:最优检查点间隔的原始公式(Young、Daly)未取到;大规模故障率的独立来源见 #39。</p>
+    </footer>
+  </div>
+</section>

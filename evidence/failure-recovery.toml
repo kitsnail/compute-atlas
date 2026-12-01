@@ -1,0 +1,207 @@
+[[source]]
+id = "llama3-paper"
+url = "https://arxiv.org/html/2407.21783v3"
+version = "Llama 3 Herd of Models 论文 arXiv 2407.21783v3 HTML 版"
+fetched = "2026-12-02"
+sha256 = "30595a452414eb355aa49cb8d93a7f7c7a9ae644c82f04cf749e29e759f2a584"
+
+[[source]]
+id = "bloom-chronicles"
+url = "https://raw.githubusercontent.com/bigscience-workshop/bigscience/master/train/tr11-176B-ml/chronicles.md"
+version = "BLOOM-176B 训练记录 chronicles.md(抓取时的 master 分支)"
+fetched = "2026-12-02"
+sha256 = "a9998b1caa6cce7f79e87314081d7d0bdfe363ec221cad9a926d80bac133778d"
+
+[[source]]
+id = "opt-27pct"
+url = "https://raw.githubusercontent.com/facebookresearch/metaseq/main/projects/OPT/chronicles/27_percent_update.md"
+version = "OPT-175B 训练记录 27% 进度更新(抓取时的 main 分支)"
+fetched = "2026-12-02"
+sha256 = "0f9fd1af29379afcb8f0b5414d83a4a68d846e3a651aa3fceea16b27514722a5"
+
+[[source]]
+id = "pytorch-distributed"
+url = "https://raw.githubusercontent.com/pytorch/pytorch/v2.5.0/docs/source/distributed.rst"
+version = "PyTorch v2.5.0 标签下 docs/source/distributed.rst(固定标签,字节稳定)"
+fetched = "2026-12-02"
+sha256 = "c92c775de550fdb74baf840b223edad55edf02ba7cef8d3a4bd26b8545790d36"
+
+[[source]]
+id = "nvidia-xid"
+url = "https://docs.nvidia.com/deploy/xid-errors/analyzing-xid-catalog.html"
+version = "NVIDIA XID Errors 文档 Analyzing Xid Errors with the Xid Catalog(抓取时的当前版本)"
+fetched = "2026-12-02"
+sha256 = "e35dbe993fb799e52dcfa391af12352c94e3155c31db1d288aa23831db962688"
+
+[[source]]
+id = "meta-reliability"
+url = "https://arxiv.org/html/2410.21680"
+version = "Revisiting Reliability in Large-Scale ML Research Clusters 论文 arXiv 2410.21680 HTML 版(抓取时的当前版本)"
+fetched = "2026-12-02"
+sha256 = "826490f82ea2d0f74d7fad239c77dea65557a254873a91441e185fd1e1f332d4"
+
+[[source]]
+id = "acme-characterization"
+url = "https://arxiv.org/html/2403.07648"
+version = "Characterization of LLM Development in the Datacenter(Acme 论文) arXiv 2403.07648 HTML 版(抓取时的当前版本)"
+fetched = "2026-12-02"
+sha256 = "aef2aad488a86d61ec5d34250b46dcf0729bd4b53917cb05b85e0a37452f0e47"
+
+[[source]]
+id = "bytecheckpoint-paper"
+url = "https://arxiv.org/html/2407.20143"
+version = "ByteCheckpoint 论文 arXiv 2407.20143 HTML 版(抓取时的当前版本)"
+fetched = "2026-12-02"
+sha256 = "e561a2023fd5b6a609fd2181f29b287221cd21de8927e65b07ab8e9dc0f8fdae"
+
+[[claim]]
+id = "llama3-interruptions-54d"
+text = "Llama 3 预训练的 54 天快照期内共发生 466 次任务中断。"
+kind = "measured"
+source = "llama3-paper"
+quote = "During a 54-day snapshot period of pre-training, we experienced a total of 466 job interruptions."
+verified = "supported"
+
+[[claim]]
+id = "llama3-unexpected-419"
+text = "其中 419 次是非计划中断。"
+kind = "measured"
+source = "llama3-paper"
+quote = "The remaining 419 were unexpected interruptions"
+verified = "supported"
+
+[[claim]]
+id = "llama3-hw-share"
+text = "Llama 3 论文称,约 78% 的非计划中断归因于已确认或疑似的硬件问题。"
+kind = "measured"
+source = "llama3-paper"
+quote = "Approximately 78% of the unexpected interruptions are attributed to confirmed hardware issues, such as GPU or host component failures, or suspected hardware-related issues like silent data corruption and unplanned individual host maintenance events."
+verified = "supported"
+
+[[claim]]
+id = "llama3-gpu-587"
+text = "Llama 3 论文称,GPU 问题是最大一类,占全部非计划中断的 58.7%。"
+kind = "measured"
+source = "llama3-paper"
+quote = "GPU issues are the largest category, accounting for 58.7% of all unexpected issues"
+verified = "supported"
+
+[[claim]]
+id = "meta-hw-runtime-share"
+text = "Meta 集群可靠性论文称,归因于硬件的故障影响了 19% 的 GPU 运行时间(单一来源)。"
+kind = "measured"
+source = "meta-reliability"
+quote = "Attributed hardware failures impact 19% of GPU runtime"
+verified = "supported"
+
+[[claim]]
+id = "llama3-sync-restart"
+text = "Llama 3 论文称,训练是同步的,因此容错能力弱:单个 GPU 故障可能要求重启整个作业。"
+kind = "official"
+source = "llama3-paper"
+quote = "the synchronous nature of training makes it less fault-tolerant—a single GPU failure may require a restart of the entire job."
+verified = "supported"
+
+[[claim]]
+id = "bloom-lost-7h"
+text = "BLOOM 训练记录称,一次 GPU 崩溃造成 7.3 小时的工作量损失,故障发生在下一次检查点保存之前(单项目记录)。"
+kind = "measured"
+source = "bloom-chronicles"
+quote = "we lost 7.3h of work, it failed 2 iterations before checkpoint saving time"
+verified = "supported"
+
+[[claim]]
+id = "llama3-ckpt-tradeoff"
+text = "Llama 3 论文称,团队的目标是:尽量减少检查点时的 GPU 停顿,同时提高检查点频率以减少恢复后丢失的工作。"
+kind = "official"
+source = "llama3-paper"
+quote = "We aim to minimize GPU pause time during checkpointing and increase checkpoint frequency to reduce the amount of lost work after a recovery."
+verified = "supported"
+
+[[claim]]
+id = "bloom-ckpt-cost"
+text = "BLOOM 训练记录称,检查点大小为 2.3TB、保存一次约 40 秒,因此团队不想过于频繁地保存(单项目记录)。"
+kind = "measured"
+source = "bloom-chronicles"
+quote = "With 2.3TB checkpoint size and 40 secs to save a checkpoint we don't want to do it too often."
+verified = "supported"
+
+[[claim]]
+id = "bloom-ckpt-interval"
+text = "BLOOM 训练记录称,之后改为每 100 次迭代保存一次,故障最多损失约 3 小时(单项目记录)。"
+kind = "measured"
+source = "bloom-chronicles"
+quote = "so now with 100 iterations per checkpoint we would lose at most 3h."
+verified = "supported"
+
+[[claim]]
+id = "bytecheckpoint-uniform-failure"
+text = "ByteCheckpoint 论文在推导平均浪费时间时假设故障在一个检查点区间内均匀分布。"
+kind = "measured"
+source = "bytecheckpoint-paper"
+quote = "Assume failures are evenly distributed within one checkpoint interval"
+verified = "supported"
+
+[[claim]]
+id = "opt-hw-majority"
+text = "OPT-175B 训练记录称,绝大多数重启是由硬件故障引起的(单项目记录)。"
+kind = "measured"
+source = "opt-27pct"
+quote = "The vast majority of restarts have been due to hardware failures"
+verified = "supported"
+
+[[claim]]
+id = "opt-buffer-nodes"
+text = "OPT-175B 训练记录称,缺少足够的备用节点,就难以替换因 ECC 错误下线的坏节点(单项目记录)。"
+kind = "measured"
+source = "opt-27pct"
+quote = "to replace a bad node with once it goes down with ECC errors"
+verified = "supported"
+
+[[claim]]
+id = "opt-replace-hours"
+text = "OPT-175B 训练记录称,通过云平台替换单台机器可能要数小时(单项目记录)。"
+kind = "measured"
+source = "opt-27pct"
+quote = "Replacement through the cloud interface can take hours for a single machine"
+verified = "supported"
+
+[[claim]]
+id = "xid-ecc-meaning"
+text = "NVIDIA 官方 XID 目录称,Xid 48 表示 ECC/DBE 错误,Xid 94 表示读取了被毒化的内存。"
+kind = "official"
+source = "nvidia-xid"
+quote = "Xid94 represents consumption of poisoned memory; Xid 48 represents ECC/DBE errors"
+verified = "supported"
+
+[[claim]]
+id = "xid-drain-reset-state"
+text = "NVIDIA 官方 XID 目录称,作业排空后 GPU 进入需要复位的状态,在此之前不能启动新作业。"
+kind = "official"
+source = "nvidia-xid"
+quote = "After job drain GPU is put to \"reset required \" state so no new jobs can be launched."
+verified = "supported"
+
+[[claim]]
+id = "pytorch-monitored-barrier"
+text = "PyTorch 官方文档称,monitored_barrier 在崩溃时会给出哪个 rank 可能有故障的信息。"
+kind = "official"
+source = "pytorch-distributed"
+quote = "fails with helpful information about which rank may be faulty when crashing"
+verified = "supported"
+
+[[claim]]
+id = "acme-prompt-diagnosis"
+text = "Acme 论文称,对这些故障进行及时诊断与恢复,对提高训练效率至关重要。"
+kind = "measured"
+source = "acme-characterization"
+quote = "prompt diagnosis and recovery from these failures are crucial to enhance training efficiency."
+verified = "supported"
+
+[[claim]]
+id = "meta-large-jobs-failures"
+text = "Meta 集群可靠性论文称,预计基础设施故障会影响大作业:大作业数量少,却占用大量运行时间(单一来源)。"
+kind = "measured"
+source = "meta-reliability"
+quote = "we expect infrastructure failures to impact large jobs, which are rare by absolute number of jobs but occupy significant runtime resources"
+verified = "supported"
