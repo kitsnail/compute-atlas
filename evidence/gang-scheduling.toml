@@ -1,0 +1,35 @@
+[[source]]
+id = "kueue-workload"
+url = "https://kueue.sigs.k8s.io/docs/concepts/workload/"
+version = "Kueue 官方文档 Concepts/Workload(抓取时的当前版本)"
+fetched = "2026-12-01"
+
+[[source]]
+id = "kep-4671"
+url = "https://github.com/kubernetes/enhancements/blob/master/keps/sig-scheduling/4671-gang-scheduling/README.md"
+version = "KEP-4671 Gang Scheduling,master 分支"
+fetched = "2026-12-01"
+
+[[claim]]
+id = "kueue-unit-of-admission"
+text = "在 Kueue 中,Workload 是准入的单位。"
+kind = "official"
+source = "kueue-workload"
+quote = "A workload is the unit of admission in Kueue."
+verified = "supported"
+
+[[claim]]
+id = "kep-pod-by-pod"
+text = "KEP-4671 指出,gang 调度要求调度器把一组 Pod 作为整体处理,而不是沿用传统的逐 Pod 隔离调度方式。"
+kind = "official"
+source = "kep-4671"
+quote = "rather than attempting to schedule them individually in isolation using the traditional pod-by-pod approach"
+verified = "supported"
+
+[[claim]]
+id = "kep-revert-one-pod"
+text = "KEP-4671 的降级说明写明:降级后调度器恢复为逐 Pod 调度,忽略 PodGroup 对象的存在。"
+kind = "official"
+source = "kep-4671"
+quote = "scheduler reverts to the original behavior of scheduling one pod at a time ignoring existence of PodGroup objects"
+verified = "supported"
