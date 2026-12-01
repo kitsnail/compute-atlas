@@ -222,3 +222,87 @@ kind = "official"
 source = "llama3-paper"
 quote = "This setup helps limit the impact of persistent congestion and network back pressure caused by slow servers, which is common in training."
 verified = "supported"
+
+[[source]]
+id = "nvidia-xid"
+url = "https://docs.nvidia.com/deploy/xid-errors/analyzing-xid-catalog.html"
+version = "NVIDIA XID Errors 文档 Analyzing Xid Errors with the Xid Catalog(抓取时的当前版本)"
+fetched = "2026-12-02"
+sha256 = "e35dbe993fb799e52dcfa391af12352c94e3155c31db1d288aa23831db962688"
+
+[[source]]
+id = "meta-reliability"
+url = "https://arxiv.org/html/2410.21680"
+version = "Revisiting Reliability in Large-Scale ML Research Clusters 论文 arXiv 2410.21680 HTML 版(抓取时的当前版本)"
+fetched = "2026-12-02"
+sha256 = "826490f82ea2d0f74d7fad239c77dea65557a254873a91441e185fd1e1f332d4"
+
+[[source]]
+id = "acme-characterization"
+url = "https://arxiv.org/html/2403.07648"
+version = "Characterization of LLM Development in the Datacenter(Acme 论文) arXiv 2403.07648 HTML 版(抓取时的当前版本)"
+fetched = "2026-12-02"
+sha256 = "aef2aad488a86d61ec5d34250b46dcf0729bd4b53917cb05b85e0a37452f0e47"
+
+[[source]]
+id = "bytecheckpoint-paper"
+url = "https://arxiv.org/html/2407.20143"
+version = "ByteCheckpoint 论文 arXiv 2407.20143 HTML 版(抓取时的当前版本)"
+fetched = "2026-12-02"
+sha256 = "e561a2023fd5b6a609fd2181f29b287221cd21de8927e65b07ab8e9dc0f8fdae"
+
+[[claim]]
+id = "xid-ecc-drain-reset"
+text = "NVIDIA 官方 XID 目录称,Xid 48 表示 ECC/DBE 错误,Xid 94 表示读取了被毒化的内存。"
+kind = "official"
+source = "nvidia-xid"
+quote = "Xid94 represents consumption of poisoned memory; Xid 48 represents ECC/DBE errors"
+verified = "supported"
+
+[[claim]]
+id = "xid-drain-reset-state"
+text = "NVIDIA 官方 XID 目录称,链路致命情况下 GPU 进入'drain and reset recommended'状态直到作业排空,排空后进入'reset required'状态,此时不能启动新作业。"
+kind = "official"
+source = "nvidia-xid"
+quote = "After job drain GPU is put to \"reset required \" state so no new jobs can be launched."
+verified = "supported"
+
+[[claim]]
+id = "pytorch-monitored-barrier"
+text = "PyTorch 官方文档称,monitored_barrier 在崩溃时会给出哪个 rank 可能有故障的信息,用于定位挂起的节点。"
+kind = "official"
+source = "pytorch-distributed"
+quote = "fails with helpful information about which rank may be faulty when crashing"
+verified = "supported"
+
+[[claim]]
+id = "acme-prompt-diagnosis"
+text = "Acme 论文称,基础设施故障在长期预训练中很常见,会显著降低训练效率,因此及时诊断与恢复至关重要。"
+kind = "measured"
+source = "acme-characterization"
+quote = "prompt diagnosis and recovery from these failures are crucial to enhance training efficiency."
+verified = "supported"
+
+[[claim]]
+id = "meta-large-jobs-failures"
+text = "Meta 集群可靠性论文称,预计基础设施故障会影响大作业:大作业在作业数上很少,却占用大量运行时间。"
+kind = "measured"
+source = "meta-reliability"
+quote = "we expect infrastructure failures to impact large jobs, which are rare by absolute number of jobs but occupy significant runtime resources"
+verified = "supported"
+
+[[claim]]
+id = "meta-hw-runtime-share"
+text = "Meta 集群可靠性论文称,归因于硬件的故障影响了 19% 的 GPU 运行时间。"
+kind = "measured"
+source = "meta-reliability"
+quote = "Attributed hardware failures impact 19% of GPU runtime"
+verified = "supported"
+
+[[claim]]
+id = "bytecheckpoint-uniform-failure"
+text = "ByteCheckpoint 论文在推导平均浪费时间时假设故障在一个 checkpoint 区间内均匀分布;浪费时间与保存、加载耗时和 checkpoint 间隔相关。"
+kind = "measured"
+source = "bytecheckpoint-paper"
+quote = "Assume failures are evenly distributed within one checkpoint interval"
+verified = "supported"
