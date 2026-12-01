@@ -105,7 +105,7 @@ def verify(evidence_dir, cache_dir):
     return errs
 
 
-def check_file(name, data, page):
+def check_file(name, data, page, pages=None):
     errs = []
     sources = data.get("source", [])
     claims = data.get("claim", [])
@@ -135,6 +135,16 @@ def check_file(name, data, page):
             errs.append(f"evidence/{name}: claim {cid} 的 verified 须为 {'/'.join(VERIFIED)}")
         if c["source"] not in ids:
             errs.append(f"evidence/{name}: claim {cid} 引用了不存在的 source {c['source']}")
+        used = c.get("used_by", [])
+        if not isinstance(used, list) or not all(isinstance(u, str) for u in used):
+            errs.append(f"evidence/{name}: claim {cid} 的 used_by 须为页名列表")
+            used = []
+        if used and c["verified"] != "supported":
+            errs.append(f"evidence/{name}: claim {cid} 被页面依据({', '.join(used)}),verified 须为 supported")
+        if pages is not None:
+            for u in used:
+                if u not in pages:
+                    errs.append(f"evidence/{name}: claim {cid} 的 used_by 指向不存在的页面 {u}")
         if page.published and c["verified"] == "pending":
             errs.append(f"evidence/{name}: 已发布页面不得有 pending 论断 {cid}")
     if page.published:
@@ -157,7 +167,7 @@ def check(pages, evidence_dir):
         except tomllib.TOMLDecodeError as e:
             errs.append(f"evidence/{f.stem}: 不是合法 TOML:{e}")
             continue
-        errs += check_file(f.stem, data, page)
+        errs += check_file(f.stem, data, page, pages)
     for p in pages.values():
         if p.published and p.name not in names:
             errs.append(f"{p.name}: 已发布页面缺少 evidence/{p.name}.toml")
