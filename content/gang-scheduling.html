@@ -3,28 +3,75 @@ title = "Gang 调度:为什么训练任务要么全部启动,要么都不启动"
 status = "reviewed"
 summary = "分布式训练的一组 Pod 必须同时调度;默认的逐 Pod 调度会让部分 Pod 占着资源干等,gang 调度把它们当作一个整体处理。"
 -->
-<p class="crumb"><a href="index">compute-atlas</a></p>
+<div class="topbar"><div class="wrap"><a class="backlink" href="index">返回入口</a></div></div>
 
-<h1>Gang 调度:为什么训练任务要么全部启动,要么都不启动</h1>
+<section class="hero">
+  <div class="wrap">
+    <p class="kicker">调度</p>
+    <h1>Gang 调度:为什么训练任务要么全部启动,要么都不启动</h1>
+    <p class="sub">分布式训练的十几二十个 worker 必须同时到齐才有意义。读完这一页,你能说清默认调度在哪一步把人卡住、为什么"先上一半"等于白占 GPU,以及 Kueue 与降级后的行为差在哪。</p>
+    <div class="verdict">
+      <p><span class="tag">一句话</span>gang 调度把一组 Pod 当成一个整体交给调度器裁决,而不是让它们各自去抢节点。它要换掉的,正是默认的逐 Pod 隔离调度。</p>
+    </div>
+  </div>
+</section>
 
-<p class="lede">分布式训练通常由一组 Pod 协同完成,例如一个 job 拆成若干 worker。<strong>只要其中一部分 Pod 启动不了,已经启动的那部分就占着 GPU 空等</strong>,训练迟迟开始不了。Gang 调度要解决的就是这一组 Pod 的"全有或全无"。</p>
+<section class="sec">
+  <div class="wrap">
+    <p class="label">PROBLEM</p>
+    <h2>逐 Pod 调度卡在哪里</h2>
+    <p class="lead">调度器默认一次只看一个 Pod,独立决定它放到哪个节点<sup class="ref"><a href="#src-1">1</a></sup>。单个 Pod 这么调度没有问题,一组要协同的 Pod 就会出事。</p>
+    <p>先拿到资源的 Pod 不会让位:它们占着节点,组里剩下的 Pod 一直等不到位置,整组仍然开不了工。等得越久,已经起来的那些 GPU 就空转得越久。</p>
+    <div class="callout warn">
+      <p class="t">先上一半,等于白占</p>
+      <p>一半的 worker 拿到了卡也跑不起来,却把节点锁住,让别的任务也排不进来。集群看起来满的,产出却是零。</p>
+    </div>
+    <p>KEP-4671 给出的定义正是冲着这一点:调度器要把一组 Pod 作为整体处理,而不是沿用逐个隔离的方式。</p>
+  </div>
+</section>
 
-<h2>逐 Pod 调度卡在哪里</h2>
-<p>调度器默认一次只看一个 Pod,独立决定它放到哪个节点<sup class="ref"><a href="#src-1">1</a></sup>。KEP-4671 要求把一组 Pod 作为整体处理,而不是沿用这种逐个隔离的方式。</p>
-<p>问题是先拿到资源的 Pod 不会让位:它们占着节点,组里剩下的 Pod 一直等不到位置,整组仍无法开始训练。gang 调度改为先把这一组的资源凑齐,凑齐之后才一起启动。</p>
+<section class="sec">
+  <div class="wrap">
+    <p class="label">MECHANISM</p>
+    <h2>两种做法,差在“谁在哪一步裁决”</h2>
+    <p class="lead">差别不在调度算法,而在把“这一组要么全给、要么都不给”的判断放在哪个环节。放的位置不同,能管住的边界也不同。</p>
+    <table class="tbl">
+      <thead><tr><th>做法</th><th>谁裁决</th><th>另一半 Pod 的去向</th></tr></thead>
+      <tbody>
+        <tr><td>逐 Pod 绑定(默认)</td><td>kube-scheduler,每个 Pod 各自决定</td><td>先抢到节点的留在原地占着,其余持续等待</td></tr>
+        <tr><td>整体准入(Kueue)</td><td>Kueue 在创建 Pod 之前,以 Workload 为单位</td><td>整组不被准入时一起等,不产生半启动</td></tr>
+      </tbody>
+    </table>
+    <div class="card teal">
+      <h3><span class="n">Kueue</span>Workload 是准入的单位</h3>
+      <p>Kueue 不替代 kube-scheduler 的逐 Pod 绑定,它在更前面决定一组工作是否准入<sup class="ref"><a href="#src-2">2</a></sup>。在 Kueue 中,准入的单位是 Workload:一整组 Pod 构成一个 Workload,一起被准入,或者一起等待。</p>
+    </div>
+  </div>
+</section>
 
-<h2>Kueue 的做法:按 Workload 整体准入</h2>
-<p>Kueue 不替代 kube-scheduler 的逐 Pod 绑定,它在更前面决定一组工作是否准入<sup class="ref"><a href="#src-2">2</a></sup>。在 Kueue 中,准入的单位是 Workload:一整组 Pod 构成一个 Workload,一起被准入,或者一起等待。</p>
+<section class="sec">
+  <div class="wrap">
+    <p class="label">DEGRADATION</p>
+    <h2>降级之后,保证就没了</h2>
+    <p>这套保证依赖 PodGroup 对象。功能一旦降级,调度器恢复逐 Pod 调度,并忽略 PodGroup 的存在<sup class="ref"><a href="#src-3">3</a></sup>。</p>
+    <div class="callout danger">
+      <p class="t">降级后面临的和降级前一样</p>
+      <p>组内 Pod 又会被单独调度,半启动重新出现。用到整组保证的地方,需要知道集群此刻是不是在降级状态。</p>
+    </div>
+  </div>
+</section>
 
-<h2>降级之后</h2>
-<p>这套保证依赖 PodGroup 对象。功能一旦降级,调度器就恢复逐 Pod 调度,并忽略 PodGroup 的存在<sup class="ref"><a href="#src-3">3</a></sup>。降级之后,组内 Pod 又会被单独调度,整组一起启动的保证不再成立。</p>
-
-<footer>
-<p>来源</p>
-<ol>
-<li id="src-1">Kubernetes Enhancements,KEP-4671 Gang Scheduling。<a href="https://github.com/kubernetes/enhancements/blob/master/keps/sig-scheduling/4671-gang-scheduling/README.md">原文</a> <code>evidence/gang-scheduling.toml#kep-pod-by-pod</code></li>
-<li id="src-2">Kueue 文档,Concepts / Workload。<a href="https://kueue.sigs.k8s.io/docs/concepts/workload/">原文</a> <code>evidence/gang-scheduling.toml#kueue-unit-of-admission</code></li>
-<li id="src-3">KEP-4671 降级说明。<a href="https://github.com/kubernetes/enhancements/blob/master/keps/sig-scheduling/4671-gang-scheduling/README.md">原文</a> <code>evidence/gang-scheduling.toml#kep-revert-one-pod</code></li>
-</ol>
-<p class="note">Volcano 的页面对 gang 只有术语介绍,未给出 minMember 语义的原文,本页暂不收录。</p>
-</footer>
+<section class="sec">
+  <div class="wrap">
+    <footer>
+      <h4>来源与口径</h4>
+      <ul>
+        <li>以下资料均为 2026-12-01 取用。</li>
+        <li id="src-1">Kubernetes Enhancements,《KEP-4671 Gang Scheduling》:支撑 gang 调度要求把一组 Pod 作为整体、而非逐 Pod 隔离处理的定义。<a href="https://github.com/kubernetes/enhancements/blob/master/keps/sig-scheduling/4671-gang-scheduling/README.md">原文</a> <code>evidence/gang-scheduling.toml#kep-pod-by-pod</code></li>
+        <li id="src-2">Kueue 文档,《Concepts / Workload》:支撑 Workload 是 Kueue 的准入单位。<a href="https://kueue.sigs.k8s.io/docs/concepts/workload/">原文</a> <code>evidence/gang-scheduling.toml#kueue-unit-of-admission</code></li>
+        <li id="src-3">同上 KEP-4671 的降级说明:支撑降级后恢复逐 Pod 调度、忽略 PodGroup。<a href="https://github.com/kubernetes/enhancements/blob/master/keps/sig-scheduling/4671-gang-scheduling/README.md">原文</a> <code>evidence/gang-scheduling.toml#kep-revert-one-pod</code></li>
+        <li>Volcano 的页面对 gang 只有术语介绍,未给出 minMember 语义的原文;本页暂不收录,对比表里的 Kueue 一行也不代表两家等价。</li>
+      </ul>
+    </footer>
+  </div>
+</section>
