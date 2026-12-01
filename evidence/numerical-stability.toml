@@ -41,6 +41,7 @@ kind = "measured"
 source = "palm"
 quote = "These spikes occurred at highly irregular intervals, sometimes happening late into training, and were not observed when training the smaller models."
 verified = "supported"
+used_by = ["numerical-stability"]
 
 [[claim]]
 id = "palm-skip-mitigation"
@@ -49,6 +50,7 @@ kind = "official"
 source = "palm"
 quote = "We re-started training from a checkpoint roughly 100 steps before the spike started, and skipped roughly 200–500 data batches, which cover the batches that were seen before and during the spike."
 verified = "supported"
+used_by = ["numerical-stability"]
 
 [[claim]]
 id = "palm-skip-effect"
@@ -57,6 +59,7 @@ kind = "official"
 source = "palm"
 quote = "With this mitigation, the loss did not spike again at the same point."
 verified = "supported"
+used_by = ["numerical-stability"]
 
 [[claim]]
 id = "palm-not-bad-data"
@@ -65,6 +68,7 @@ kind = "official"
 source = "palm"
 quote = "We do not believe that the spikes were caused by “bad data” per se"
 verified = "supported"
+used_by = ["numerical-stability"]
 
 [[claim]]
 id = "palm-batch-state-combination"
@@ -81,6 +85,7 @@ kind = "official"
 source = "opt-10pct"
 quote = "From experiment 11.4 onward, we saw grad norm explosions / loss explosions / nans after a couple hundred updates after each restart, along with extremely unstable loss scales that would drop to the point of massively underflowing."
 verified = "supported"
+used_by = ["numerical-stability"]
 
 [[claim]]
 id = "opt27-overflow-halt"
@@ -89,6 +94,7 @@ kind = "official"
 source = "opt-27pct"
 quote = "gradient overflow errors / loss scale hitting the minimum threshold (which was put in place to avoid underflowing) which also causes training to grind to a halt."
 verified = "supported"
+used_by = ["numerical-stability"]
 
 [[claim]]
 id = "opt27-restart-100-steps"
@@ -97,6 +103,7 @@ kind = "official"
 source = "opt-27pct"
 quote = "found that occasionally training would get a bit further (~100 or more steps) before hitting the same issue again."
 verified = "supported"
+used_by = ["numerical-stability"]
 
 [[claim]]
 id = "opt27-lower-lr"
@@ -113,6 +120,7 @@ kind = "measured"
 source = "bloom-chronicles"
 quote = "this is the first time we had an lm loss spike. Luckily it recovered in ~30 iterations:"
 verified = "supported"
+used_by = ["numerical-stability"]
 
 [[claim]]
 id = "bloom-spike-log-no-error-flag"
@@ -129,6 +137,7 @@ kind = "official"
 source = "bloom-chronicles"
 quote = "We discovered a bug in BF16Optimizer that didn't clip gradients in TP ranks > 1, leading to layer norm weights and biases getting out of sync."
 verified = "supported"
+used_by = ["numerical-stability"]
 
 [[claim]]
 id = "bloom-silent-until-merge"
@@ -137,6 +146,7 @@ kind = "official"
 source = "bloom-chronicles"
 quote = "This doesn't impact the model while it's training, as each TP rank just learns its own weights. But it will be a problem once the model training has been finished and TP ranks need to be merged from 4 to 1. Since if we use one of them or average the model's correctness will be impacted."
 verified = "supported"
+used_by = ["numerical-stability"]
 
 [[claim]]
 id = "bloom-predates-bf16"
@@ -145,3 +155,4 @@ kind = "official"
 source = "bloom-chronicles"
 quote = "And it predates BF16 as I have discovered this same problem in all 104B checkpoints."
 verified = "supported"
+used_by = ["numerical-stability"]
