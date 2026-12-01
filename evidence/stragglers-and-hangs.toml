@@ -1,0 +1,155 @@
+[[source]]
+id = "megascale-paper"
+url = "https://arxiv.org/html/2402.15627"
+version = "MegaScale 论文 arXiv 2402.15627 HTML 版(抓取时的当前版本)"
+fetched = "2026-12-02"
+sha256 = "46a368a61c72fbe9ab55e04503a4cd063bbf99c2738b3f0aeee9558452ff75ae"
+
+[[source]]
+id = "llama3-paper"
+url = "https://arxiv.org/html/2407.21783v3"
+version = "Llama 3 Herd of Models 论文 arXiv 2407.21783v3 HTML 版"
+fetched = "2026-12-02"
+sha256 = "30595a452414eb355aa49cb8d93a7f7c7a9ae644c82f04cf749e29e759f2a584"
+
+[[source]]
+id = "bloom-chronicles"
+url = "https://raw.githubusercontent.com/bigscience-workshop/bigscience/master/train/tr11-176B-ml/chronicles.md"
+version = "BLOOM-176B 训练记录 chronicles.md(抓取时的 master 分支)"
+fetched = "2026-12-02"
+sha256 = "a9998b1caa6cce7f79e87314081d7d0bdfe363ec221cad9a926d80bac133778d"
+
+[[source]]
+id = "pytorch-distributed"
+url = "https://raw.githubusercontent.com/pytorch/pytorch/v2.5.0/docs/source/distributed.rst"
+version = "PyTorch v2.5.0 标签下 docs/source/distributed.rst(固定标签,字节稳定)"
+fetched = "2026-12-02"
+sha256 = "c92c775de550fdb74baf840b223edad55edf02ba7cef8d3a4bd26b8545790d36"
+
+[[claim]]
+id = "mega-straggler-slows-job"
+text = "MegaScale 论文称,一个掉队者(straggler)不仅影响自身的工作,还会拖慢涉及数万 GPU 的整个作业。"
+kind = "measured"
+source = "megascale-paper"
+quote = "A straggler not only affects its own work, but slows down the entire job involving tens of thousands of GPUs."
+verified = "pending"
+
+[[claim]]
+id = "mega-slowest-determines"
+text = "MegaScale 论文称,训练效率主要由最慢的机器决定,即掉队者的性能(单一来源)。"
+kind = "measured"
+source = "megascale-paper"
+quote = "The training efficiency is predominantly determined by the slowest machine’s performance (i.e., stragglers)"
+verified = "pending"
+
+[[claim]]
+id = "mega-allreduce-waits-slowest"
+text = "MegaScale 论文在一个案例中称,各 rank 的步调逐步分化,最终所有 rank 都在等待最慢的 rank(单一来源)。"
+kind = "measured"
+source = "megascale-paper"
+quote = "Ultimately, all ranks waited for the slowest rank."
+verified = "pending"
+
+[[claim]]
+id = "llama3-single-straggler"
+text = "Llama 3 论文称,单个掉队者就可能拖慢数千个其他 GPU,通信表现为功能正常但速度慢。"
+kind = "measured"
+source = "llama3-paper"
+quote = "Even a single straggler can slow down thousands of other GPUs, often appearing as functioning but slow communications."
+verified = "pending"
+
+[[claim]]
+id = "llama3-hw-slow-straggler"
+text = "Llama 3 论文称,硬件问题可能造成仍在运行但变慢的掉队者,这类掉队者很难被检测到。"
+kind = "measured"
+source = "llama3-paper"
+quote = "Sometimes, hardware issues may cause still-functioning but slow stragglers that are hard to detect."
+verified = "pending"
+
+[[claim]]
+id = "mega-hang-cascade"
+text = "MegaScale 论文称,故障 GPU 在执行 NCCL 通信操作时可能阻塞,进而挂起整机,并级联为其他依赖节点超时,最终使整个训练瘫痪。"
+kind = "measured"
+source = "megascale-paper"
+quote = "Such blocking can hang the entire machine, leading to cascading timeouts across other dependent nodes and ultimately resulting in the paralysis of the entire training process."
+verified = "pending"
+
+[[claim]]
+id = "mega-stall-system-timeout"
+text = "MegaScale 论文称,单个 GPU worker 出故障时,整个节点集群可能停滞在 NCCL 通信操作中,最终导致系统级超时。"
+kind = "measured"
+source = "megascale-paper"
+quote = "when a single GPU worker experiences a fault, the entire cluster of nodes can stall in the NCCL communication operations, ultimately leading to a system-wide timeout."
+verified = "pending"
+
+[[claim]]
+id = "llama3-stall-no-error"
+text = "Llama 3 论文称,远端 GPU 或 NVLink 故障时,往往表现为 CUDA kernel 中的 load/store 停滞,且不返回明确的错误码。"
+kind = "measured"
+source = "llama3-paper"
+quote = "failures in either the remote GPU or NVLink connectivity often manifest as stalled load/store operations within CUDA kernels without returning a clear error code."
+verified = "pending"
+
+[[claim]]
+id = "bloom-hang-no-timeout"
+text = "BLOOM 训练记录称,一次卡住的训练中既没有 NCCL 超时也没有分布式超时,只见 GPU 占用 100%(单项目记录)。"
+kind = "measured"
+source = "bloom-chronicles"
+quote = "No timeouts from NCCL or distributed, just gpus spinning at 100%."
+verified = "pending"
+
+[[claim]]
+id = "bloom-hang-dataloader"
+text = "BLOOM 训练记录称,一次死锁被发现发生在 DataLoader 中(单项目记录)。"
+kind = "measured"
+source = "bloom-chronicles"
+quote = "discovered that the deadlock happens in DataLoader"
+verified = "pending"
+
+[[claim]]
+id = "bloom-slow-node-search"
+text = "BLOOM 训练记录称,团队每次只能排除 3 个节点,以找出导致训练变慢的那一组节点(单项目记录)。"
+kind = "measured"
+source = "bloom-chronicles"
+quote = "Basically I had to exclude 3 nodes at a time to first find the group of nodes that was causing the slowdown"
+verified = "pending"
+
+[[claim]]
+id = "pytorch-mismatch-hangs"
+text = "PyTorch 官方文档称,排查挂起时,由集合通信类型或消息大小不匹配引起的挂起尤其需要调试日志来定位。"
+kind = "official"
+source = "pytorch-distributed"
+quote = "which may be helpful when debugging hangs, especially those caused by collective type or message size mismatch."
+verified = "pending"
+
+[[claim]]
+id = "pytorch-monitored-barrier-timeout"
+text = "PyTorch 官方文档称,monitored_barrier 崩溃时会给出可能有故障的 rank 信息,而普通 barrier 不会。"
+kind = "official"
+source = "pytorch-distributed"
+quote = "fails with helpful information about which rank may be faulty when crashing"
+verified = "pending"
+
+[[claim]]
+id = "mega-dataloader-bottleneck"
+text = "MegaScale 论文称,每个 GPU worker 各自的数据加载器会争抢磁盘读带宽,形成瓶颈(单一来源)。"
+kind = "measured"
+source = "megascale-paper"
+quote = "This leads to competition among workers for disk read bandwidth, thereby creating a bottleneck."
+verified = "pending"
+
+[[claim]]
+id = "mega-pfc-hol-blocking"
+text = "MegaScale 论文称,过度使用 PFC 会引起队头阻塞(HoL blocking),从而降低网络吞吐(单一来源)。"
+kind = "measured"
+source = "megascale-paper"
+quote = "Excessive use of PFC can result in head-of-line (HoL) blocking"
+verified = "pending"
+
+[[claim]]
+id = "llama3-slow-server-congestion"
+text = "Llama 3 论文称,慢服务器引起的持续拥塞与网络背压在训练中很常见。"
+kind = "measured"
+source = "llama3-paper"
+quote = "persistent congestion and network back pressure caused by slow servers, which is common in training"
+verified = "pending"
