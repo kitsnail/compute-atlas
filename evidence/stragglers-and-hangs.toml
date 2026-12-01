@@ -162,3 +162,12 @@ source = "llama3-paper"
 quote = "persistent congestion and network back pressure caused by slow servers, which is common in training"
 verified = "supported"
 used_by = ["stragglers-and-hangs"]
+
+[[claim]]
+id = "llama3-sync-training"
+text = "Llama 3 论文称,训练是同步的,因此容错能力弱:单个 GPU 故障可能要求重启整个作业。"
+kind = "official"
+source = "llama3-paper"
+quote = "the synchronous nature of training makes it less fault-tolerant—a single GPU failure may require a restart of the entire job."
+verified = "supported"
+used_by = ["stragglers-and-hangs"]
