@@ -44,6 +44,14 @@ compute-atlas:AI 算力与 Kubernetes 生态的个人技术研究总结,从芯�
 
 ## 工作流
 
+- **一页流水线**(人给出主题与读者后,同一会话从头做到发布 PR;各步规则见下面对应条目,此处只排顺序):
+  1. 立项者(人或会话)定中心问题与候选来源 URL,开取证 issue(`auto`,依赖 `无`)与页面初稿 issue(依赖取证 issue)。
+  2. 取证:`evidence fetch` 落盘原文,`evidence excerpt` 定位摘录,写 `evidence/<页名>.toml`,PR 标题 `docs(evidence): …`,开 PR 并 auto-merge。取不到的来源记在 issue 评论。
+  3. 语义核对:派 subagent 逐条核对,会话写回 `verified`、`checked_by`、`checked_quote_sha`;`evidence todo` 应为空,另开取证 PR 合并。
+  4. 初稿与修订:调用 `writing-technical-docs`,按「页面引用」写页,用 `used_by` 登记依据;已有相关页须互相回链;最多一轮修订。
+  5. 发布 PR:把 `status` 改为 `reviewed`,`Closes #N`,`build` 后含 `public/`;发布前若 main 已前进,先 rebase 并重新 `build`。
+  6. kitsnail 阅读 CI 的 `public` 产物与 summary 清单后手动合并;`verify-live` 通过即完成。
+  会话自己做:写 toml、开 issue 与 PR、合并取证与初稿 PR。可派 subagent:语义核对、冷读。只有 kitsnail 能做:定主题与读者、发布合并。
 - **issue 是唯一任务登记处。** 只有一个 `task` 模板:问题、可验证的验收标准、依赖;内容页另写读者、中心问题与逻辑线(含枢纽)。勘误用同一模板加 `erratum` 标签。禁用空白 issue。
 - **标签只有五个**:`content`、`infra`、`decision`、`erratum`、`auto`。不加。前四个表示类型,每个 issue 恰有一个;`auto` 表示可由定时轮询自动完成,没有 `auto` 即需与 kitsnail 交互([D-008](docs/decisions.md))。
 - **依赖**:issue 正文的「依赖」段写 `无`,或列出前置的 `#N`(派发读取 `#N`,须均已关闭;决策依据写 `D-NNN`)。标签与依赖段由 `.github/workflows/issue-check.yml` 在 issue 开启、编辑、改标签时检查,不合格则失败并评论一次;它不是必选检查。
