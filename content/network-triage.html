@@ -22,6 +22,7 @@ summary = "多机 GPU 训练在 K8s 上变慢或卡住时,先按停与慢分流,
     <h2>停与慢的入口不同:停先看有没有错误与超时,慢先看每一对节点的吞吐</h2>
     <p class="lead">「停」与「慢」在作业层面都表现为没有进展,但它们看的东西不同。</p>
     <p>停的作业要先回答:有没有错误码,有没有超时,GPU 是否仍占满。挂起不一定伴随超时,所以「没有报错」不能直接读成「没有故障」。慢的作业要先回答:慢是全局的还是只在某几对节点之间,慢是否从某一步开始。全局变慢更接近同步训练里最慢机器决定速度的情况;只在某几对节点之间变慢,才指向网络路径。</p>
+    <p>看各 rank 停在哪里,可以用 NCCL 的 RAS 子系统:自 NCCL 2.24 起它默认开启,用 ncclras 客户端(默认连 localhost 的 28028 端口)查询,或用 netcat 发 status,例如 echo status | nc -q1 localhost 28028。若输出在后续查询中不变,可能表示通信器卡住。2.24 之前的版本没有 RAS,只能从日志判断。</p>
     <table class="tbl">
       <thead><tr><th>现象</th><th>先看什么</th><th>这一步能排除什么</th></tr></thead>
       <tbody>
@@ -52,7 +53,7 @@ summary = "多机 GPU 训练在 K8s 上变慢或卡住时,先按停与慢分流,
   <div class="wrap">
     <p class="label">诊断</p>
     <h2>NCCL 自带的诊断是最便宜的第一步:P2P 检查通过,节点内与 NVLink 的嫌疑即可大幅下降</h2>
-    <p class="lead">NCCL 官方文档称,排查 NCCL 问题时,NCCL 诊断理想情况下应是第一步。诊断默认关闭,需要设置 NCCL_RUN_DIAGNOSTICS=1 才运行。</p>
+    <p class="lead">NCCL 官方文档称,排查 NCCL 问题时,NCCL 诊断理想情况下应是第一步。诊断默认关闭,需要设置 NCCL_RUN_DIAGNOSTICS=1 才运行。内置诊断自 NCCL 2.31 起提供,更早版本没有。</p>
     <p>诊断分两类,作用不同。P2P 检查读写每一对需要直接通信的 GPU,并验证数据。通过时,官方文档称,节点内或 NVLink 连通性不太可能是原因,调查方向转向节点间网络或应用本身。网络带宽检查用 ib_write_bw 测量节点间的网卡带宽,并对偏离中位数超过 30% 的 rank 输出 [INFO] 行。两者都只输出信息:诊断报告的问题不会中止通信器初始化,因此可以在同一次作业中同时收集。</p>
     <p>这一步的成本低,但它只回答「嫌疑在哪一层」,不回答「为什么」。诊断通过、作业仍然慢,说明要继续往下复现。</p>
   </div>
@@ -69,10 +70,11 @@ summary = "多机 GPU 训练在 K8s 上变慢或卡住时,先按停与慢分流,
       <tbody>
         <tr><td>低于硬件预期</td><td>低于预期</td><td>网络路径或网卡(转向 <a href="network-problems">训练网络问题</a> 的链路与拥塞部分)</td></tr>
         <tr><td>符合预期</td><td>低于预期</td><td>NCCL 配置或接口选择(见下一节)</td></tr>
-        <tr><td>符合预期</td><td>符合预期</td><td>应用层:数据加载、掉队者或同步方式;放弃网络假设</td></tr>
+        <tr><td>符合预期</td><td>符合预期</td><td>应用层:数据加载、掉队者或同步方式;同一规模下都达标才可放弃网络假设</td></tr>
       </tbody>
     </table>
     <p>推论的前提是:对比的两层测试在同一组节点、同一网卡上运行,且裸链路的预期值来自硬件规格或同机型的历史基线。前提不成立时,这张表只能给出方向,不能定位。</p>
+    <p>前提还要求两层测试在<strong>同一规模</strong>上运行。内置带宽检查只是相邻节点成对、分两相执行,不是全规模并发测量;小规模达标不能排除只有全规模并发才出现的拥塞与 ECMP 哈希冲突,后者的机制见 <a href="network-problems">训练网络问题</a>。</p>
   </div>
 </section>
 
@@ -80,13 +82,14 @@ summary = "多机 GPU 训练在 K8s 上变慢或卡住时,先按停与慢分流,
   <div class="wrap">
     <p class="label">接口</p>
     <h2>在 K8s 里,先确认 NCCL 用的是数据面网卡而不是 Pod 的默认接口</h2>
-    <p class="lead">Kubernetes 文档称,Pod 的 IP 地址由网络插件分配。这意味着 Pod 里看到的默认网络接口是插件配置的接口,不一定是承载 RDMA 流量的网卡。</p>
-    <p>NCCL 官方文档称,默认情况下回环接口与 docker 接口不会被选用,除非没有其他接口可用,并且默认算法偏好以 ib 开头的接口。设置 NCCL_SOCKET_IFNAME 会绕过这套自动选择。因此,在容器里默认接口的选择结果未必与节点上的网卡规划一致。</p>
+    <p class="lead">在 K8s 里,先确认 NCCL 实际走的是数据面网卡,而不是 Pod 的默认接口。NCCL 用两个变量分别选择两类接口:NCCL_IB_HCA 指定用于通信的 HCA(RDMA)接口,NCCL_SOCKET_IFNAME 指定用于通信的 IP 接口。</p>
+    <p>Kubernetes 文档称,Pod 的 IP 地址由网络插件分配,所以 Pod 里看到的默认接口是插件配置的接口,不一定是承载 RDMA 流量的网卡。NCCL 官方文档称,默认情况下回环接口与 docker 接口不会被选用,除非没有其他接口可用,并且默认算法偏好以 ib 开头的接口;设置 NCCL_SOCKET_IFNAME 会绕过这套自动选择。因此,在容器里默认接口的选择结果未必与节点上的网卡规划一致。</p>
+    <p>日志能区分实际走向:NCCL INFO 日志中的 Using network IB 表示通信走 IB 网络,via NET/Socket/0 表示该通道路径走 Socket。排查时先开 INFO 日志确认实际路径,再决定要设置哪个变量。</p>
     <div class="callout warn">
-      <p class="t">接口选错的症状像网络慢</p>
-      <p>推论:接口选错时,作业可能照常启动,但集合通信走的路径未必是数据面网卡。这会表现为「裸链路达标而集合通信不达标」,即上一节的分层结果。</p>
+      <p class="t">两个变量各管一类接口</p>
+      <p>推论:NCCL_SOCKET_IFNAME 只选 IP 接口,不决定 IB 数据面;走 IB/RoCE 时,数据面用哪张卡由 NCCL_IB_HCA 决定。这一分工是从两个变量各自的定义推出来的,原文没有直接这样对比。</p>
     </div>
-    <p>推论:若 Pod 只挂载了一个插件分配的默认接口,而数据面网卡没有透传给 Pod,NCCL 的接口选择问题就只能通过显式指定接口来解决。这一推论依赖部署方式,需要在具体集群中核实 Pod 能看到哪些网卡。</p>
+    <p>推论:接口选错时,作业可能照常启动,但集合通信走的路径未必是数据面网卡,表现为「裸链路达标而集合通信不达标」,即上一节的分层结果。若 Pod 只挂载了一个插件分配的默认接口,而数据面网卡没有透传给 Pod,就只能通过显式指定接口来解决;这依赖部署方式,需要在具体集群中核实 Pod 能看到哪些网卡。</p>
   </div>
 </section>
 
@@ -95,7 +98,7 @@ summary = "多机 GPU 训练在 K8s 上变慢或卡住时,先按停与慢分流,
     <p class="label">调试</p>
     <h2>调试变量只在排查时开,生产作业用 ATTN 级别留痕,不长期保留调优变量</h2>
     <p class="lead">NCCL 官方文档称,列在调试部分的变量不应用于生产,也不应留在脚本里;保留它们可能导致次优行为、崩溃或挂起。</p>
-    <p>日志级别的取舍在于量与信息的平衡。NCCL 官方文档称,诊断生产作业时,可以用 NCCL_DEBUG=ATTN 获取需要留意的运行通知,而不必承受 INFO 的输出量。NCCL 官方文档还称,通常不鼓励在生产中使用调优变量,因为某个基准上的收益可能导致其他场景设置不当。</p>
+    <p>日志级别的取舍在于量与信息的平衡。NCCL 官方文档称,诊断生产作业时,可以用 NCCL_DEBUG=ATTN 获取需要留意的运行通知,而不必承受 INFO 的输出量。ATTN 自 NCCL 2.32 起才被识别,更早版本会回落为不输出调试日志;混用版本的部署不要把它设为全局设置。NCCL 官方文档还称,通常不鼓励在生产中使用调优变量,因为某个基准上的收益可能导致其他场景设置不当。</p>
     <p>推论:排查时可以临时打开 INFO 与对应子系统的日志,但排查结束后应当撤掉,并把结论回写到作业配置,而不是把调试变量留在作业模板里。</p>
   </div>
 </section>
@@ -103,7 +106,7 @@ summary = "多机 GPU 训练在 K8s 上变慢或卡住时,先按停与慢分流,
 <section class="sec">
   <div class="wrap">
     <p class="label">放弃</p>
-    <h2>节点内、裸链路与集合通信都通过而慢仍然存在时,应放弃「是网络」的假设</h2>
+    <h2>同一规模下节点内、裸链路与集合通信都通过而慢仍然存在时,才应放弃「是网络」的假设</h2>
     <p class="lead">网络假设的代价是排查时间。一旦低层测试都通过,继续在网络参数上调整往往无效。</p>
     <p>推论:此时应转向应用与节点的差异。慢只出现在某些作业、某个节点组或某个时段,而不是固定的节点对之间,更接近掉队者或应用侧的问题,其排查见 <a href="stragglers-and-hangs">慢与挂</a>。若诊断通过而作业仍然停住,则应回到 NCCL 日志与应用的集合通信调用顺序。</p>
     <div class="callout">
@@ -137,14 +140,15 @@ summary = "多机 GPU 训练在 K8s 上变慢或卡住时,先按停与慢分流,
       <h4>来源与口径</h4>
       <ul>
         <li>以下资料均为 2026-12-02 取用。本页的判断与推荐为推论,前提见各节。</li>
-        <li>NCCL 官方文档 环境变量(v2.32.7-1 标签):支撑接口选择、调试变量不宜留在生产中。<a href="https://raw.githubusercontent.com/NVIDIA/nccl/v2.32.7-1/docs/userguide/source/env.rst">原文</a></li>
-        <li>NCCL 官方文档 诊断(v2.32.7-1 标签):支撑诊断默认关闭、作为第一步、P2P 与网络带宽检查的解读。<a href="https://raw.githubusercontent.com/NVIDIA/nccl/v2.32.7-1/docs/userguide/source/troubleshooting/diagnostics.rst">原文</a></li>
+        <li>NCCL 官方文档 环境变量(v2.32.7-1 标签):支撑 IB_HCA 与 IFNAME 各自的选接口用途、默认接口选择、调试变量不宜留在生产中。<a href="https://raw.githubusercontent.com/NVIDIA/nccl/v2.32.7-1/docs/userguide/source/env.rst">原文</a></li>
+        <li>NCCL 官方文档 诊断(v2.32.7-1 标签):支撑诊断默认关闭、作为第一步、自 2.31 起才提供、网络带宽检查成对分两相,以及 P2P 与带宽结果的解读。<a href="https://raw.githubusercontent.com/NVIDIA/nccl/v2.32.7-1/docs/userguide/source/troubleshooting/diagnostics.rst">原文</a></li>
         <li>NCCL 官方文档 性能与调优(v2.32.7-1 标签):支撑分层比较、CPU 限制、调优变量的使用限制。<a href="https://raw.githubusercontent.com/NVIDIA/nccl/v2.32.7-1/docs/userguide/source/troubleshooting/performance_and_tuning.rst">原文</a></li>
         <li>NCCL 官方文档 GPU 排障(v2.32.7-1 标签):支撑 P2P 对比与 IO 虚拟化导致的性能下降或挂起。<a href="https://raw.githubusercontent.com/NVIDIA/nccl/v2.32.7-1/docs/userguide/source/troubleshooting/gpu_troubleshooting.rst">原文</a></li>
-        <li>NCCL 官方文档 日志(v2.32.7-1 标签):支撑 ATTN 级别用于生产的用法。<a href="https://raw.githubusercontent.com/NVIDIA/nccl/v2.32.7-1/docs/userguide/source/troubleshooting/logging.rst">原文</a></li>
+        <li>NCCL 官方文档 日志(v2.32.7-1 标签):支撑 ATTN 级别用于生产、ATTN 的版本限制,以及从日志区分 IB 与 Socket 走向。<a href="https://raw.githubusercontent.com/NVIDIA/nccl/v2.32.7-1/docs/userguide/source/troubleshooting/logging.rst">原文</a></li>
+        <li>NCCL 官方文档 RAS(v2.32.7-1 标签):支撑 RAS 自 2.24 起提供且默认开启、在 localhost:28028 上查询,以及「输出不变可能表示卡住」的判读。<a href="https://raw.githubusercontent.com/NVIDIA/nccl/v2.32.7-1/docs/userguide/source/troubleshooting/ras.rst">原文</a></li>
         <li>nccl-tests README(v2.22.0 标签):支撑集合通信测试同时检查性能与正确性。<a href="https://raw.githubusercontent.com/NVIDIA/nccl-tests/v2.22.0/README.md">原文</a></li>
         <li>Kubernetes「Cluster Networking」文档(提交 be90770c):支撑 Pod 的 IP 由网络插件分配。<a href="https://raw.githubusercontent.com/kubernetes/website/be90770c29778e608f04bda7392b9786a56fa210/content/en/docs/concepts/cluster-administration/networking.md">原文</a></li>
-        <li>未被任何来源覆盖的部分:各节推论的前提、具体集群中 Pod 能看到的网卡,以及裸链路的预期值,来源均未述,需在具体环境中核实。</li>
+        <li>未被任何来源覆盖的部分:各节推论的前提、小规模达标不能排除的全规模拥塞与 ECMP 哈希冲突、IFNAME 不决定 IB 数据面的分工、具体集群中 Pod 能看到的网卡,以及裸链路的预期值,来源均未述,需在具体环境中核实。</li>
       </ul>
     </footer>
   </div>

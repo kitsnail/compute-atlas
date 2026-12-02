@@ -47,6 +47,13 @@ version = "kubernetes/website 提交 be90770c29778e608f04bda7392b9786a56fa210 �
 fetched = "2026-12-02"
 sha256 = "f6085aaac22294a4409875bfd2f09f2664bad82adc91b9fffa369ae5a7d25d93"
 
+[[source]]
+id = "nccl-ras"
+url = "https://raw.githubusercontent.com/NVIDIA/nccl/v2.32.7-1/docs/userguide/source/troubleshooting/ras.rst"
+version = "NCCL v2.32.7-1 标签下 docs/userguide/source/troubleshooting/ras.rst(固定标签,字节稳定)"
+fetched = "2026-12-02"
+sha256 = "7d97a68ba7a8aa1e82ed4035cf3a7dfe7c65439d24c93418c5badca10f5eb3bb"
+
 [[claim]]
 id = "nccl-socket-ifname-default"
 text = "NCCL 官方文档称,默认情况下回环接口与 docker 接口不会被选用,除非没有其他接口可用。"
@@ -255,13 +262,14 @@ used_by = ["network-triage"]
 
 [[claim]]
 id = "nccl-attn-old-versions"
-text = "NCCL 官方文档称,2.32 之前的版本不识别 ATTN,会退回到不输出调试日志。"
+text = "NCCL 官方文档称,混用版本的部署不要将 NCCL_DEBUG=ATTN 设为全局设置:2.32 之前的版本不识别 ATTN,会退回到不输出调试日志。"
 kind = "official"
 source = "nccl-logging"
-quote = "NCCL versions before 2.32 do not recognize ``ATTN`` and fall back to no debug logging."
-verified = "partial"
-checked_by = "语义核对 #141(独立 subagent,逐条对照论断与引文)"
-checked_quote_sha = "b8820fe6032f1463586f954a432ea3cf5a865ec858701f892020327324096798"
+quote = "Do not set ``NCCL_DEBUG=ATTN`` as a site-wide setting in a mixed-version deployment. NCCL versions before 2.32 do not recognize ``ATTN`` and fall back to no debug logging."
+verified = "supported"
+checked_by = "语义核对 #148(独立 subagent,逐条对照论断与引文)"
+checked_quote_sha = "2f8997466749b01c9b454882d09705529d4238b8ab030eecec77e9b99149ee21"
+used_by = ["network-triage"]
 
 [[claim]]
 id = "nccl-tests-perf-and-correctness"
@@ -283,5 +291,137 @@ quote = "The network plugin is configured to assign IP addresses to Pods."
 verified = "supported"
 checked_by = "语义核对 #141(独立 subagent,逐条对照论断与引文)"
 checked_quote_sha = "9482c502dfa94afb90749eafb022e7eb859bcff8886012f201211983ad70ddee"
+used_by = ["network-triage"]
+
+[[claim]]
+id = "nccl-diag-since-2-31"
+text = "NCCL 官方文档称,内置诊断自 v2.31 起提供。"
+kind = "official"
+source = "nccl-diagnostics"
+quote = "As of v2.31, NCCL provides a set of built-in diagnostics that can be helpful in identifying the source of problems observed when running NCCL applications."
+verified = "supported"
+checked_by = "语义核对 #148(独立 subagent,逐条对照论断与引文)"
+checked_quote_sha = "3a024e822f0bde7cb4ac2057ff8198ff6a6b6462e2d8fae40caab72ae69635c8"
+used_by = ["network-triage"]
+
+[[claim]]
+id = "nccl-diag-netbw-pairwise-two-phases"
+text = "NCCL 官方文档称,网络带宽检查把节点按首个 rank 排成环,只成对、分两个阶段检查。"
+kind = "official"
+source = "nccl-diagnostics"
+quote = "Nodes (ordered by their first rank) form a ring and are checked pairwise in exactly two phases: pairs starting at even positions run in phase 0 and pairs starting at odd positions in phase 1"
+verified = "supported"
+checked_by = "语义核对 #148(独立 subagent,逐条对照论断与引文)"
+checked_quote_sha = "fd637b3b009a7ee56b363a287ef9ebd67fe96ebd0ddd5e5447387719491cd7b3"
+used_by = ["network-triage"]
+
+[[claim]]
+id = "nccl-ib-hca-selects-rdma"
+text = "NCCL 官方文档称,NCCL_IB_HCA 指定用于通信的 HCA(RDMA)接口。"
+kind = "official"
+source = "nccl-env"
+quote = "The ``NCCL_IB_HCA`` variable specifies which Host Channel Adapter (RDMA) interfaces to use for communication."
+verified = "supported"
+checked_by = "语义核对 #148(独立 subagent,逐条对照论断与引文)"
+checked_quote_sha = "9e739fca7fa6f9e9cda60601a004e1a5d421a643f965d2d1889151f97f28d9e3"
+used_by = ["network-triage"]
+
+[[claim]]
+id = "nccl-socket-ifname-selects-ip"
+text = "NCCL 官方文档称,NCCL_SOCKET_IFNAME 指定用于通信的 IP 接口。"
+kind = "official"
+source = "nccl-env"
+quote = "The ``NCCL_SOCKET_IFNAME`` variable specifies which IP interfaces to use for communication."
+verified = "supported"
+checked_by = "语义核对 #148(独立 subagent,逐条对照论断与引文)"
+checked_quote_sha = "360cc8ebfb66696e2cc8370a673f437d7fc8a9f76fb78fb3273e4cbac5b171f3"
+used_by = ["network-triage"]
+
+[[claim]]
+id = "nccl-log-using-network-ib"
+text = "NCCL 官方文档的 INFO 日志示例中有 NCCL INFO Using network IB 一行,表示该通信使用 IB 网络。"
+kind = "official"
+source = "nccl-logging"
+quote = "node-01:3873285:3873285 [0] NCCL INFO Using network IB"
+verified = "supported"
+checked_by = "语义核对 #148(独立 subagent,逐条对照论断与引文)"
+checked_quote_sha = "f55200f7ad9b7f4cc770790bc0a822764255950e825c31135cde163a0172e702"
+used_by = ["network-triage"]
+
+[[claim]]
+id = "nccl-log-via-net-socket"
+text = "NCCL 官方文档的 INFO 日志示例中有 NCCL INFO Channel 00/0 : 0[0] -> 1[1] [send] via NET/Socket/0 一行,表示该通道路径走 Socket。"
+kind = "official"
+source = "nccl-logging"
+quote = "node-01:1897709:1897731 [0] NCCL INFO Channel 00/0 : 0[0] -> 1[1] [send] via NET/Socket/0"
+verified = "supported"
+checked_by = "语义核对 #148(独立 subagent,逐条对照论断与引文)"
+checked_quote_sha = "96a933ada05ce0282d10f3116c5280c4e975d0387ebfa78b93dacab06caf0ae5"
+used_by = ["network-triage"]
+
+[[claim]]
+id = "nccl-ras-since-2-24"
+text = "NCCL 官方文档称,RAS 子系统自 NCCL 2.24 起可用于在作业执行中查询 NCCL 作业的健康状况。"
+kind = "official"
+source = "nccl-ras"
+quote = "Since NCCL 2.24, the reliability, availability, and serviceability (RAS) subsystem can be used to query the health of NCCL jobs during execution."
+verified = "supported"
+checked_by = "语义核对 #148(独立 subagent,逐条对照论断与引文)"
+checked_quote_sha = "d2b43b8c16e1023c18082e0564a4a34254ada9facf1477c2437064db47cd1ad2"
+used_by = ["network-triage"]
+
+[[claim]]
+id = "nccl-ras-enabled-default"
+text = "NCCL 官方文档称,RAS 默认开启。"
+kind = "official"
+source = "nccl-ras"
+quote = "it is enabled by default (but see :ref:`env_NCCL_RAS_ENABLE`)."
+verified = "supported"
+checked_by = "语义核对 #148(独立 subagent,逐条对照论断与引文)"
+checked_quote_sha = "41c8f2af665cc09182efe941f53ebafc3859e40986c409090565f7f450d822d8"
+used_by = ["network-triage"]
+
+[[claim]]
+id = "nccl-ras-localhost-28028"
+text = "NCCL 官方文档称,RAS 线程监听 localhost 的 28028 端口。"
+kind = "official"
+source = "nccl-ras"
+quote = "The RAS threads also listen for client connections on ``localhost``, port ``28028``"
+verified = "supported"
+checked_by = "语义核对 #148(独立 subagent,逐条对照论断与引文)"
+checked_quote_sha = "c80dff37028369b3323ffeb42c81594854dea4a59c574a67144bb0990fe58e1a"
+used_by = ["network-triage"]
+
+[[claim]]
+id = "nccl-ras-ncclras-client"
+text = "NCCL 官方文档称,可用 ncclras 客户端连接该套接字,查询 RAS 子系统以获取当前作业状态。"
+kind = "official"
+source = "nccl-ras"
+quote = "The ``ncclras`` binary client can be used to connect to that socket and query the RAS subsystem for the current job status"
+verified = "supported"
+checked_by = "语义核对 #148(独立 subagent,逐条对照论断与引文)"
+checked_quote_sha = "3ed1402eba8d1e353a2dafe1b4b920847a04046b88aae24a0c59323f0111e4d6"
+used_by = ["network-triage"]
+
+[[claim]]
+id = "nccl-ras-netcat-fallback"
+text = "NCCL 官方文档称,由于协议是纯文本,也可用 netcat 等工具代替 ncclras,例如 echo verbose status | nc localhost 28028。"
+kind = "official"
+source = "nccl-ras"
+quote = "As the client communication protocol is fully text-based, standard networking tools such as telnet or netcat can be used instead of the ``ncclras`` binary.  The relevant commands include ``STATUS``, ``VERBOSE STATUS`` (equivalent to the ``ncclras`` client's ``-v`` argument), and ``TIMEOUT `` (equivalent to ``-t``); e.g., ``echo verbose status | nc localhost 28028``."
+verified = "supported"
+checked_by = "语义核对 #148(独立 subagent,逐条对照论断与引文)"
+checked_quote_sha = "e7b5dc72cd505ddb5b62de84efe805b28dd6626c2a8dfc5f30097bed2504c11b"
+used_by = ["network-triage"]
+
+[[claim]]
+id = "nccl-ras-stuck"
+text = "NCCL 官方文档称,若输出在后续 RAS 查询中不变,可能表示通信器因某种原因卡住,值得调查。"
+kind = "official"
+source = "nccl-ras"
+quote = "However, if the output does not change across subsequent RAS queries, it may indicate that the communicator is \"stuck\" for some reason, which could warrant an investigation."
+verified = "supported"
+checked_by = "语义核对 #148(独立 subagent,逐条对照论断与引文)"
+checked_quote_sha = "afb96f41c9a2e14a30ecaa6ae05728fc11c3895b2f98ab60414b4617fe7bfaaf"
 used_by = ["network-triage"]
 
