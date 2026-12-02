@@ -169,7 +169,7 @@ figcaption b{color:var(--ink)}
       <h3><span class="n">Kueue</span>Workload 是准入的单位</h3>
       <p>Kueue 不替代 kube-scheduler 的逐 Pod 绑定,它在更前面决定一组工作是否准入<sup class="ref"><a href="#src-2">2</a></sup>。在 Kueue 中,准入的单位是 Workload:一整组 Pod 构成一个 Workload,一起被准入,或者一起等待。</p>
     </div>
-    <p>Volcano 是另一条路,本页不把它并排进表。它的调度器有同样的字面保证:至少 minMember 个 Pod 能一起调度,才放行这组 Pod,资源不够就一直等<sup class="ref"><a href="#src-3">3</a></sup>;但这个判断在队列里做 —— 按分给队列的资源算,不够还会驱逐一些 Pod 腾地方<sup class="ref"><a href="#src-4">4</a></sup>。Kueue 的裁决在创建 Pod 之前,Volcano 的在队列内部,截断点不同;并排成一行,容易被读成两家等价。</p>
+    <p>Volcano 是另一条路,本页不把它并排进表。它的调度器有同样的字面保证:至少 minMember 个 Pod 能一起调度,才放行这组 Pod,资源不够时不放行<sup class="ref"><a href="#src-3">3</a></sup>;但这个判断在队列里做 —— 按分给队列的资源算,不够还会驱逐一些 Pod 腾地方<sup class="ref"><a href="#src-4">4</a></sup>。Kueue 的裁决在创建 Pod 之前,Volcano 的在队列内部,截断点不同;并排成一行,容易被读成两家等价。</p>
   </div>
 </section>
 
