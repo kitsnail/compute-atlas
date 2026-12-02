@@ -53,7 +53,9 @@ text = "NCCL 官方文档称,默认情况下回环接口与 docker 接口不会�
 kind = "official"
 source = "nccl-env"
 quote = "By default, the loopback interface (``lo``) and docker interfaces (``docker*``) would not be selected unless there are no other interfaces available."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #141(独立 subagent,逐条对照论断与引文)"
+checked_quote_sha = "cf9399c3b107f76fb2349f03438b4777170ace8623995da4b47283d47ac39e33"
 
 [[claim]]
 id = "nccl-socket-ifname-ib-prefer"
@@ -61,7 +63,9 @@ text = "NCCL 官方文档称,默认的接口选择算法偏好以 ib 开头的�
 kind = "official"
 source = "nccl-env"
 quote = "The default algorithm will also favor interfaces starting with ``ib`` over others."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #141(独立 subagent,逐条对照论断与引文)"
+checked_quote_sha = "a026e6cbd4587c432e154068650c88e1c8416c0787206bf280e653507364e038"
 
 [[claim]]
 id = "nccl-socket-ifname-override"
@@ -69,7 +73,9 @@ text = "NCCL 官方文档称,设置 NCCL_SOCKET_IFNAME 会绕过自动接口选�
 kind = "official"
 source = "nccl-env"
 quote = "Setting ``NCCL_SOCKET_IFNAME`` will bypass the automatic interface selection algorithm and may use all interfaces matching the manual selection."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #141(独立 subagent,逐条对照论断与引文)"
+checked_quote_sha = "a0810b444fb65fd958c27c431d417a4aae3fff584e52683fa1f921cdfcf0bd92"
 
 [[claim]]
 id = "nccl-debug-params-not-prod"
@@ -77,7 +83,9 @@ text = "NCCL 官方文档称,列在调试部分的变量不应用于生产或留
 kind = "official"
 source = "nccl-env"
 quote = "Other parameters listed in the \"Debugging\" section should not be used in production nor retained in scripts, or only as workaround, and removed as soon as the issue is resolved. Keeping them set may result in sub-optimal behavior, crashes, or hangs."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #141(独立 subagent,逐条对照论断与引文)"
+checked_quote_sha = "c9afc0768974be31b389f45a9cb1ca357fab06a18885fc69f6358c83a9f6cc40"
 
 [[claim]]
 id = "nccl-ib-timeout-product"
@@ -85,7 +93,9 @@ text = "NCCL 官方文档称,等待响应的总时间是 NCCL_IB_TIMEOUT 与 NCC
 kind = "official"
 source = "nccl-env"
 quote = "Note that the total time spent waiting for a response is the product of ``NCCL_IB_TIMEOUT`` and ``NCCL_IB_RETRY_CNT``."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #141(独立 subagent,逐条对照论断与引文)"
+checked_quote_sha = "a1720522e8b06f07dc4b6d2aa234b8faa5f7ef035b21b894c431593840e6ea53"
 
 [[claim]]
 id = "nccl-diag-first-step"
@@ -93,7 +103,9 @@ text = "NCCL 官方文档称,排查 NCCL 问题时,NCCL 诊断理想情况下应
 kind = "official"
 source = "nccl-diagnostics"
 quote = "Ideally NCCL diagnostics should be the first course of action when troubleshooting NCCL problems."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #141(独立 subagent,逐条对照论断与引文)"
+checked_quote_sha = "d829f4c39b24edbe1ceb3e7de554fe49b79242a15a933c7bd0ddf2895fedd582"
 
 [[claim]]
 id = "nccl-diag-off-by-default"
@@ -101,7 +113,9 @@ text = "NCCL 官方文档称,主动诊断默认关闭,需设置 NCCL_RUN_DIAGNOS
 kind = "official"
 source = "nccl-diagnostics"
 quote = "Active diagnostics are disabled by default. To run them, set ``NCCL_RUN_DIAGNOSTICS=1`` before"
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #141(独立 subagent,逐条对照论断与引文)"
+checked_quote_sha = "b7dd572a09006af07a7a334a6bca5fff371931f5b2ceebd35641570642ac11dd"
 
 [[claim]]
 id = "nccl-diag-p2p-pass-points-out"
@@ -109,15 +123,19 @@ text = "NCCL 官方文档称,P2P 检查通过时,节点内或 NVLink 连通性�
 kind = "official"
 source = "nccl-diagnostics"
 quote = "a passing P2P check makes intra-node or NVLink connectivity an unlikely culprit, directing the investigation toward other components, such as the network between nodes or the application itself."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #141(独立 subagent,逐条对照论断与引文)"
+checked_quote_sha = "73c97c5ca74181646565d9dc6bf84cadde93246b70b5945caf575f127a2a79a2"
 
 [[claim]]
 id = "nccl-diag-active-is-system"
-text = "NCCL 官方文档称,主动诊断在应用流量之前运行,因此报告的失败指向系统本身的问题,而不是应用。"
+text = "NCCL 官方文档称,主动诊断在应用流量之前运行,因此报告的失败指向系统本身的问题。"
 kind = "official"
 source = "nccl-diagnostics"
 quote = "Because the checks run before any application traffic, a reported failure indicates a problem in the system itself"
-verified = "pending"
+verified = "partial"
+checked_by = "语义核对 #141(独立 subagent,逐条对照论断与引文)"
+checked_quote_sha = "a15b06a801daa711b320145a5c347143e8bce62365bdde5854d5ac3f1eaf59c0"
 
 [[claim]]
 id = "nccl-diag-netbw-outlier"
@@ -125,7 +143,9 @@ text = "NCCL 官方文档称,网络带宽检查中,偏离该模式中位数超�
 kind = "official"
 source = "nccl-diagnostics"
 quote = "line for each rank deviating by more than 30 percent from that mode's median, in either direction"
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #141(独立 subagent,逐条对照论断与引文)"
+checked_quote_sha = "61d4c24314a2508550d56a3bc4d054b60c566756ae227edc383b5631df0f14ae"
 
 [[claim]]
 id = "nccl-diag-info-only"
@@ -133,7 +153,9 @@ text = "NCCL 官方文档称,诊断只输出信息,报告的问题不会中止�
 kind = "official"
 source = "nccl-diagnostics"
 quote = "Diagnostics are informational only: a reported issue does not abort communicator initialization."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #141(独立 subagent,逐条对照论断与引文)"
+checked_quote_sha = "e564df5a2a5601c7459e89cd8a3ab4cdb4d8dc020444d493f3f435f9e9ebfdd2"
 
 [[claim]]
 id = "nccl-nvbw-below-peak-intra"
@@ -141,7 +163,9 @@ text = "NCCL 官方文档称,nvbandwidth 或 nvloom 报告的带宽低于预期�
 kind = "official"
 source = "nccl-perf-tuning"
 quote = "Bandwidth reported by ``nvbandwidth`` (or ``nvloom``) lower than the expected peak bandwidth indicates an issue with inter-GPU communication."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #141(独立 subagent,逐条对照论断与引文)"
+checked_quote_sha = "a3ed5a9b7f84a135a8d822dedcb5eefc638d3c959db977fa4b020673972a1c37"
 
 [[claim]]
 id = "nccl-layered-config-suspect"
@@ -149,7 +173,9 @@ text = "NCCL 官方文档称,若 nvbandwidth、nvloom 与 ib_write_bw 的结果�
 kind = "official"
 source = "nccl-perf-tuning"
 quote = "If ``nvbandwidth``/``nvloom`` and ``ib_write_bw`` results match the expectations for the hardware but NCCL performance is below expectations, the NCCL configuration might be suboptimal."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #141(独立 subagent,逐条对照论断与引文)"
+checked_quote_sha = "4899ae70f2fa5c5fa184c78e1be66e04665cb16db4e74aac11cb66dcdc996094"
 
 [[claim]]
 id = "nccl-cpuset-limits"
@@ -157,7 +183,9 @@ text = "NCCL 官方文档称,NCCL 不能使用被 cpuset、cgroup 或容器限�
 kind = "official"
 source = "nccl-perf-tuning"
 quote = "NCCL still cannot use CPUs excluded by cpuset, cgroup, or container restrictions."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #141(独立 subagent,逐条对照论断与引文)"
+checked_quote_sha = "a56d78ad492a3bd3820e3da0a5f77594dd3850fee3f4ad8b849e107dbf3d0be8"
 
 [[claim]]
 id = "nccl-tuning-vars-discouraged"
@@ -165,7 +193,9 @@ text = "NCCL 官方文档称,通常不鼓励在生产中使用调优变量,因�
 kind = "official"
 source = "nccl-perf-tuning"
 quote = "In general we discourage the use of these variables in production since a tuning gain in one benchmark situation can lead to suboptimal settings elsewhere."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #141(独立 subagent,逐条对照论断与引文)"
+checked_quote_sha = "a5e32b6b6ae102459215586f589024c68b04005bef7f7c062c373b9fc4b5ac73"
 
 [[claim]]
 id = "nccl-p2p-disable-compare"
@@ -173,15 +203,19 @@ text = "NCCL 官方文档称,要判断问题是否与 P2P 传输有关,可对比
 kind = "official"
 source = "nccl-gpu-troubleshooting"
 quote = "To see whether a problem is related to the P2P transport, compare runs with peer-to-peer GPU memory access disabled or restricted"
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #141(独立 subagent,逐条对照论断与引文)"
+checked_quote_sha = "ff9f654f48be7abd8e951d7457e6c9aebcbeffcfae030f8e583f943efc071195"
 
 [[claim]]
 id = "nccl-iommu-looks-like-app-bug"
-text = "NCCL 官方文档称,在受影响的系统上,IOMMU 问题的症状可能看起来像应用或框架的 bug,而不是干净的 NCCL 错误。"
+text = "NCCL 官方文档称,在受影响的系统上,症状可能看起来像应用或框架的 bug,而不是干净的 NCCL 错误。"
 kind = "official"
 source = "nccl-gpu-troubleshooting"
 quote = "On affected systems, symptoms can look like application or framework bugs rather than a clean NCCL error."
-verified = "pending"
+verified = "partial"
+checked_by = "语义核对 #141(独立 subagent,逐条对照论断与引文)"
+checked_quote_sha = "d2201e6a52670cc63dfbc2fd0f2a6ad196d40e632bf2bed1893ec69fba10078c"
 
 [[claim]]
 id = "nccl-io-virt-hang"
@@ -189,7 +223,9 @@ text = "NCCL 官方文档称,IO 虚拟化(VT-d 或 IOMMU)可能干扰 GPU Direct
 kind = "official"
 source = "nccl-gpu-troubleshooting"
 quote = "IO virtualization (also known as VT-d or IOMMU) can interfere with GPU Direct by redirecting all PCI point-to-point traffic to the CPU root complex, causing a significant performance reduction or even a hang."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #141(独立 subagent,逐条对照论断与引文)"
+checked_quote_sha = "8e10c9fef135abb1c42889b3c7bff378f569cfeaffa5ed971b4d5763df99da6d"
 
 [[claim]]
 id = "nccl-attn-for-production"
@@ -197,15 +233,19 @@ text = "NCCL 官方文档称,诊断生产作业时,可用 NCCL_DEBUG=ATTN 获取
 kind = "official"
 source = "nccl-logging"
 quote = "Use ``NCCL_DEBUG=ATTN`` when diagnosing production jobs that need noteworthy operational notices without the volume of ``INFO`` output."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #141(独立 subagent,逐条对照论断与引文)"
+checked_quote_sha = "bff45114b39766b60daa835e1e15b8f477ab3872d8968bc08f43d02232714a60"
 
 [[claim]]
 id = "nccl-attn-old-versions"
-text = "NCCL 官方文档称,2.32 之前的版本不识别 ATTN,会退回到不输出调试日志,因此不应在混合版本的部署中全站设置。"
+text = "NCCL 官方文档称,2.32 之前的版本不识别 ATTN,会退回到不输出调试日志。"
 kind = "official"
 source = "nccl-logging"
 quote = "NCCL versions before 2.32 do not recognize ``ATTN`` and fall back to no debug logging."
-verified = "pending"
+verified = "partial"
+checked_by = "语义核对 #141(独立 subagent,逐条对照论断与引文)"
+checked_quote_sha = "b8820fe6032f1463586f954a432ea3cf5a865ec858701f892020327324096798"
 
 [[claim]]
 id = "nccl-tests-perf-and-correctness"
@@ -213,7 +253,9 @@ text = "nccl-tests 的 README 称,这些测试同时检查 NCCL 操作的性能�
 kind = "official"
 source = "nccl-tests-readme"
 quote = "These tests check both the performance and the correctness of [NCCL](http://github.com/nvidia/nccl) operations."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #141(独立 subagent,逐条对照论断与引文)"
+checked_quote_sha = "8fc9038769bfb0b39899a17263c716bd678fb5464e643ae14ac6daeead4209d7"
 
 [[claim]]
 id = "k8s-pod-ip-by-plugin"
@@ -221,4 +263,6 @@ text = "Kubernetes 文档称,Pod 的 IP 地址由网络插件分配。"
 kind = "official"
 source = "k8s-cluster-networking"
 quote = "The network plugin is configured to assign IP addresses to Pods."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #141(独立 subagent,逐条对照论断与引文)"
+checked_quote_sha = "9482c502dfa94afb90749eafb022e7eb859bcff8886012f201211983ad70ddee"
