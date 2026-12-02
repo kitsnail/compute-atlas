@@ -130,6 +130,7 @@ figcaption b{color:var(--ink)}
 <section class="sec"><div class="wrap"><ul class="index grid g2">
 <li class="card"><a href="failure-recovery">同步训练里一张卡坏了就是整作业坏了:丢多少由检查点间隔定,停多久由替换速度定</a><p>同步训练没有局部容错:一张卡坏了,整作业重启并回到最近一次检查点。丢多少由检查点间隔决定,停多久由替换机器的速度决定。</p></li>
 <li class="card"><a href="gang-scheduling">Gang 调度:为什么训练任务要么全部启动,要么都不启动</a><p>分布式训练的一组 Pod 必须同时调度;默认的逐 Pod 调度会让部分 Pod 占着资源干等,gang 调度把它们当作一个整体处理。</p></li>
+<li class="card"><a href="network-problems">训练的跨服务器通信跑在 RoCE 网络上,链路抖动与拥塞在作业里表现为停滞或变慢</a><p>大规模训练的跨服务器通信运行在 RoCE 网络上。记录里的网络问题包括链路抖动、大流哈希不均与全对全拥塞,作业表现为停滞或变慢,而不一定报错。</p></li>
 <li class="card"><a href="numerical-stability">loss 尖峰在指标上可见;PaLM 回退并跳过数据批次,OPT 只重启,问题会回来</a><p>loss 尖峰在指标上可见。PaLM 回退到尖峰前约 100 步并跳过一段数据批次;OPT-175B 只重启,问题会回来。</p></li>
 <li class="card"><a href="stragglers-and-hangs">同步训练里一张慢卡会拖慢整个作业,故障时通信可能停住且不报错</a><p>同步训练的速度由最慢的机器决定;一张慢卡会拖慢整个作业。故障时整组 GPU 可能停在 NCCL 集合通信里,而挂起不一定伴随超时信号。</p></li>
 </ul></div></section>

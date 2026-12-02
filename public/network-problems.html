@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>训练的跨服务器通信跑在 RoCE 网络上,链路抖动与拥塞在作业里表现为停滞或变慢</title>
+<meta name="description" content="大规模训练的跨服务器通信运行在 RoCE 网络上。记录里的网络问题包括链路抖动、大流哈希不均与全对全拥塞,作业表现为停滞或变慢,而不一定报错。">
+<style>
+/* 站点样式。版式沿用 chip-to-cluster/src/shared/base.css,删除未用的页型样式。
+   全部系统字体,不引外部资源;样式在构建时内联。 */
+:root{
+  --ink:#0f172a; --body:#334155; --muted:#56647a; --faint:#5d6c81;
+  --line:#e2e8f0; --bg:#f6f8fb; --card:#ffffff;
+  --indigo:#4f46e5; --indigo-bg:#eef2ff; --indigo-line:#c7d2fe;
+  --teal:#0d9488; --teal-bg:#f0fdfa; --teal-line:#99f6e4;
+  --amber:#b45309; --amber-bg:#fffbeb; --amber-line:#fcd34d;
+  --rose:#be123c; --rose-bg:#fff1f2; --rose-line:#fecdd3;
+  --mono:'SF Mono',ui-monospace,Menlo,Consolas,'Liberation Mono',monospace;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--bg); color:var(--body);
+  font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC',sans-serif;
+  font-size:15px; line-height:1.75;
+}
+main{display:block}
+.wrap{max-width:1080px; margin:0 auto; padding:0 20px}
+
+/* 页顶返回入口 */
+.topbar{background:var(--bg); border-bottom:1px solid var(--line)}
+.topbar .wrap{padding-top:9px; padding-bottom:9px}
+.backlink{display:inline-block; font-size:13px; color:var(--muted); text-decoration:none; padding:2px 10px 2px 8px; border:1px solid var(--line); border-radius:999px; background:#fff}
+.backlink::before{content:"←"; margin-right:6px}
+.backlink:hover{color:var(--indigo); border-color:var(--indigo-line)}
+
+/* 顶部 */
+.hero{background:linear-gradient(160deg,#1e1b4b 0%,#312e81 58%,#0f766e 100%); color:#e2e8f0; padding:42px 0 34px}
+.kicker{font-size:12.5px; letter-spacing:.16em; color:#a5b4fc; margin:0 0 10px}
+.hero h1{font-size:29px; line-height:1.35; margin:0 0 10px; color:#fff; font-weight:700; max-width:34em; text-wrap:balance}
+.hero .sub{margin:0 0 22px; color:#c7d2fe; font-size:14.5px; max-width:78ch}
+.verdict{background:rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.22); border-radius:12px; padding:14px 18px}
+.verdict p{margin:0}
+.verdict b{color:#fff}
+.verdict .tag{display:inline-block; font-size:12px; color:#0f172a; background:#5eead4; border-radius:999px; padding:1px 10px; margin-right:10px; font-weight:700}
+
+/* 版块 */
+.sec{padding:38px 0 6px}
+.sec .label{font-size:12px; letter-spacing:.14em; color:var(--faint); margin:0 0 6px}
+.sec h2{font-size:22px; color:var(--ink); margin:0 0 8px; line-height:1.4}
+.sec .lead{margin:0 0 20px; color:var(--body); font-size:15px; max-width:80ch}
+.sec h3{font-size:16px; color:var(--ink); margin:26px 0 10px}
+p{margin:0 0 12px}
+a{color:var(--indigo)}
+strong{color:var(--ink)}
+code{font-family:var(--mono); font-size:.88em; background:#f1f5f9; border:1px solid var(--line); border-radius:4px; padding:1px 5px; color:#0f172a; overflow-wrap:break-word}
+sup.ref{margin-left:.12em; font-size:.72em; line-height:0}
+sup.ref a{color:var(--indigo); text-decoration:none}
+
+/* 卡片 / 标记 */
+.grid{display:grid; gap:14px; margin:0 0 18px}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+@media (max-width:820px){.g3{grid-template-columns:1fr} .g2{grid-template-columns:1fr}}
+.card{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 18px}
+.card h3,.card h4{margin:0 0 6px; font-size:15px; color:var(--ink)}
+.card p:last-child{margin-bottom:0}
+.card .n{display:inline-block; font-family:var(--mono); font-size:11.5px; color:var(--indigo); background:var(--indigo-bg); border-radius:4px; padding:0 6px; margin-right:8px}
+.card.teal{border-color:var(--teal-line); background:var(--teal-bg)}
+.card.warn{border-color:var(--amber-line); background:var(--amber-bg)}
+.card.grey{background:#fbfcfe}
+
+/* 提示块 */
+.callout{border-left:4px solid var(--indigo); background:var(--indigo-bg); border-radius:0 10px 10px 0; padding:14px 18px; margin:0 0 16px}
+.callout.warn{border-color:var(--amber); background:var(--amber-bg)}
+.callout.danger{border-color:var(--rose); background:var(--rose-bg)}
+.callout.teal{border-color:var(--teal); background:var(--teal-bg)}
+.callout .t{font-weight:700; color:var(--ink); margin:0 0 6px}
+.callout p:last-child{margin-bottom:0}
+.takeaway{display:flex; gap:12px; align-items:baseline; background:var(--indigo-bg); border:1px solid var(--indigo-line); border-left:4px solid var(--indigo); border-radius:0 10px 10px 0; padding:11px 16px; margin:0 0 18px; font-size:14.5px; color:var(--ink)}
+.takeaway b{color:var(--indigo); white-space:nowrap; font-size:13px; letter-spacing:.02em}
+
+/* 表格 */
+.tbl{width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line); border-radius:12px; overflow:hidden; font-size:13.5px; margin:0 0 16px}
+.tbl th{background:#f1f5f9; color:var(--ink); text-align:left; font-weight:700; padding:10px 12px; border-bottom:1px solid var(--line); white-space:nowrap}
+.tbl td{padding:10px 12px; border-bottom:1px solid #eef2f7; vertical-align:top}
+.tbl tr:last-child td{border-bottom:0}
+.tbl tbody tr:nth-child(even){background:#fcfdfe}
+.tbl code{white-space:nowrap}
+@media (max-width:820px){.tbl{display:block; overflow-x:auto}}
+
+/* 页脚 */
+footer{margin-top:46px; padding:20px 0 64px; border-top:1px solid var(--line); font-size:13px; color:var(--muted)}
+footer a{color:var(--muted)}
+footer h4{color:var(--ink); font-size:13.5px; margin:16px 0 6px}
+footer h4:first-child{margin-top:0}
+footer ul{margin:0 0 10px; padding-left:20px}
+footer li{margin:0 0 3px}
+footer code{font-size:12.5px}
+
+/* 入口页 */
+ul.index{list-style:none; margin:0; padding:0}
+ul.index li{height:100%}
+ul.index a{font-weight:700; color:var(--ink); text-decoration:none}
+ul.index a:hover{color:var(--indigo); text-decoration:underline}
+ul.index p{margin:6px 0 0; color:var(--muted); font-size:13.5px}
+
+/* 404 */
+.notfound{padding-top:12vh; text-align:center}
+.notfound h1{font-size:24px; color:var(--ink); margin:0 0 8px}
+
+@media print{
+  body{background:#fff; font-size:10.5pt}
+  .topbar,.hero{background:#fff; color:#000; border-bottom:1px solid #ccc}
+  .hero h1,.hero .sub,.kicker{color:#000}
+  .verdict{border-color:#999}
+  footer{break-inside:avoid}
+}
+/* 图框与图说(取自 chip-to-cluster src/shared/base.css 的「图」一节,供故障恢复页的结构图) */
+figure.fig{margin:0 0 20px; background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px 16px 10px}
+figure.fig svg{display:block; width:100%; height:auto}
+figcaption{font-size:12.5px; color:var(--muted); margin-top:10px; padding-top:10px; border-top:1px dashed var(--line)}
+figcaption b{color:var(--ink)}
+.figbox{overflow-x:auto}
+.figbox svg{min-width:760px}
+</style>
+</head>
+<body>
+<main>
+<div class="topbar"><div class="wrap"><a class="backlink" href="index">返回入口</a></div></div>
+
+<section class="hero">
+  <div class="wrap">
+    <p class="kicker">网络</p>
+    <h1>训练的跨服务器通信跑在 RoCE 网络上,链路抖动与拥塞在作业里表现为停滞或变慢</h1>
+    <p class="sub">读完你能说清:训练通信依赖哪一层网络,这一层出现丢包、拥塞、链路抖动或负载不均时作业会怎样表现,以及记录里的团队如何应对它。慢卡与通信挂起本身见 <a href="stragglers-and-hangs">慢与挂</a>。</p>
+    <div class="verdict">
+      <p><span class="tag">一句话</span>跨服务器的训练通信运行在 RoCE 网络上。这一层的链路抖动表现为停滞或变慢,拥塞与 PFC 升高会拖慢全对全通信,哈希不均会让大流挤在少数路径上。NCCL 官方文档把延迟高或不稳定、且带宽同时波动,列为拥塞、重传或链路降级的迹象。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="label">结构</p>
+    <h2>训练网络是 RoCE 结构,而 NVLink 与 RoCE 混用让问题更难定位</h2>
+    <p class="lead">Llama 3 论文称,405B 模型的训练使用基于 Arista 7800 与 Minipack2 交换机的 RoCE(RDMA over Converged Ethernet)网络结构。本页依据的网络论断除 NCCL 官方文档外均为单一来源,见页脚。</p>
+    <p>下表列出训练通信所在的网络层。Llama 3 论文称,大规模训练的调试因 NVLink 与 RoCE 混用而变得复杂。</p>
+    <table class="tbl">
+      <thead><tr><th>通信范围</th><th>所用网络</th><th>依据</th></tr></thead>
+      <tbody>
+        <tr><td>跨服务器的训练通信</td><td>RoCE 网络(Arista 7800 与 Minipack2 交换机)</td><td>Llama 3(单一来源)</td></tr>
+        <tr><td>服务器内</td><td>NVLink,与 RoCE 混用</td><td>Llama 3(单一来源)</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="label">负载</p>
+    <h2>大流难以被传统 ECMP 均衡,哈希冲突会把流量挤在少数路径上</h2>
+    <p class="lead">Llama 3 论文称,大模型训练产生的大流难以用传统 ECMP(等价多路径)路由在所有可用路径上做负载均衡。</p>
+    <p>Llama 3 的应对是 E-ECMP:它在 RoCE 报文头的附加字段上做哈希,即哈希依据比传统 ECMP 更多,从而把流分散到不同网络路径。论文未列出这些字段。MegaScale 论文的应对不同:团队设计网络拓扑并调度训练流量,以减少 ECMP 哈希冲突。</p>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="label">拥塞</p>
+    <h2>全对全通信在默认 DCQCN 协议下可能引起拥塞,并使 PFC 的使用程度升高</h2>
+    <p class="lead">MegaScale 论文称,使用默认 DCQCN(数据中心量化拥塞通知,一种拥塞控制协议)时,大规模全对全通信可能导致拥塞,并使 PFC(优先级流控)的使用程度升高。</p>
+    <p>Llama 3 论文称,其 24K GPU 集群在不使用 DCQCN 等传统拥塞控制方法的情况下运行。两处的 DCQCN 是同一协议:前者说明它在大规模全对全时可能引发问题,后者说明 Llama 3 的集群没有依赖它。</p>
+    <div class="callout warn">
+      <p class="t">小控制消息需要避开队头阻塞</p>
+      <p>Llama 3 论文称,小的控制消息以更高优先级通过网络,以避免在深缓冲核心交换机中发生队头阻塞。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="label">症状</p>
+    <h2>链路抖动在作业里表现为停滞或变慢,默认超时过短时还会变成报错</h2>
+    <p class="lead">MegaScale 论文称,网卡频繁 flapping(链路先断后恢复)曾导致训练停滞或训练速度下降。</p>
+    <p>论文记录了超时的教训:默认超时过短时,NCCL 会在网卡恢复之前就返回完成错误,因此超时阈值应显式设置为更大的值。</p>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="label">挂起</p>
+    <h2>接口处于 UP 却不能跨节点通信时,NCCL 初始化可能失败或挂起</h2>
+    <p class="lead">NCCL 官方文档称,若某些网络接口处于 UP 状态却无法在节点间通信,NCCL 仍可能使用它们,从而在初始化时失败甚至挂起。</p>
+    <p>接口处于 UP 并不保证节点间可以通信,这一点是挂起排查的起点。</p>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="label">区分</p>
+    <h2>延迟与带宽同时不稳定,是 NCCL 文档给出的网络侧迹象</h2>
+    <p class="lead">NCCL 官方文档称,延迟高或不稳定、且带宽同时波动时,可能提示拥塞、重传或链路降级。</p>
+    <p>下表列出记录中各类现象的原因与依据。慢卡本身的表现见 <a href="stragglers-and-hangs">慢与挂</a>。</p>
+    <table class="tbl">
+      <thead><tr><th>现象</th><th>记录中的原因</th><th>依据</th></tr></thead>
+      <tbody>
+        <tr><td>网卡频繁 flapping</td><td>训练停滞或训练速度下降</td><td>MegaScale(单一来源)</td></tr>
+        <tr><td>延迟不稳定,带宽同时波动</td><td>拥塞、重传或链路降级</td><td>NCCL 官方文档</td></tr>
+        <tr><td>接口 UP 但节点间不通</td><td>初始化失败或挂起</td><td>NCCL 官方文档</td></tr>
+        <tr><td>全对全通信,默认 DCQCN</td><td>拥塞,PFC 使用程度升高</td><td>MegaScale(单一来源)</td></tr>
+        <tr><td>大流经 ECMP 哈希</td><td>难以在所有路径上均衡</td><td>Llama 3(单一来源)</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="label">缓解</p>
+    <h2>记录中的缓解集中在哈希、多轨网卡、超时与重传四处</h2>
+    <p class="lead">MegaScale 论文称,团队设计网络拓扑并调度训练流量,以减少 ECMP 哈希冲突,并把服务器的八张 200G 网卡以多轨方式连接到八台不同交换机。</p>
+    <div class="grid g2">
+      <div class="card">
+        <h3><span class="n">超时</span>显式调大阈值</h3>
+        <p>默认超时过短会在网卡恢复前报完成错误,因此阈值应显式设大。</p>
+      </div>
+      <div class="card">
+        <h3><span class="n">重传</span>调参以快速恢复</h3>
+        <p>NCCL 的重传定时器与重试次数可通过参数设置,团队为链路抖动下的快速恢复调整了它们。</p>
+      </div>
+    </div>
+    <p>论文把抖动的根因归为网卡、AOC 线缆与交换机之间的链路质量差。</p>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="label">边界</p>
+    <h2>整作业的重启与回滚见故障与恢复页,慢卡与通信挂起见慢与挂页</h2>
+    <p>停滞之后的整作业重启与回到检查点,见 <a href="failure-recovery">故障与恢复</a>。慢卡与通信挂起的表现与反例,见 <a href="stragglers-and-hangs">慢与挂</a>。本页只讨论网络层的问题。</p>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <footer>
+      <h4>来源与口径</h4>
+      <ul>
+        <li>以下资料均为 2026-12-02 取用。</li>
+        <li>Llama 3 Herd of Models 论文(arXiv 2407.21783v3 HTML 版):支撑 RoCE 网络结构、NVLink 与 RoCE 混用的调试难度、大流的 ECMP 负载不均、E-ECMP、不用 DCQCN 的 24K 集群、小控制消息优先(单一来源)。<a href="https://arxiv.org/html/2407.21783v3">原文</a></li>
+        <li>MegaScale 论文(arXiv 2402.15627 HTML 版):支撑 ECMP 哈希冲突的设计与多轨网卡、默认 DCQCN 下的全对全拥塞与 PFC、网卡 flapping 的停滞与降速、默认超时过短、重传参数、链路质量差的根因(单一来源)。<a href="https://arxiv.org/html/2402.15627v1">原文</a></li>
+        <li>NCCL 官方文档网络排障部分(v2.32.7-1 标签):支撑接口 UP 但不通时的初始化失败与挂起、延迟与带宽波动的判别线索、RoCE 性能问题多与拥塞控制或无损网络配置相关(官方文档)。<a href="https://raw.githubusercontent.com/NVIDIA/nccl/v2.32.7-1/docs/userguide/source/troubleshooting/networking_troubleshooting.rst">原文</a></li>
+      </ul>
+    </footer>
+  </div>
+</section>
+</main>
+</body>
+</html>
