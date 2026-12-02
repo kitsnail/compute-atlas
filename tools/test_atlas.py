@@ -72,6 +72,18 @@ class GuardsTest(unittest.TestCase):
         self.assertTrue(guards.links({"a": page("a", '<a href="b.html#nope">b</a>'), "b": b}))
         self.assertTrue(guards.links({"a": page("a", '<a href="zz.html">z</a>')}))
 
+    def test_content_needs_figure_or_table_when_published(self):
+        self.assertTrue(guards.content(page(body="<p>x</p>")))
+        self.assertEqual(guards.content(page(body='<figure class="fig"></figure>')), [])
+        self.assertEqual(guards.content(page(body='<table class="tbl"></table>')), [])
+        self.assertEqual(guards.content(page(body="<p>x</p>", status="draft")), [])
+
+    def test_content_rejects_internal_terms_outside_footer(self):
+        body = '<figure></figure><p>TODO 补</p><footer>待补</footer>'
+        errs = guards.content(page(body=body))
+        self.assertEqual(len(errs), 1)
+        self.assertIn("TODO", errs[0])
+
     def test_published_links_to_draft(self):
         a = page("a", '<a href="b.html">b</a>')
         b = page("b", status="draft")

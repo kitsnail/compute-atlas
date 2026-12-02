@@ -7,6 +7,8 @@ EXTERNAL_URL = re.compile(r"""url\(\s*["']?\s*(?:https?:)?//""", re.I)
 FOOTER_HREF = re.compile(r"""<a\b[^>]*\bhref\s*=\s*["']([^"']+)["']""", re.I)
 HREF = re.compile(r"""\bhref\s*=\s*["']([^"']*)["']""", re.I)
 ID = re.compile(r"""\bid\s*=\s*["']([^"']+)["']""", re.I)
+FIGURE_OR_TABLE = re.compile(r"""<figure\b|class\s*=\s*["'][^"']*\btbl\b""", re.I)
+INTERNAL_TERMS = re.compile(r"TODO|待补|待核对")
 
 
 def footer_links(body):
@@ -57,8 +59,21 @@ def links(pages):
     return errs
 
 
+def content(page):
+    """已发布内容页须含结构图或表(AGENTS 写作约定);正文不得留内部用语。"""
+    if not page.published:
+        return []
+    rest = FOOTER.sub("", page.body)
+    errs = []
+    if not FIGURE_OR_TABLE.search(rest):
+        errs.append(f"{page.name}: 已发布页面须含结构图(figure)或表(tbl)")
+    for term in sorted(set(INTERNAL_TERMS.findall(rest))):
+        errs.append(f"{page.name}: 正文含内部用语 {term}")
+    return errs
+
+
 def check_pages(pages):
     errs = []
     for p in pages.values():
-        errs += selfcontained(p)
+        errs += selfcontained(p) + content(p)
     return errs + links(pages)
