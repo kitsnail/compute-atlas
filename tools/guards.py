@@ -59,6 +59,35 @@ def links(pages):
     return errs
 
 
+INFERENCE_BLOCK = re.compile(
+    r"""<div\b[^>]*class\s*=\s*["'][^"']*\binference\b[^"']*["'][^>]*>(.*?)</div>""", re.S | re.I)
+PARAGRAPH = re.compile(r"<p\b[^>]*>(.*?)</p>", re.S | re.I)
+
+
+def _text(fragment):
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", fragment)).strip()
+
+
+def inference(page):
+    """推论写作结构:推论段须在 inference 块内,块内须同时有前提与失效条件。"""
+    errs = []
+    body = FOOTER.sub("", page.body)
+    blocks = list(INFERENCE_BLOCK.finditer(body))
+    spans = [(m.start(), m.end()) for m in blocks]
+    for m in PARAGRAPH.finditer(body):
+        if _text(m.group(1)).startswith("推论") and not any(a <= m.start() < b for a, b in spans):
+            errs.append(f'{page.name}: 推论段须放在 class="callout inference" 块内')
+    for block in blocks:
+        paras = [_text(p.group(1)) for p in PARAGRAPH.finditer(block.group(1))]
+        if not any(t.startswith("推论") for t in paras):
+            errs.append(f"{page.name}: inference 块缺「推论」段")
+        if not any(t.startswith("前提") for t in paras):
+            errs.append(f"{page.name}: inference 块缺「前提」段")
+        if not any(t.startswith("失效条件") for t in paras):
+            errs.append(f"{page.name}: inference 块缺「失效条件」段")
+    return errs
+
+
 def content(page):
     """已发布内容页须含结构图或表(AGENTS 写作约定);正文不得留内部用语。"""
     if not page.published:
@@ -89,5 +118,5 @@ def commands(agents_text, names):
 def check_pages(pages):
     errs = []
     for p in pages.values():
-        errs += selfcontained(p) + content(p)
+        errs += selfcontained(p) + content(p) + inference(p)
     return errs + links(pages)
