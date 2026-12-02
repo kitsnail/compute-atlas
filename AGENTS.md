@@ -47,14 +47,14 @@ compute-atlas:AI 算力与 Kubernetes 生态的个人技术研究总结,从芯�
 - **issue 是唯一任务登记处。** 只有一个 `task` 模板:问题、可验证的验收标准、依赖;内容页另写读者、中心问题与逻辑线(含枢纽)。勘误用同一模板加 `erratum` 标签。禁用空白 issue。
 - **标签只有五个**:`content`、`infra`、`decision`、`erratum`、`auto`。不加。前四个表示类型,`auto` 表示可由定时轮询自动完成,没有 `auto` 即需与 kitsnail 交互([D-008](docs/decisions.md))。
 - **能否自动的判据**:验收能由工具判定且不需要 kitsnail 取舍,才可标 `auto`(取证、机械校验、整理资料、页面初稿)。需判断的(定中心问题、冷读与优化、决策、设置)不标。自动任务执行中发现需要判断,停下并在 issue 评论说明,去掉 `auto`。
-- **页面拆两张 issue**:初稿(`auto`,依赖取证)与冷读优化(交互,依赖初稿)。
+- **页面只开一张 issue**:初稿(`auto`,依赖取证)。冷读与优化不单开 issue,由 kitsnail 人工阅读发布产物确认。
 - **取证先于页面**:取证可先于页面存在,`evidence check` 对没有同名页面的证据按 `draft` 校验,所以取证 issue 不依赖页面。
 - **摘录取自原文**:`quote` 必须从 `evidence fetch` 落盘的原文里取,并用 `evidence excerpt` 定位过。摘要工具只作线索;只有摘要没有原文时 `verified = pending`,不得填 `supported`。
 - **原文地址**:`source` 的字段与取值由 `tools/evidence.py` 校验;`url` 必须指向字节稳定的原文,并按 `evidence fetch` 打印的 `sha256` 记录哈希。代码托管上的文档用 raw 文件地址:GitHub 渲染页每次请求带 `fetch-nonce`、`request-id` 等随机值,哈希必然变化,不能作 `url`。
-- **页面引用(认知页)**:正文与页脚都不放证据路径与行内标记(无上标、无 `evidence/…` 代码)。页脚「来源与口径」按来源分组,每个来源一条,写文档名、支撑了正文的什么、https 原文链接;取用日期与版本只在页脚第一条写一次。页脚链接必须落在该页证据的 source 里(守卫检查)。证据与论断的对应只在 `evidence/<页名>.toml` 里。页面只能依据 `supported` 论断:依据某论断的页面登记在该论断的 `used_by` 里,守卫检查登记了的论断必须为 `supported`;未登记的使用由语义核对与冷读兜底。论断可单一来源(D-009),但论断文字与页脚须标注「单一来源」。内容页验收标准统一写「引用按本约定」。
+- **页面引用(认知页)**:正文与页脚都不放证据路径与行内标记(无上标、无 `evidence/…` 代码)。页脚「来源与口径」按来源分组,每个来源一条,写文档名、支撑了正文的什么、https 原文链接;取用日期与版本只在页脚第一条写一次。页脚链接必须落在该页证据的 source 里(守卫检查)。证据与论断的对应只在 `evidence/<页名>.toml` 里。页面只能依据 `supported` 论断:依据某论断的页面登记在该论断的 `used_by` 里,守卫检查登记了的论断必须为 `supported`;未登记的使用由语义核对与 kitsnail 人工阅读兜底。论断可单一来源(D-009),但论断文字与页脚须标注「单一来源」。内容页验收标准统一写「引用按本约定」。
 - **语义核对(取代「摘录即核对」)**:机械校验只证明摘录在原文里,不证明论断不超出摘录。每条论断在写入 `verified` 前,由**另一个会话**逐条对照「论断文字」与「引文」:引文完整支持论断填 `supported`;只支持一部分填 `partial`,并把论断收窄到引文支持的范围;不支持或无法判断填 `unsupported` 或 `pending`。页面只能引用 `supported`。
 - **写作**:新写或改写内容页前调用用户级技能 `writing-technical-docs`。每个 h2 是一句带结论的话,只读各节 h2 能复述整页论证;每节先给 lead,再给图、卡片或表,最后一句收束。图只用于结构,取舍与属性用表。
-- **版式参照**:改版式或新增页型前先定参照,不自行发明;参照取仓库内已有页面,其次取 kitsnail 指定的外部参照项目(现用出处记在 `site/base.css` 首行)。参照里没有的页型与组件不自行补,先在 issue 里问。版式改动在冷读环节做。
+- **版式参照**:改版式或新增页型前先定参照,不自行发明;参照取仓库内已有页面,其次取 kitsnail 指定的外部参照项目(现用出处记在 `site/base.css` 首行)。参照里没有的页型与组件不自行补,先在 issue 里问。版式改动由 kitsnail 人工阅读发布产物后提出。
 - **派发**:定时轮询与交互会话用同一规则。候选属于当前里程碑或始终参与(当前里程碑 = 有到期日的开放里程碑中到期最早者;无到期日的里程碑与无里程碑的 issue 都始终参与;到期日由 kitsnail 设置)、依赖均已关闭、尚未被领取的 issue,取最小编号;轮询只取带 `auto` 的。**已领取**指存在带 `Closes #N` 的开放 PR,或存在远程分支 `<类型>/<N>-<slug>`,所以动手前先开带编号的分支。开放的任务 PR 达到上限 2 或 main 红时不派发。
 - **里程碑**:目前只有长期的 `infra`。领域里程碑待内容模型定后按需创建。进度由 GitHub 统计,不手写复选框。
 - **issue 做完即关**,不留长期 epic。每季度过一遍未关 issue。
@@ -64,7 +64,7 @@ compute-atlas:AI 算力与 Kubernetes 生态的个人技术研究总结,从芯�
   - 检查全绿后 squash 合并,无需人工批准;合并后自动删分支。
   - 合并后核对线上状态码与大小(`curl --noproxy '*'` 直连);`public/` 无变更时(如 `draft` 初稿)不必。
 - **main 红了**:修复 PR 优先,修好前不合并其他 PR。
-- **读者冷读结论**记为 issue 评论。
+- **冷读**不作为发布门槛,不单开 issue;kitsnail 人工阅读发布产物确认后,页面改为 `reviewed`。
 
 ## 决策
 
@@ -94,7 +94,7 @@ python3 -I tools/atlas.py verify-live URL   # 合并后核对线上状态码与�
 - 部署:Cloudflare Workers 静态资源,只部署 `public/`,Cloudflare 侧不构建([D-003](docs/decisions.md))。dashboard → Settings → Build 的值(Cloudflare 只从这里读,`wrangler.jsonc` 写不了):构建命令**留空**,部署命令 `npx wrangler deploy`,根目录留空。`public/` 必须在提交里,否则部署因目录不存在而失败。
 - 规范网址不带 `.html`;`404.html` 由构建生成。
 - 分支保护:只要求 GitHub Actions 的 `build`,不要求分支与 main 同步([D-004](docs/decisions.md))。
-- 页面元信息必含 `status`(`draft` 或 `reviewed`);`draft` 页不进 `public/` 的页面、索引与 sitemap,冷读通过后改为 `reviewed` 才发布([D-008](docs/decisions.md))。
+- 页面元信息必含 `status`(`draft` 或 `reviewed`);`draft` 页不进 `public/` 的页面、索引与 sitemap,kitsnail 人工确认后改为 `reviewed` 才发布([D-008](docs/decisions.md))。
 - 聚合产物(索引页、sitemap)在并发合并后冲突时,重新构建,不手工合并。
 
 ## 边界
