@@ -88,7 +88,7 @@ python3 -I tools/atlas.py pr-check --body-file F --files-file F --messages-file 
 python3 -I tools/atlas.py publishes BASE_REF   # CI 用:列出相对 BASE_REF 改为 reviewed 的页面
 ```
 
-本地与 CI 调用同一组命令,命令清单只在此处。npm 仅用于固定版本的 wrangler,不承载项目命令([D-007](docs/decisions.md))。
+本地与 CI 调用同一组命令,命令清单只在此处(`check` 校验它与 `atlas.py` 的子命令一致)。npm 仅用于固定版本的 wrangler,不承载项目命令([D-007](docs/decisions.md))。
 
 ## 构建与部署
 

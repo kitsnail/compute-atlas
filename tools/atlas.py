@@ -31,6 +31,9 @@ def cmd_check(_args):
     pages, errs = load()
     errs += guards.check_pages(pages)
     errs += evidence_mod.check(pages, ROOT / "evidence")
+    agents = ROOT / "AGENTS.md"
+    if agents.is_file():
+        errs += guards.commands(agents.read_text(encoding="utf-8"), COMMANDS)
     for e in errs:
         print(f"FAIL {e}")
     if errs:

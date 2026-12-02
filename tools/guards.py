@@ -72,6 +72,20 @@ def content(page):
     return errs
 
 
+LISTED_COMMAND = re.compile(r"tools/atlas\.py ([a-z][a-z-]*)")
+
+
+def commands(agents_text, names):
+    """AGENTS「命令」代码块里列出的 atlas.py 子命令须与 COMMANDS 完全一致。"""
+    m = re.search(r"^## 命令\n(.*?)^## ", agents_text, re.S | re.M)
+    if not m:
+        return ["AGENTS.md 缺少「## 命令」一节"]
+    listed = set(LISTED_COMMAND.findall(m.group(1)))
+    errs = [f"AGENTS「命令」没有列出子命令 {n}" for n in sorted(set(names) - listed)]
+    errs += [f"AGENTS「命令」列出了不存在的子命令 {n}" for n in sorted(listed - set(names))]
+    return errs
+
+
 def check_pages(pages):
     errs = []
     for p in pages.values():
