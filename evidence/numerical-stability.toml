@@ -33,6 +33,8 @@ kind = "measured"
 source = "palm"
 quote = "we observed spikes in the loss roughly 20 times during training, despite the fact that gradient clipping was enabled."
 verified = "partial"
+checked_by = "语义核对 #56(提交 74747cb)"
+checked_quote_sha = "97445c614c0ff98d1f74bd83ce530efbd3b43d8a209941b2df930228d2496654"
 
 [[claim]]
 id = "palm-spikes-irregular"
@@ -41,6 +43,8 @@ kind = "measured"
 source = "palm"
 quote = "These spikes occurred at highly irregular intervals, sometimes happening late into training, and were not observed when training the smaller models."
 verified = "supported"
+checked_by = "语义核对 #56(提交 74747cb)"
+checked_quote_sha = "7ea1af3670a32deba0940ace6e239ea02de8b4975418b60d8456cfaa6e0845df"
 used_by = ["numerical-stability"]
 
 [[claim]]
@@ -50,6 +54,8 @@ kind = "official"
 source = "palm"
 quote = "We re-started training from a checkpoint roughly 100 steps before the spike started, and skipped roughly 200–500 data batches, which cover the batches that were seen before and during the spike."
 verified = "supported"
+checked_by = "语义核对 #56(提交 74747cb)"
+checked_quote_sha = "f7aac02785550bd20cbc3c4c50693c171b87bd1d7b0f71bf592553c13eb3b528"
 used_by = ["numerical-stability"]
 
 [[claim]]
@@ -59,6 +65,8 @@ kind = "official"
 source = "palm"
 quote = "With this mitigation, the loss did not spike again at the same point."
 verified = "supported"
+checked_by = "语义核对 #56(提交 74747cb)"
+checked_quote_sha = "03b5212ab273e4b825543dac39c45641945daa898123c5e18b43ec5e24259510"
 used_by = ["numerical-stability"]
 
 [[claim]]
@@ -68,6 +76,8 @@ kind = "official"
 source = "palm"
 quote = "We do not believe that the spikes were caused by “bad data” per se"
 verified = "supported"
+checked_by = "语义核对 #56(提交 74747cb)"
+checked_quote_sha = "5d1b4deb683cda91e19c6d7ad4b105234780e4b3ee17d8e0104ee58b62450adc"
 used_by = ["numerical-stability"]
 
 [[claim]]
@@ -77,6 +87,8 @@ kind = "official"
 source = "palm"
 quote = "This implies that spikes only occur due to the combination of specific data batches with a particular model parameter state."
 verified = "partial"
+checked_by = "语义核对 #56(提交 74747cb)"
+checked_quote_sha = "80dd769b6d91cb6f4a4a46fe7394f73ec59d573a911281b3c9d674a91c3d1d61"
 
 [[claim]]
 id = "opt10-explosions-after-restart"
@@ -85,6 +97,8 @@ kind = "official"
 source = "opt-10pct"
 quote = "From experiment 11.4 onward, we saw grad norm explosions / loss explosions / nans after a couple hundred updates after each restart, along with extremely unstable loss scales that would drop to the point of massively underflowing."
 verified = "supported"
+checked_by = "语义核对 #56(提交 74747cb)"
+checked_quote_sha = "3b09bb540edff377d236975d9bf96b2ac961ab5ee47c052e8c2a4cc6c04967b9"
 used_by = ["numerical-stability"]
 
 [[claim]]
@@ -94,6 +108,8 @@ kind = "official"
 source = "opt-27pct"
 quote = "gradient overflow errors / loss scale hitting the minimum threshold (which was put in place to avoid underflowing) which also causes training to grind to a halt."
 verified = "supported"
+checked_by = "语义核对 #56(提交 74747cb)"
+checked_quote_sha = "422d6dd76d5a5c119f33d5d1a638a51503c93e411f67dcf9a3cf4a5a46c4af29"
 used_by = ["numerical-stability"]
 
 [[claim]]
@@ -103,6 +119,8 @@ kind = "official"
 source = "opt-27pct"
 quote = "found that occasionally training would get a bit further (~100 or more steps) before hitting the same issue again."
 verified = "supported"
+checked_by = "语义核对 #56(提交 74747cb)"
+checked_quote_sha = "e661ab393b4e189f6e598fea724eb799943e5e5783dbeb0fe0afd03527727429"
 used_by = ["numerical-stability"]
 
 [[claim]]
@@ -112,6 +130,8 @@ kind = "official"
 source = "opt-27pct"
 quote = "we have made the decision to continue with Adam but instead try lowering the LR, which seems to have a surprising effect on reducing gradient and activation norms"
 verified = "partial"
+checked_by = "语义核对 #56(提交 74747cb)"
+checked_quote_sha = "9334305c2d74fcc8569c757ce8ea2ce74567e7923a6ef7c0e2dba6c9b9d3bc88"
 
 [[claim]]
 id = "bloom-first-spike-recovered"
@@ -120,6 +140,8 @@ kind = "measured"
 source = "bloom-chronicles"
 quote = "this is the first time we had an lm loss spike. Luckily it recovered in ~30 iterations:"
 verified = "supported"
+checked_by = "语义核对 #56(提交 74747cb)"
+checked_quote_sha = "c35f90b85effb2e10217bd7c0a49cbccde4100099ad592c67e03038270cc4392"
 used_by = ["numerical-stability"]
 
 [[claim]]
@@ -129,6 +151,8 @@ kind = "measured"
 source = "bloom-chronicles"
 quote = "lm loss: 5.098124E+00 | grad norm: 960.351 | num zeros: 0.0 | number of skipped iterations:   0 | number of nan iterations:   0"
 verified = "partial"
+checked_by = "语义核对 #56(提交 74747cb)"
+checked_quote_sha = "5ce7f99d9bd91a814e0a613119d35ef0be36938df2798877c89bb204a404d522"
 
 [[claim]]
 id = "bloom-bf16-layernorm-desync"
@@ -137,6 +161,8 @@ kind = "official"
 source = "bloom-chronicles"
 quote = "We discovered a bug in BF16Optimizer that didn't clip gradients in TP ranks > 1, leading to layer norm weights and biases getting out of sync."
 verified = "supported"
+checked_by = "语义核对 #56(提交 74747cb)"
+checked_quote_sha = "cd588a5a1bf6443784ad0e3075e6d684e8fa5ee822aff1d9df735c4ffe8fc826"
 used_by = ["numerical-stability"]
 
 [[claim]]
@@ -146,6 +172,8 @@ kind = "official"
 source = "bloom-chronicles"
 quote = "This doesn't impact the model while it's training, as each TP rank just learns its own weights. But it will be a problem once the model training has been finished and TP ranks need to be merged from 4 to 1. Since if we use one of them or average the model's correctness will be impacted."
 verified = "supported"
+checked_by = "语义核对 #56(提交 74747cb)"
+checked_quote_sha = "4ed3bde0e7e975bcd0ef896c5eec3c572ad323a8e29f56696d4a1631c4b998e1"
 used_by = ["numerical-stability"]
 
 [[claim]]
@@ -155,4 +183,6 @@ kind = "official"
 source = "bloom-chronicles"
 quote = "And it predates BF16 as I have discovered this same problem in all 104B checkpoints."
 verified = "supported"
+checked_by = "语义核对 #56(提交 74747cb)"
+checked_quote_sha = "e31ea086d4af09d2bb08fd117ac03dfb8f180e6f455096cd9a6bd5d5e2aa2efa"
 used_by = ["numerical-stability"]

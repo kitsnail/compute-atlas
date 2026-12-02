@@ -15,10 +15,16 @@ HEX64 = re.compile(r"[0-9a-f]{64}")
 CLAIM_KEYS = ("id", "text", "kind", "source", "quote", "verified")
 KINDS = ("official", "measured", "secondary")
 VERIFIED = ("supported", "partial", "unsupported", "pending")
+CHECKED = ("supported", "partial")  # 语义核对写入过的取值,须带核对记录(AGENTS 语义核对)
 
 
 def _blank(v):
     return not isinstance(v, str) or not v.strip()
+
+
+def quote_sha(quote):
+    """引文规范化(合并空白)后的 sha256,与核对时记录的 checked_quote_sha 比对。"""
+    return hashlib.sha256(re.sub(r"\s+", " ", quote).strip().encode("utf-8")).hexdigest()
 
 
 # ---- 取证:直连抓取,原文落缓存,返回哈希供记录 ----
@@ -141,6 +147,11 @@ def check_file(name, data, page, pages=None):
             used = []
         if used and c["verified"] != "supported":
             errs.append(f"evidence/{name}: claim {cid} 被页面依据({', '.join(used)}),verified 须为 supported")
+        if c["verified"] in CHECKED:
+            if _blank(c.get("checked_by")):
+                errs.append(f"evidence/{name}: claim {cid} 为 {c['verified']},缺 checked_by(核对来源)")
+            if c.get("checked_quote_sha") != quote_sha(c["quote"]):
+                errs.append(f"evidence/{name}: claim {cid} 的引文与核对时不一致,须重新语义核对并更新 checked_quote_sha")
         if pages is not None:
             for u in used:
                 if u not in pages:

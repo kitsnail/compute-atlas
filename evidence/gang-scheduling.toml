@@ -26,6 +26,8 @@ kind = "official"
 source = "volcano-tutorials"
 quote = "Volcano's scheduler ensures that at least minMember (2 in this example) pods can be scheduled together before it allows any pods from this deployment to be launched."
 verified = "supported"
+checked_by = "回填:取证引入于 f259b41,早于语义核对规则(11a53c6),未留存核对记录"
+checked_quote_sha = "11143ffb9bf68b90a3867f7275190f601c52c0ca2cf3656a5fb5ee9a4f1c15c7"
 
 [[source]]
 id = "volcano-plugins"
@@ -41,6 +43,8 @@ kind = "official"
 source = "volcano-plugins"
 quote = "It checks whether the resources allocated to the queue can meet the resources required by the task to run minavailable pods after trying to evict some pods and reclaim resources."
 verified = "supported"
+checked_by = "回填:取证引入于 f259b41,早于语义核对规则(11a53c6),未留存核对记录"
+checked_quote_sha = "9d303d1f41dc8b6ed97be969a395a5be3b7f380313f3e1bfa206c540276ef0d7"
 
 [[claim]]
 id = "kueue-unit-of-admission"
@@ -49,6 +53,8 @@ kind = "official"
 source = "kueue-workload"
 quote = "A workload is the unit of admission in Kueue."
 verified = "supported"
+checked_by = "回填:取证引入于 f259b41,早于语义核对规则(11a53c6),未留存核对记录"
+checked_quote_sha = "d7f413bfe90abaf4ddefeb0eef45153cd72f6db5b94d59424282ccae3e392c92"
 
 [[claim]]
 id = "kep-pod-by-pod"
@@ -57,6 +63,8 @@ kind = "official"
 source = "kep-4671"
 quote = "rather than attempting to schedule them individually in isolation using the traditional pod-by-pod approach"
 verified = "supported"
+checked_by = "回填:取证引入于 f259b41,早于语义核对规则(11a53c6),未留存核对记录"
+checked_quote_sha = "12afeb52da96531f97b1979b640bc77ae60385dd5dcea112f42656be0badaa0a"
 
 [[claim]]
 id = "kep-revert-one-pod"
@@ -65,3 +73,5 @@ kind = "official"
 source = "kep-4671"
 quote = "scheduler reverts to the original behavior of scheduling one pod at a time ignoring existence of `PodGroup` objects"
 verified = "supported"
+checked_by = "回填:取证引入于 f259b41,早于语义核对规则(11a53c6),未留存核对记录"
+checked_quote_sha = "0ae501c523a6d079140aa2bc4ddcad4c37c8ae4bcb87a416d8495fe27c6f5983"
