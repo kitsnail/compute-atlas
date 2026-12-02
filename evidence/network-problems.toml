@@ -25,23 +25,29 @@ text = "Llama 3 论文称,405B 模型的训练使用基于 Arista 7800 与 Minip
 kind = "measured"
 source = "llama3-paper"
 quote = "Llama 3 405B used RDMA over Converged Ethernet (RoCE) fabric based on the Arista 7800 and Minipack2"
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #119(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "beaaaaaaf0acdfec271d436eb7901dac6cdfc1d8e20007155bc32bc809418838"
 
 [[claim]]
 id = "llama3-nvlink-intra"
-text = "Llama 3 论文称,同一服务器内的八块 GPU 通过 NVLink 连接,跨服务器的通信经由 RoCE 网络。(单一来源,单项目记录)"
+text = "Llama 3 论文称,同一服务器内的八块 GPU 通过 NVLink 连接。(单一来源,单项目记录)"
 kind = "measured"
 source = "llama3-paper"
 quote = "Within a server, the eight GPUs are connected via NVLink."
-verified = "pending"
+verified = "partial"
+checked_by = "语义核对 #119(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "13d03d17dc49654dd6e6fb5d45799c5b707278faac4d831fe2233b4127004185"
 
 [[claim]]
 id = "llama3-aggregation-oversub"
-text = "Llama 3 论文称,其 24K GPU 集群的聚合层不保持全二分带宽,超额订阅比为 1:7。(单一来源,单项目记录)"
+text = "Llama 3 论文称,其网络的聚合层不保持全二分带宽,超额订阅比为 1:7。(单一来源,单项目记录)"
 kind = "measured"
 source = "llama3-paper"
 quote = "However, network connectivity at the aggregation layer does not maintain full bisection bandwidth and instead has an oversubscription ratio of 1:7."
-verified = "pending"
+verified = "partial"
+checked_by = "语义核对 #119(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "cb0423c97f801af7c6f475e304f5bd091872f1baadc7fa5f2c39c7c2948243c2"
 
 [[claim]]
 id = "llama3-ecmp-fat-flows"
@@ -49,7 +55,9 @@ text = "Llama 3 论文称,大模型训练产生的大流(fat flows)难以用传�
 kind = "measured"
 source = "llama3-paper"
 quote = "LLM training produces fat network flows that are hard to load balance across all available network paths using traditional methods such as Equal-Cost Multi-Path (ECMP) routing."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #119(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "960332879b5e55ad9f178728f6af231ef17942d91c2a25b9a1565adf17f6d49e"
 
 [[claim]]
 id = "llama3-eecmp-hashing"
@@ -57,15 +65,19 @@ text = "Llama 3 论文称,其 E-ECMP 协议通过在 RoCE 报文头的附加字�
 kind = "measured"
 source = "llama3-paper"
 quote = "Second, our Enhanced-ECMP (E-ECMP) protocol effectively balances these 16 flows across different network paths by hashing on additional fields in the RoCE header of packets."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #119(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "443944e2057cd48cc52f9b368adb57fb49c7cac383662b7076cb1a80e691ae4e"
 
 [[claim]]
 id = "llama3-backpressure-slow-servers"
-text = "Llama 3 论文称,慢速服务器引起的持续拥塞与网络回压在训练中很常见,其深缓冲设置有助于限制这一影响。(单一来源,单项目记录)"
+text = "Llama 3 论文称,慢速服务器引起的持续拥塞与网络回压在训练中很常见。(单一来源,单项目记录)"
 kind = "measured"
 source = "llama3-paper"
 quote = "This setup helps limit the impact of persistent congestion and network back pressure caused by slow servers, which is common in training."
-verified = "pending"
+verified = "partial"
+checked_by = "语义核对 #119(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "6fa6c8d427cad4f2e240cb20e868e86485b68ae37804310b7e2a97df4a26ebeb"
 
 [[claim]]
 id = "llama3-no-dcqcn"
@@ -73,7 +85,9 @@ text = "Llama 3 论文称,其 24K GPU 集群在不使用 DCQCN 等传统拥塞�
 kind = "measured"
 source = "llama3-paper"
 quote = "With these optimizations, we successfully run a 24K GPU cluster without traditional congestion control methods such as Data Center Quantized Congestion Notification (DCQCN)."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #119(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "3e7f031e1f8ca8babcf905013ae5f70810ea27832f007a6aa132b6343d095395"
 
 [[claim]]
 id = "llama3-control-priority"
@@ -81,7 +95,9 @@ text = "Llama 3 论文称,小的控制消息以更高优先级通过网络,以�
 kind = "measured"
 source = "llama3-paper"
 quote = "We also allow small control messages to traverse our network at a higher priority, especially avoiding being head-of-line blocked in deep-buffer core switches."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #119(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "599dd7e30f5c9c7f2b7a2d5880cad43c4405704803d1c1ca03c54fdf3eb0504a"
 
 [[claim]]
 id = "llama3-mixed-debug"
@@ -89,7 +105,9 @@ text = "Llama 3 论文称,NVLink 与 RoCE 混用使大规模训练中的问题�
 kind = "measured"
 source = "llama3-paper"
 quote = "Debugging issues in large-scale training is complicated by the mixed use of NVLink and RoCE in our network."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #119(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "86fe37b94ebb7b3ae11a2f96f0f687dc8f74f6b61753e2b7b8aa0418ff60db11"
 
 [[claim]]
 id = "llama3-interrupt-network-share"
@@ -97,7 +115,9 @@ text = "Llama 3 论文的中断统计中,网络交换机与线缆类中断为 35
 kind = "measured"
 source = "llama3-paper"
 quote = "Network Switch/Cable Network 35 8.4%"
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #119(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "c3b239c41e2620b704f63f1f89c7735281454dc56cf6bc56a67cdffddf197b46"
 
 [[claim]]
 id = "mega-ecmp-design"
@@ -105,7 +125,9 @@ text = "MegaScale 论文称,团队通过设计网络拓扑并调度训练流量�
 kind = "measured"
 source = "megascale-paper"
 quote = "We carefully design the network topology and schedule network traffic to reduce ECMP hashing conflicts."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #119(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "be8efb81d817dd9e9b1716229e44a8ebbcf91ac6a37f9489c3de9ef0e6b3bc3b"
 
 [[claim]]
 id = "mega-multirail-nics"
@@ -113,7 +135,9 @@ text = "MegaScale 论文称,服务器的八张 200G 网卡以多轨方式连接�
 kind = "measured"
 source = "megascale-paper"
 quote = "Second, eight 200G NICs on the server is connected to eight different switches in a multi-rail way."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #119(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "d23298457d25bb95504643c8071940de1222134b88eb86d4419282eed81774f1"
 
 [[claim]]
 id = "mega-allreduce-pfc-congestion"
@@ -121,7 +145,9 @@ text = "MegaScale 论文称,使用默认 DCQCN 协议时,大规模全对全通�
 kind = "measured"
 source = "megascale-paper"
 quote = "In distributed training, all-to-all communication may lead to congestion and elevated levels of Priority Flow Control (PFC) [ 18 ] when employing the default DCQCN [ 19 ] protocol at scale."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #119(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "f8ce1b8ecfdf8e0a82ddcdd728e9897cb3b823d9d90ce98dc33089219978af17"
 
 [[claim]]
 id = "mega-flapping-stall"
@@ -129,7 +155,9 @@ text = "MegaScale 论文称,网卡频繁 flapping(链路先断后恢复)曾导�
 kind = "measured"
 source = "megascale-paper"
 quote = "We occasionally encounter training stall or training speed drop problem due to frequent network interface flapping."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #119(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "bb3bed8b67ee9d443a14cb1655bd1256daa558ac6e97170137f99f3890b6e60a"
 
 [[claim]]
 id = "mega-flapping-timeout"
@@ -137,7 +165,9 @@ text = "MegaScale 论文称,NCCL 默认超时过短,会在网卡恢复前返回�
 kind = "measured"
 source = "megascale-paper"
 quote = "The first lesson we learn is the timeout threshold should be set explicitly to a larger value , otherwise the default value will make NCCL timeout very quickly and return a completion error before the network card up again."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #119(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "d46f46ebc33942c17f32cde87bd4716797c2aebce93b8db1f3039294251dfddc"
 
 [[claim]]
 id = "mega-flapping-root-cause"
@@ -145,7 +175,9 @@ text = "MegaScale 论文将网卡 flapping 的根因归为网卡、AOC 线缆与
 kind = "measured"
 source = "megascale-paper"
 quote = "the root cause of this problem is the bad link quality between network card, AOC cable and switch."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #119(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "1799fe07109f42fef1b94503347e91425b8c1a9d88d076dc9d7ed960ec88f669"
 
 [[claim]]
 id = "mega-retrans-params"
@@ -153,7 +185,9 @@ text = "MegaScale 论文称,NCCL 的重传定时器与重试次数可通过参�
 kind = "measured"
 source = "megascale-paper"
 quote = "Parameters in NCCL can be set to control retransmit timer and retry count."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #119(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "a68411b5cf9346ea4bf4e992261f41386fbd1d3bdf3af551378925100cc4e677"
 
 [[claim]]
 id = "mega-retrans-tune-flapping"
@@ -161,15 +195,19 @@ text = "MegaScale 论文称,团队调整这些重传参数,以便在链路 flapp
 kind = "measured"
 source = "megascale-paper"
 quote = "We tune these parameters for fast recovery under link flapping."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #119(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "9ba492674240d92cc7ab9c53a3f856ca282af6f4bde2201b25b4743edbba7551"
 
 [[claim]]
 id = "mega-loopback-diagnosis"
-text = "MegaScale 论文称,环回带宽测试可据端到端带宽结果推断链路特定的带宽下降与 PCIe 配置异常。(单一来源,单项目记录)"
+text = "MegaScale 论文称,可据端到端带宽结果推断链路特定的带宽下降与 PCIe 配置异常。(单一来源,单项目记录)"
 kind = "measured"
 source = "megascale-paper"
 quote = "This allows us to infer link-specific bandwidth degradation and irregularities in PCIe configurations based on end-to-end bandwidth results."
-verified = "pending"
+verified = "partial"
+checked_by = "语义核对 #119(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "52f3ffca455e78ef9ac95264d7cb16c70c6a057e63609925c70251ac5147d08a"
 
 [[claim]]
 id = "nccl-interface-hang"
@@ -177,7 +215,9 @@ text = "NCCL 官方文档称,若某些网络接口处于 UP 状态却无法在�
 kind = "official"
 source = "nccl-networking"
 quote = "If some interfaces are in the UP state but are not able to communicate between nodes, NCCL may try to use them anyway and therefore fail during the init functions or even hang."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #119(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "edeb4f4351738a5fd6b2c6fb68d273245abe68e0823807e032b865c507b1098d"
 
 [[claim]]
 id = "nccl-latency-congestion"
@@ -185,15 +225,19 @@ text = "NCCL 官方文档称,延迟高或不稳定、且带宽同时波动时,�
 kind = "official"
 source = "nccl-networking"
 quote = "High or unstable latency, especially if bandwidth also fluctuates, can indicate congestion, retransmissions, or a degraded link."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #119(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "c4236fa4cbc8484c6f6ae1710ae1b41186053319dc9a622d6015ae68a4242a99"
 
 [[claim]]
 id = "nccl-rdma-counters"
-text = "NCCL 官方文档称,测试期间 RDMA 传输层计数器非零或持续增长,通常表示丢包、重试或其他传输层问题。"
+text = "NCCL 官方文档称,非零或持续增长的数值通常表示丢包、重试或其他传输层问题。"
 kind = "official"
 source = "nccl-networking"
 quote = "Non-zero or growing values here often indicate loss, retries, or other transport-level problems."
-verified = "pending"
+verified = "partial"
+checked_by = "语义核对 #119(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "15afa6fd32aaea9ff7d90ab5d2e3a96bc3819e6ce6d58fc21a07536da279ece0"
 
 [[claim]]
 id = "nccl-roce-not-link-failure"
@@ -201,12 +245,16 @@ text = "NCCL 官方文档称,RoCE 的性能问题常与拥塞控制或无损网�
 kind = "official"
 source = "nccl-networking"
 quote = "RoCE performance problems are often tied to congestion control or lossless fabric settings rather than outright link failure."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #119(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "58357fdb624f0f81530cf2e4a1540968bc119ed13f87ed2d73e0b5da2835f692"
 
 [[claim]]
 id = "nccl-roce-counters-first"
-text = "NCCL 官方文档称,若 PFC、ECN、CNP 或队列丢弃计数随尾延迟增大或吞吐不稳而上升,应先排查拥塞控制与无损网络配置,再改动 NCCL。"
+text = "NCCL 官方文档称,若计数随尾延迟增大或吞吐不稳而上升,应先排查拥塞控制与无损网络配置,再改动 NCCL。"
 kind = "official"
 source = "nccl-networking"
 quote = "If these counters increase while latency tails grow or throughput becomes unstable, investigate congestion control and lossless-fabric configuration before changing NCCL."
-verified = "pending"
+verified = "partial"
+checked_by = "语义核对 #119(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "5f00c5d8bf11c1550d4040383b80d991b875eb63cbfaec392dea5f28c2041092"
