@@ -123,20 +123,25 @@ def cmd_verify_live(args, fetcher=fetch, sleep=time.sleep):
         print(VERIFY_LIVE_USAGE)
         return 2
     url = pos[0]
+    want = Path(opts["--expect"]).stat().st_size if opts["--expect"] is not None else None
+
+    def ready(status, size):
+        if status != 200 or size <= 0:
+            return False
+        return want is None or size == want
+
     tries = int(opts["--wait"]) // POLL_SECONDS + 1
     for i in range(tries):
         status, size = fetcher(url)
-        if status == 200 and size > 0 or i == tries - 1:
+        if ready(status, size) or i == tries - 1:
             break
         sleep(POLL_SECONDS)
     print(f"{status} {size} bytes")
-    if status != 200 or size <= 0:
-        return 1
-    if opts["--expect"] is not None:
-        want = Path(opts["--expect"]).stat().st_size
-        if size != want:
+    if not ready(status, size):
+        if want is not None and status == 200:
             print(f"大小不一致:线上 {size},本地 {want}")
-            return 1
+        return 1
+    if want is not None:
         print(f"与 {opts['--expect']} 一致")
     return 0
 
