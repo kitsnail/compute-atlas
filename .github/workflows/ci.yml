@@ -29,13 +29,13 @@ jobs:
           else
             echo skip
           fi
-      - name: PR 关联 issue
+      - name: PR 规则
         if: github.event_name == 'pull_request'
         env:
           BODY: ${{ github.event.pull_request.body }}
         run: |
-          if printf '%s' "$BODY" | grep -Eq '(Closes|Fixes) #[0-9]+|No-issue: .+'; then
-            echo ok
-          else
-            echo '::error::PR 正文须含 "Closes #N" 或 "No-issue: 原因"'; exit 1
-          fi
+          d=$(mktemp -d)
+          printf '%s' "$BODY" > "$d/body"
+          git diff --name-only "origin/${{ github.base_ref }}...HEAD" > "$d/files"
+          git log --format=%B "origin/${{ github.base_ref }}..HEAD" > "$d/messages"
+          python3 -I tools/atlas.py pr-check --body-file "$d/body" --files-file "$d/files" --messages-file "$d/messages"

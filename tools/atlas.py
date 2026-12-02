@@ -1,4 +1,4 @@
-"""唯一入口:python3 -I tools/atlas.py <test|check|build|evidence|verify-live>(D-007)。"""
+"""唯一入口:python3 -I tools/atlas.py <test|check|build|evidence|verify-live|pr-check>(D-007)。"""
 import sys
 import time
 import unittest
@@ -14,6 +14,7 @@ import build as build_mod  # noqa: E402
 import evidence as evidence_mod  # noqa: E402
 import guards  # noqa: E402
 import pages as pages_mod  # noqa: E402
+import prcheck  # noqa: E402
 
 
 def load():
@@ -146,8 +147,27 @@ def cmd_verify_live(args, fetcher=fetch, sleep=time.sleep):
     return 0
 
 
+PR_CHECK_USAGE = "用法: pr-check --body-file F --files-file F --messages-file F"
+
+
+def cmd_pr_check(args):
+    """CI 用:检查 PR 正文、改动文件列表、提交信息是否符合 AGENTS「PR」规则。"""
+    opts = dict(zip(args[::2], args[1::2]))
+    need = {"--body-file", "--files-file", "--messages-file"}
+    if len(args) != 6 or set(opts) != need:
+        print(PR_CHECK_USAGE)
+        return 2
+    read = lambda k: Path(opts[k]).read_text(encoding="utf-8")
+    errs = prcheck.check(read("--body-file"), read("--files-file").split(), [read("--messages-file")])
+    for e in errs:
+        print(f"FAIL {e}")
+    if not errs:
+        print("ok: PR 规则检查通过")
+    return 1 if errs else 0
+
+
 COMMANDS = {"test": cmd_test, "check": cmd_check, "build": cmd_build,
-            "evidence": cmd_evidence, "verify-live": cmd_verify_live}
+            "evidence": cmd_evidence, "verify-live": cmd_verify_live, "pr-check": cmd_pr_check}
 
 
 def main(argv):
