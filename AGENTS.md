@@ -52,6 +52,7 @@ compute-atlas:AI 算力与 Kubernetes 生态的个人技术研究总结,从芯�
 - **取证先于页面**:取证可先于页面存在,`evidence check` 对没有同名页面的证据按 `draft` 校验,所以取证 issue 不依赖页面。
 - **摘录取自原文**:`quote` 必须从 `evidence fetch` 落盘的原文里取,并用 `evidence excerpt` 定位过。摘要工具只作线索;只有摘要没有原文时 `verified = pending`,不得填 `supported`。
 - **取证 PR 与缺口**:证据 PR 的标题用 `docs(evidence): …`。候选来源取不到(403、检索不到等)时,取不到的来源与原因写在 issue 评论里,issue 照常关闭,确需补的另开 issue。与已有页面重叠的论断不重取,由页面正文链接到那一页。
+- **候选来源带 URL**:取证 issue 的候选来源须写出 URL,由立项者先确认状态 200 且为 HTML 或 raw 文本;PDF 暂不能摘录,换内容相同的 HTML 来源;执行会话不依赖检索工具。
 - **原文地址**:`source` 的字段与取值由 `tools/evidence.py` 校验;`url` 必须指向字节稳定的原文,并按 `evidence fetch` 打印的 `sha256` 记录哈希。arXiv HTML(`arxiv.org/html/…`)的哈希只取 `<article>` 正文,外层站点外壳随 arXiv 部署变化;代码托管上的文档用 raw 文件地址:GitHub 渲染页每次请求带 `fetch-nonce`、`request-id` 等随机值,哈希必然变化,不能作 `url`。
 - **页面引用(认知页)**:正文与页脚都不放证据路径与行内标记(无上标、无 `evidence/…` 代码)。页脚「来源与口径」按来源分组,每个来源一条,写文档名、支撑了正文的什么、https 原文链接;取用日期与版本只在页脚第一条写一次。页脚链接必须落在该页证据的 source 里(守卫检查)。证据与论断的对应只在 `evidence/<页名>.toml` 里。页面只能依据 `supported` 论断:依据某论断的页面登记在该论断的 `used_by` 里,守卫检查登记了的论断必须为 `supported`;未登记的使用由语义核对与 kitsnail 人工阅读兜底。论断可单一来源(D-009),但论断文字与页脚须标注「单一来源」。内容页验收标准统一写「引用按本约定」与「含一张结构图或取舍表(守卫检查)」。
 - **语义核对(取代「摘录即核对」)**:机械校验只证明摘录在原文里,不证明论断不超出摘录。每条论断在写入 `verified` 前,由**另一个会话**逐条对照「论断文字」与「引文」:引文完整支持论断填 `supported`;只支持一部分填 `partial`,并把论断收窄到引文支持的范围;不支持或无法判断填 `unsupported` 或 `pending`。页面只能引用 `supported`。核对结果写入论断的 `checked_by`(核对来源)与 `checked_quote_sha`(引文哈希);`supported`/`partial` 必填,`checked_by` 须以 `语义核对 #N`(N 为 issue 号)开头,守卫检查它与哈希和引文一致,引文改动后须重新核对。
