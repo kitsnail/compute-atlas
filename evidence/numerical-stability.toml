@@ -3,7 +3,7 @@ id = "palm"
 url = "https://arxiv.org/html/2204.02311v5"
 version = "PaLM: Scaling Language Modeling with Pathways 论文 arXiv 2204.02311v5 HTML 版(v5,2022-10-05)"
 fetched = "2026-12-02"
-sha256 = "f6cedc10e18b656b4bce9daeedc276d832f0c94f216d2abd1978f05321821b2b"
+sha256 = "05fb62a44d6dcb7878fc198e80f0e8032609aca0bc0c8afb54a80394ffab97bb"
 
 [[source]]
 id = "opt-10pct"

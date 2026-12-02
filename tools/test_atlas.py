@@ -106,6 +106,17 @@ GOOD = {
 
 
 class EvidenceTest(unittest.TestCase):
+    def test_arxiv_digest_ignores_site_chrome(self):
+        u = "https://arxiv.org/html/1"
+        a = b"<head>banner A</head><body><div>nav A</div><article class='x'>text</article></body>"
+        b = b"<head>banner B</head><body><div>nav B</div><article class='x'>text</article></body>"
+        c = b"<body><article class='x'>other</article></body>"
+        self.assertEqual(evidence.content_digest(u, a), evidence.content_digest(u, b))
+        self.assertNotEqual(evidence.content_digest(u, a), evidence.content_digest(u, c))
+        # 非 arXiv HTML、或没有 <article> 的文档仍取整文档
+        self.assertNotEqual(evidence.content_digest("https://x/doc", a), evidence.content_digest("https://x/doc", b))
+        self.assertEqual(evidence.content_digest(u, b"no article"), hashlib.sha256(b"no article").hexdigest())
+
     def test_todo_lists_non_supported(self):
         import tempfile
         with tempfile.TemporaryDirectory() as d:

@@ -3,7 +3,7 @@ id = "llama3-paper"
 url = "https://arxiv.org/html/2407.21783v3"
 version = "Llama 3 Herd of Models 论文 arXiv 2407.21783v3 HTML 版"
 fetched = "2026-12-02"
-sha256 = "30595a452414eb355aa49cb8d93a7f7c7a9ae644c82f04cf749e29e759f2a584"
+sha256 = "47fd02ccbdfb19aed6617843987c30e6a24f6bd5f8c8d8fea7f5c5a7541e9de4"
 
 [[source]]
 id = "bloom-chronicles"
@@ -38,21 +38,21 @@ id = "meta-reliability"
 url = "https://arxiv.org/html/2410.21680"
 version = "Revisiting Reliability in Large-Scale ML Research Clusters 论文 arXiv 2410.21680 HTML 版(抓取时的当前版本)"
 fetched = "2026-12-02"
-sha256 = "826490f82ea2d0f74d7fad239c77dea65557a254873a91441e185fd1e1f332d4"
+sha256 = "a00db77558e5a7412129979fb1d5b9d79fdf5f8abd500b4f57ec2d6274c96383"
 
 [[source]]
 id = "acme-characterization"
 url = "https://arxiv.org/html/2403.07648"
 version = "Characterization of LLM Development in the Datacenter(Acme 论文) arXiv 2403.07648 HTML 版(抓取时的当前版本)"
 fetched = "2026-12-02"
-sha256 = "aef2aad488a86d61ec5d34250b46dcf0729bd4b53917cb05b85e0a37452f0e47"
+sha256 = "13e8e1198f0d8d29609da2599a114dd67a6fb9600766e66be2dccc85e28a8e1f"
 
 [[source]]
 id = "bytecheckpoint-paper"
 url = "https://arxiv.org/html/2407.20143"
 version = "ByteCheckpoint 论文 arXiv 2407.20143 HTML 版(抓取时的当前版本)"
 fetched = "2026-12-02"
-sha256 = "e561a2023fd5b6a609fd2181f29b287221cd21de8927e65b07ab8e9dc0f8fdae"
+sha256 = "890b8df1711d2fb822baff53da2c724b0032387c22b475f97cc06f779090589b"
 
 [[claim]]
 id = "llama3-interruptions-54d"
