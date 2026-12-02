@@ -310,6 +310,22 @@ class VerifyLiveTest(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertEqual(len(naps), 2)  # 10 // 5 + 1 = 3 次尝试,两次间隔
 
+    def test_expect_polls_until_size_matches(self):
+        calls, naps = [], []
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d, "p.html")
+            f.write_bytes(b"12345678")
+
+            def fetcher(url):
+                calls.append(url)
+                return (200, 5) if len(calls) < 3 else (200, 8)
+
+            code = self.run_quiet(["http://x/a", "--wait", "60", "--expect", str(f)],
+                                  fetcher=fetcher, sleep=naps.append)
+        self.assertEqual(code, 0)
+        self.assertEqual(len(calls), 3)
+        self.assertEqual(len(naps), 2)
+
     def test_expect_compares_size(self):
         with tempfile.TemporaryDirectory() as d:
             f = Path(d, "p.html")
