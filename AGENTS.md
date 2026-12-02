@@ -61,7 +61,7 @@ compute-atlas:AI 算力与 Kubernetes 生态的个人技术研究总结,从芯�
 - **PR**:一个问题一个 PR;Conventional Commits;署名只用 kitsnail,**不加** `Co-Authored-By`、"Generated with" 等行,PR 正文同理。
   - 内容页与决策 PR 必须写 `Closes #N`(CI 检查);小修(错别字、CI 微调、依赖升级)可写 `No-issue: 原因`。
   - 正文三块:动机与关联 issue、范围、验证(命令与输出,标明已验证/未验证);另加一致性检查:这条规则是否与已有规则冲突,是否已有权威位置。
-  - 检查全绿后 squash 合并,无需人工批准;合并后自动删分支。
+  - 以上规则由 `pr-check` 在 CI 检查。检查全绿后 squash 合并,无需人工批准;合并后自动删分支。
   - 合并后用 `verify-live URL --wait 300 --expect public/<页名>.html` 轮询到线上 200,并核对字节数与产物一致;`public/` 无变更时(如 `draft` 初稿)不必。
 - **main 红了**:修复 PR 优先,修好前不合并其他 PR。
 - **冷读**不作为发布门槛,不单开 issue。阻塞修订的判据只有三类:无证据的结论、未定义的术语、缺结构图或表;措辞强弱与机制解释记为非阻塞建议,写在 issue 评论里。修订最多一轮自动修订,之后由 kitsnail 阅读发布产物确认。
@@ -83,6 +83,7 @@ python3 -I tools/atlas.py check             # 全部守卫,通过输出一行
 python3 -I tools/atlas.py build [--out DIR] # content/ + site/ → public/
 python3 -I tools/atlas.py evidence …        # 证据层的取证、摘录、核对、校验([D-006](docs/decisions.md))
 python3 -I tools/atlas.py verify-live URL [--wait SECONDS] [--expect FILE]   # 合并后核对线上:轮询到 200,并与产物字节数比对
+python3 -I tools/atlas.py pr-check --body-file F --files-file F --messages-file F   # CI 用:PR 署名行、Closes、正文四段
 ```
 
 本地与 CI 调用同一组命令,命令清单只在此处。npm 仅用于固定版本的 wrangler,不承载项目命令([D-007](docs/decisions.md))。

@@ -12,6 +12,7 @@ import build
 import evidence
 import guards
 import pages as pages_mod
+import prcheck
 from pages import Page
 
 HEAD = '<!--atlas\ntitle = "T"\nstatus = "{s}"\nsummary = "一句话"\n-->\n'
@@ -263,6 +264,53 @@ class BuildTest(unittest.TestCase):
             self.assertIn("https://e.com/a<", (out1 / "sitemap.xml").read_text())
             for n in names:
                 self.assertEqual((out1 / n).read_bytes(), (out2 / n).read_bytes())
+
+
+class PrCheckTest(unittest.TestCase):
+    BODY = ("## 动机与关联 issue\nCloses #1\n## 范围\nx\n## 验证\nx\n## 一致性检查\nx\n")
+
+    def check(self, body=None, files=("tools/a.py",), messages=("fix: x",)):
+        return prcheck.check(self.BODY if body is None else body, list(files), list(messages))
+
+    def test_ok(self):
+        self.assertEqual(self.check(), [])
+
+    def test_attribution_lines_rejected_in_body_and_commits(self):
+        for line in ["Co-Authored-By: X <x@y>", "🤖 Generated with [Tool](u)"]:
+            self.assertTrue(self.check(body=self.BODY + line + "\n"), line)
+            self.assertTrue(self.check(messages=["fix: x\n\n" + line]), line)
+
+    def test_mentioning_phrase_mid_line_is_fine(self):
+        self.assertEqual(self.check(body=self.BODY + "规则禁止 Co-Authored-By 与 Generated with 行\n"), [])
+
+    def test_needs_issue_or_no_issue(self):
+        body = self.BODY.replace("Closes #1", "无")
+        self.assertTrue(self.check(body=body))
+        self.assertEqual(self.check(body=body + "No-issue: 错别字\n"), [])
+
+    def test_content_and_decisions_need_closes(self):
+        body = self.BODY.replace("Closes #1", "No-issue: 小修")
+        for f in ["content/a.html", "docs/decisions.md"]:
+            self.assertTrue(self.check(body=body, files=[f]), f)
+            self.assertEqual(self.check(files=[f]), [])
+
+    def test_cli(self):
+        with tempfile.TemporaryDirectory() as d:
+            for name, text in [("b", self.BODY), ("f", "tools/a.py\n"), ("m", "fix: x\n"), ("bad", "无\n")]:
+                Path(d, name).write_text(text, encoding="utf-8")
+
+            def run(body):
+                with contextlib.redirect_stdout(io.StringIO()):
+                    return atlas.cmd_pr_check(["--body-file", f"{d}/{body}", "--files-file", f"{d}/f",
+                                               "--messages-file", f"{d}/m"])
+
+            self.assertEqual((run("b"), run("bad")), (0, 1))
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(atlas.cmd_pr_check(["--body-file", "x"]), 2)
+
+    def test_missing_sections(self):
+        errs = self.check(body="Closes #1\n## 范围\nx\n")
+        self.assertEqual(len(errs), 3)
 
 
 class VerifyLiveTest(unittest.TestCase):
