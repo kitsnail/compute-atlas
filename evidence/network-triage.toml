@@ -56,6 +56,7 @@ quote = "By default, the loopback interface (``lo``) and docker interfaces (``do
 verified = "supported"
 checked_by = "语义核对 #141(独立 subagent,逐条对照论断与引文)"
 checked_quote_sha = "cf9399c3b107f76fb2349f03438b4777170ace8623995da4b47283d47ac39e33"
+used_by = ["network-triage"]
 
 [[claim]]
 id = "nccl-socket-ifname-ib-prefer"
@@ -66,6 +67,7 @@ quote = "The default algorithm will also favor interfaces starting with ``ib`` o
 verified = "supported"
 checked_by = "语义核对 #141(独立 subagent,逐条对照论断与引文)"
 checked_quote_sha = "a026e6cbd4587c432e154068650c88e1c8416c0787206bf280e653507364e038"
+used_by = ["network-triage"]
 
 [[claim]]
 id = "nccl-socket-ifname-override"
@@ -76,6 +78,7 @@ quote = "Setting ``NCCL_SOCKET_IFNAME`` will bypass the automatic interface sele
 verified = "supported"
 checked_by = "语义核对 #141(独立 subagent,逐条对照论断与引文)"
 checked_quote_sha = "a0810b444fb65fd958c27c431d417a4aae3fff584e52683fa1f921cdfcf0bd92"
+used_by = ["network-triage"]
 
 [[claim]]
 id = "nccl-debug-params-not-prod"
@@ -86,6 +89,7 @@ quote = "Other parameters listed in the \"Debugging\" section should not be used
 verified = "supported"
 checked_by = "语义核对 #141(独立 subagent,逐条对照论断与引文)"
 checked_quote_sha = "c9afc0768974be31b389f45a9cb1ca357fab06a18885fc69f6358c83a9f6cc40"
+used_by = ["network-triage"]
 
 [[claim]]
 id = "nccl-ib-timeout-product"
@@ -106,6 +110,7 @@ quote = "Ideally NCCL diagnostics should be the first course of action when trou
 verified = "supported"
 checked_by = "语义核对 #141(独立 subagent,逐条对照论断与引文)"
 checked_quote_sha = "d829f4c39b24edbe1ceb3e7de554fe49b79242a15a933c7bd0ddf2895fedd582"
+used_by = ["network-triage"]
 
 [[claim]]
 id = "nccl-diag-off-by-default"
@@ -116,6 +121,7 @@ quote = "Active diagnostics are disabled by default. To run them, set ``NCCL_RUN
 verified = "supported"
 checked_by = "语义核对 #141(独立 subagent,逐条对照论断与引文)"
 checked_quote_sha = "b7dd572a09006af07a7a334a6bca5fff371931f5b2ceebd35641570642ac11dd"
+used_by = ["network-triage"]
 
 [[claim]]
 id = "nccl-diag-p2p-pass-points-out"
@@ -126,6 +132,7 @@ quote = "a passing P2P check makes intra-node or NVLink connectivity an unlikely
 verified = "supported"
 checked_by = "语义核对 #141(独立 subagent,逐条对照论断与引文)"
 checked_quote_sha = "73c97c5ca74181646565d9dc6bf84cadde93246b70b5945caf575f127a2a79a2"
+used_by = ["network-triage"]
 
 [[claim]]
 id = "nccl-diag-active-is-system"
@@ -146,6 +153,7 @@ quote = "line for each rank deviating by more than 30 percent from that mode's m
 verified = "supported"
 checked_by = "语义核对 #141(独立 subagent,逐条对照论断与引文)"
 checked_quote_sha = "61d4c24314a2508550d56a3bc4d054b60c566756ae227edc383b5631df0f14ae"
+used_by = ["network-triage"]
 
 [[claim]]
 id = "nccl-diag-info-only"
@@ -156,6 +164,7 @@ quote = "Diagnostics are informational only: a reported issue does not abort com
 verified = "supported"
 checked_by = "语义核对 #141(独立 subagent,逐条对照论断与引文)"
 checked_quote_sha = "e564df5a2a5601c7459e89cd8a3ab4cdb4d8dc020444d493f3f435f9e9ebfdd2"
+used_by = ["network-triage"]
 
 [[claim]]
 id = "nccl-nvbw-below-peak-intra"
@@ -166,6 +175,7 @@ quote = "Bandwidth reported by ``nvbandwidth`` (or ``nvloom``) lower than the ex
 verified = "supported"
 checked_by = "语义核对 #141(独立 subagent,逐条对照论断与引文)"
 checked_quote_sha = "a3ed5a9b7f84a135a8d822dedcb5eefc638d3c959db977fa4b020673972a1c37"
+used_by = ["network-triage"]
 
 [[claim]]
 id = "nccl-layered-config-suspect"
@@ -176,6 +186,7 @@ quote = "If ``nvbandwidth``/``nvloom`` and ``ib_write_bw`` results match the exp
 verified = "supported"
 checked_by = "语义核对 #141(独立 subagent,逐条对照论断与引文)"
 checked_quote_sha = "4899ae70f2fa5c5fa184c78e1be66e04665cb16db4e74aac11cb66dcdc996094"
+used_by = ["network-triage"]
 
 [[claim]]
 id = "nccl-cpuset-limits"
@@ -186,6 +197,7 @@ quote = "NCCL still cannot use CPUs excluded by cpuset, cgroup, or container res
 verified = "supported"
 checked_by = "语义核对 #141(独立 subagent,逐条对照论断与引文)"
 checked_quote_sha = "a56d78ad492a3bd3820e3da0a5f77594dd3850fee3f4ad8b849e107dbf3d0be8"
+used_by = ["network-triage"]
 
 [[claim]]
 id = "nccl-tuning-vars-discouraged"
@@ -196,6 +208,7 @@ quote = "In general we discourage the use of these variables in production since
 verified = "supported"
 checked_by = "语义核对 #141(独立 subagent,逐条对照论断与引文)"
 checked_quote_sha = "a5e32b6b6ae102459215586f589024c68b04005bef7f7c062c373b9fc4b5ac73"
+used_by = ["network-triage"]
 
 [[claim]]
 id = "nccl-p2p-disable-compare"
@@ -206,6 +219,7 @@ quote = "To see whether a problem is related to the P2P transport, compare runs 
 verified = "supported"
 checked_by = "语义核对 #141(独立 subagent,逐条对照论断与引文)"
 checked_quote_sha = "ff9f654f48be7abd8e951d7457e6c9aebcbeffcfae030f8e583f943efc071195"
+used_by = ["network-triage"]
 
 [[claim]]
 id = "nccl-iommu-looks-like-app-bug"
@@ -226,6 +240,7 @@ quote = "IO virtualization (also known as VT-d or IOMMU) can interfere with GPU 
 verified = "supported"
 checked_by = "语义核对 #141(独立 subagent,逐条对照论断与引文)"
 checked_quote_sha = "8e10c9fef135abb1c42889b3c7bff378f569cfeaffa5ed971b4d5763df99da6d"
+used_by = ["network-triage"]
 
 [[claim]]
 id = "nccl-attn-for-production"
@@ -236,6 +251,7 @@ quote = "Use ``NCCL_DEBUG=ATTN`` when diagnosing production jobs that need notew
 verified = "supported"
 checked_by = "语义核对 #141(独立 subagent,逐条对照论断与引文)"
 checked_quote_sha = "bff45114b39766b60daa835e1e15b8f477ab3872d8968bc08f43d02232714a60"
+used_by = ["network-triage"]
 
 [[claim]]
 id = "nccl-attn-old-versions"
@@ -256,6 +272,7 @@ quote = "These tests check both the performance and the correctness of [NCCL](ht
 verified = "supported"
 checked_by = "语义核对 #141(独立 subagent,逐条对照论断与引文)"
 checked_quote_sha = "8fc9038769bfb0b39899a17263c716bd678fb5464e643ae14ac6daeead4209d7"
+used_by = ["network-triage"]
 
 [[claim]]
 id = "k8s-pod-ip-by-plugin"
@@ -266,3 +283,5 @@ quote = "The network plugin is configured to assign IP addresses to Pods."
 verified = "supported"
 checked_by = "语义核对 #141(独立 subagent,逐条对照论断与引文)"
 checked_quote_sha = "9482c502dfa94afb90749eafb022e7eb859bcff8886012f201211983ad70ddee"
+used_by = ["network-triage"]
+
