@@ -59,6 +59,23 @@ summary = "同步训练的速度由最慢的机器决定;一张慢卡会拖慢�
 
 <section class="sec">
   <div class="wrap">
+    <p class="label">对照</p>
+    <h2>几种情况都表现为没有进展,但只有一部分以超时结束,另一部分既不报错也没有超时信号</h2>
+    <p class="lead">把前面几节的情况放在一起看。"来源未述"指本页引用的资料没有描述这一项,不代表它不存在。</p>
+    <table class="tbl">
+      <thead><tr><th>情况</th><th>报错情况</th><th>超时情况</th></tr></thead>
+      <tbody>
+        <tr><td>掉队者:作业变慢</td><td>通信功能正常,只是变慢</td><td>来源未述</td></tr>
+        <tr><td>远端 GPU 或 NVLink 故障</td><td>不返回明确的错误码</td><td>来源未述</td></tr>
+        <tr><td>单个 GPU worker 故障</td><td>来源未述</td><td>最终以系统级超时结束</td></tr>
+        <tr><td>BLOOM 的一次卡住</td><td>来源未述</td><td>没有 NCCL 超时,也没有分布式超时</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
     <p class="label">反例</p>
     <h2>挂起未必有超时:BLOOM 的一次卡住没有任何超时信号,只见 GPU 占用 100%</h2>
     <p class="lead">BLOOM-176B 训练记录称,一次卡住的训练中既没有 NCCL 超时,也没有分布式超时,只见 GPU 占用 100%。</p>
