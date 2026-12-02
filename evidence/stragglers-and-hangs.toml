@@ -1,7 +1,7 @@
 [[source]]
 id = "megascale-paper"
-url = "https://arxiv.org/html/2402.15627"
-version = "MegaScale 论文 arXiv 2402.15627 HTML 版(抓取时的当前版本)"
+url = "https://arxiv.org/html/2402.15627v1"
+version = "MegaScale 论文 arXiv 2402.15627 v1 HTML 版"
 fetched = "2026-12-02"
 sha256 = "46a368a61c72fbe9ab55e04503a4cd063bbf99c2738b3f0aeee9558452ff75ae"
 
