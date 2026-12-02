@@ -168,6 +168,7 @@ figcaption b{color:var(--ink)}
     <h2>尖峰在指标上可见:BLOOM 记录的首次 lm loss 尖峰,约 30 次迭代内就恢复了</h2>
     <p class="lead">lm loss 是语言模型训练的主要损失值,指标层面的症状就是它突然抬升。BLOOM 记录称,这是它第一次出现 lm loss 尖峰,约 30 次迭代后恢复。</p>
     <p>这次尖峰很短暂。OPT-175B 的情况有所不同,见下一节。</p>
+    <p>尖峰只说明 loss 突然抬升,不说明训练是否在某张卡上变慢或挂起;这两类情况见<a href="stragglers-and-hangs">慢与挂</a>。</p>
   </div>
 </section>
 
@@ -181,6 +182,7 @@ figcaption b{color:var(--ink)}
       <p class="t">重启争取的是时间,不是消除原因</p>
       <p>两份 OPT 记录都显示,重启后问题会回来,只是回来的时间有长有短。</p>
     </div>
+    <p>整作业如何重启、回到哪一个检查点,见<a href="failure-recovery">故障与恢复</a>;本页只讨论重启之后数值侧的表现。</p>
   </div>
 </section>
 
