@@ -55,6 +55,7 @@ quote = "A workload is the unit of admission in Kueue."
 verified = "supported"
 checked_by = "语义核对 #86(独立会话,逐条对照论断与引文)"
 checked_quote_sha = "d7f413bfe90abaf4ddefeb0eef45153cd72f6db5b94d59424282ccae3e392c92"
+used_by = ["gang-scheduling"]
 
 [[claim]]
 id = "kep-pod-by-pod"
@@ -65,6 +66,7 @@ quote = "rather than attempting to schedule them individually in isolation using
 verified = "supported"
 checked_by = "语义核对 #86(独立会话,逐条对照论断与引文)"
 checked_quote_sha = "12afeb52da96531f97b1979b640bc77ae60385dd5dcea112f42656be0badaa0a"
+used_by = ["gang-scheduling"]
 
 [[claim]]
 id = "kep-revert-one-pod"
@@ -75,3 +77,4 @@ quote = "scheduler reverts to the original behavior of scheduling one pod at a t
 verified = "supported"
 checked_by = "语义核对 #86(独立会话,逐条对照论断与引文)"
 checked_quote_sha = "0ae501c523a6d079140aa2bc4ddcad4c37c8ae4bcb87a416d8495fe27c6f5983"
+used_by = ["gang-scheduling"]
