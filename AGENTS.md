@@ -45,7 +45,8 @@ compute-atlas:AI 算力与 Kubernetes 生态的个人技术研究总结,从芯�
 ## 工作流
 
 - **issue 是唯一任务登记处。** 只有一个 `task` 模板:问题、可验证的验收标准、依赖;内容页另写读者、中心问题与逻辑线(含枢纽)。勘误用同一模板加 `erratum` 标签。禁用空白 issue。
-- **标签只有五个**:`content`、`infra`、`decision`、`erratum`、`auto`。不加。前四个表示类型,`auto` 表示可由定时轮询自动完成,没有 `auto` 即需与 kitsnail 交互([D-008](docs/decisions.md))。
+- **标签只有五个**:`content`、`infra`、`decision`、`erratum`、`auto`。不加。前四个表示类型,每个 issue 恰有一个;`auto` 表示可由定时轮询自动完成,没有 `auto` 即需与 kitsnail 交互([D-008](docs/decisions.md))。
+- **依赖**:issue 正文的「依赖」段写 `无`,或列出前置的 `#N`(派发读取 `#N`,须均已关闭;决策依据写 `D-NNN`)。标签与依赖段由 `.github/workflows/issue-check.yml` 在 issue 开启、编辑、改标签时检查,不合格则失败并评论一次;它不是必选检查。
 - **能否自动的判据**:验收能由工具判定且不需要 kitsnail 取舍,才可标 `auto`(取证、机械校验、整理资料、页面初稿)。需判断的(定中心问题、冷读与优化、决策、设置)不标。自动任务执行中发现需要判断,停下并在 issue 评论说明,去掉 `auto`。
 - **页面只开一张 issue**:初稿(`auto`,依赖取证)。修订与发布不单开 issue:修订在该 issue 的 PR 内完成;发布是页面 PR 把 `status` 改为 `reviewed`,由 kitsnail 阅读确认后合并。
 - **取证先于页面**:取证可先于页面存在,`evidence check` 对没有同名页面的证据按 `draft` 校验,所以取证 issue 不依赖页面。
@@ -86,6 +87,7 @@ python3 -I tools/atlas.py evidence …        # 证据层的取证、摘录、�
 python3 -I tools/atlas.py verify-live URL [--wait SECONDS] [--expect FILE]   # 合并后核对线上:轮询到 200,并与产物字节数比对
 python3 -I tools/atlas.py pr-check --body-file F --files-file F --messages-file F [--branch B] [--title T]   # CI 用:PR 署名行、Closes、正文四段、分支名、标题
 python3 -I tools/atlas.py publishes BASE_REF   # CI 用:列出相对 BASE_REF 改为 reviewed 的页面
+python3 -I tools/atlas.py issue-check --body-file F --labels A,B   # CI 用:issue 的类型标签与依赖段
 ```
 
 本地与 CI 调用同一组命令,命令清单只在此处(`check` 校验它与 `atlas.py` 的子命令一致)。npm 仅用于固定版本的 wrangler,不承载项目命令([D-007](docs/decisions.md))。

@@ -9,6 +9,7 @@ import unittest
 from pathlib import Path
 
 import atlas
+import issuecheck
 import build
 import evidence
 import guards
@@ -443,6 +444,40 @@ class VerifyLiveTest(unittest.TestCase):
         self.assertEqual(self.run_quiet([]), 2)
         self.assertEqual(self.run_quiet(["http://x/a", "--wait"]), 2)
         self.assertEqual(self.run_quiet(["http://x/a", "--wait", "abc"]), 2)
+
+
+class IssueCheckTest(unittest.TestCase):
+    BODY = "## 问题\nx\n\n## 依赖\n无。\n"
+
+    def test_good(self):
+        self.assertEqual(issuecheck.check(self.BODY, ["infra", "auto"]), [])
+        self.assertEqual(issuecheck.check("### 依赖\n\n#12、D-003\n\n### 其他\n", ["content"]), [])
+
+    def test_labels(self):
+        self.assertTrue(issuecheck.check(self.BODY, []))
+        self.assertTrue(issuecheck.check(self.BODY, ["auto"]))
+        self.assertTrue(issuecheck.check(self.BODY, ["infra", "content"]))
+        self.assertTrue(issuecheck.check(self.BODY, ["infra", "bug"]))
+
+    def test_dependency_section(self):
+        self.assertTrue(issuecheck.check("## 问题\nx\n", ["infra"]))
+        self.assertTrue(issuecheck.check("## 依赖\n待定\n", ["infra"]))
+        self.assertTrue(issuecheck.check("## 依赖\n\n", ["infra"]))
+
+    def test_dependencies_extracts_issue_numbers(self):
+        self.assertEqual(issuecheck.dependencies("## 依赖\n- #6(取证)\n- D-003\n#7\n\n## 后"), [6, 7])
+        self.assertEqual(issuecheck.dependencies("## 依赖\n无\n"), [])
+        self.assertIsNone(issuecheck.dependencies("没有"))
+
+    def test_cli(self):
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "b"
+            f.write_text(self.BODY, encoding="utf-8")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(atlas.main(["issue-check", "--body-file", str(f), "--labels", "infra"]), 0)
+                self.assertEqual(atlas.main(["issue-check", "--body-file", str(f), "--labels", ""]), 1)
+                self.assertEqual(atlas.main(["issue-check", "--body-file", str(f)]), 2)
 
 
 if __name__ == "__main__":

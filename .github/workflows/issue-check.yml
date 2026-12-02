@@ -1,0 +1,30 @@
+name: issue-check
+on:
+  issues:
+    types: [opened, edited, labeled, unlabeled]
+permissions:
+  contents: read
+  issues: write
+jobs:
+  issue-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 标签与依赖段
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUM: ${{ github.event.issue.number }}
+          BODY: ${{ github.event.issue.body }}
+          LABELS: ${{ join(github.event.issue.labels.*.name, ',') }}
+        run: |
+          d=$(mktemp -d)
+          printf '%s' "$BODY" > "$d/body"
+          if python3 -I tools/atlas.py issue-check --body-file "$d/body" --labels "$LABELS" | tee "$d/out"; then
+            exit 0
+          fi
+          marker='<!-- issue-check -->'
+          if ! gh issue view "$NUM" --json comments -q '.comments[].body' | grep -qF "$marker"; then
+            { echo "$marker"; echo "issue 规则检查未通过(AGENTS「工作流」):"; echo '```'; cat "$d/out"; echo '```'; } > "$d/comment"
+            gh issue comment "$NUM" --body-file "$d/comment"
+          fi
+          exit 1
