@@ -28,6 +28,7 @@ quote = "Llama 3 405B used RDMA over Converged Ethernet (RoCE) fabric based on t
 verified = "supported"
 checked_by = "语义核对 #119(独立会话,逐条对照论断与引文)"
 checked_quote_sha = "beaaaaaaf0acdfec271d436eb7901dac6cdfc1d8e20007155bc32bc809418838"
+used_by = ["network-problems"]
 
 [[claim]]
 id = "llama3-nvlink-intra"
@@ -58,6 +59,7 @@ quote = "LLM training produces fat network flows that are hard to load balance a
 verified = "supported"
 checked_by = "语义核对 #119(独立会话,逐条对照论断与引文)"
 checked_quote_sha = "960332879b5e55ad9f178728f6af231ef17942d91c2a25b9a1565adf17f6d49e"
+used_by = ["network-problems"]
 
 [[claim]]
 id = "llama3-eecmp-hashing"
@@ -68,6 +70,7 @@ quote = "Second, our Enhanced-ECMP (E-ECMP) protocol effectively balances these 
 verified = "supported"
 checked_by = "语义核对 #119(独立会话,逐条对照论断与引文)"
 checked_quote_sha = "443944e2057cd48cc52f9b368adb57fb49c7cac383662b7076cb1a80e691ae4e"
+used_by = ["network-problems"]
 
 [[claim]]
 id = "llama3-backpressure-slow-servers"
@@ -88,6 +91,7 @@ quote = "With these optimizations, we successfully run a 24K GPU cluster without
 verified = "supported"
 checked_by = "语义核对 #119(独立会话,逐条对照论断与引文)"
 checked_quote_sha = "3e7f031e1f8ca8babcf905013ae5f70810ea27832f007a6aa132b6343d095395"
+used_by = ["network-problems"]
 
 [[claim]]
 id = "llama3-control-priority"
@@ -98,6 +102,7 @@ quote = "We also allow small control messages to traverse our network at a highe
 verified = "supported"
 checked_by = "语义核对 #119(独立会话,逐条对照论断与引文)"
 checked_quote_sha = "599dd7e30f5c9c7f2b7a2d5880cad43c4405704803d1c1ca03c54fdf3eb0504a"
+used_by = ["network-problems"]
 
 [[claim]]
 id = "llama3-mixed-debug"
@@ -108,6 +113,7 @@ quote = "Debugging issues in large-scale training is complicated by the mixed us
 verified = "supported"
 checked_by = "语义核对 #119(独立会话,逐条对照论断与引文)"
 checked_quote_sha = "86fe37b94ebb7b3ae11a2f96f0f687dc8f74f6b61753e2b7b8aa0418ff60db11"
+used_by = ["network-problems"]
 
 [[claim]]
 id = "llama3-interrupt-network-share"
@@ -118,6 +124,7 @@ quote = "Network Switch/Cable Network 35 8.4%"
 verified = "supported"
 checked_by = "语义核对 #119(独立会话,逐条对照论断与引文)"
 checked_quote_sha = "c3b239c41e2620b704f63f1f89c7735281454dc56cf6bc56a67cdffddf197b46"
+used_by = ["network-problems"]
 
 [[claim]]
 id = "mega-ecmp-design"
@@ -128,6 +135,7 @@ quote = "We carefully design the network topology and schedule network traffic t
 verified = "supported"
 checked_by = "语义核对 #119(独立会话,逐条对照论断与引文)"
 checked_quote_sha = "be8efb81d817dd9e9b1716229e44a8ebbcf91ac6a37f9489c3de9ef0e6b3bc3b"
+used_by = ["network-problems"]
 
 [[claim]]
 id = "mega-multirail-nics"
@@ -138,6 +146,7 @@ quote = "Second, eight 200G NICs on the server is connected to eight different s
 verified = "supported"
 checked_by = "语义核对 #119(独立会话,逐条对照论断与引文)"
 checked_quote_sha = "d23298457d25bb95504643c8071940de1222134b88eb86d4419282eed81774f1"
+used_by = ["network-problems"]
 
 [[claim]]
 id = "mega-allreduce-pfc-congestion"
@@ -148,6 +157,7 @@ quote = "In distributed training, all-to-all communication may lead to congestio
 verified = "supported"
 checked_by = "语义核对 #119(独立会话,逐条对照论断与引文)"
 checked_quote_sha = "f8ce1b8ecfdf8e0a82ddcdd728e9897cb3b823d9d90ce98dc33089219978af17"
+used_by = ["network-problems"]
 
 [[claim]]
 id = "mega-flapping-stall"
@@ -158,6 +168,7 @@ quote = "We occasionally encounter training stall or training speed drop problem
 verified = "supported"
 checked_by = "语义核对 #119(独立会话,逐条对照论断与引文)"
 checked_quote_sha = "bb3bed8b67ee9d443a14cb1655bd1256daa558ac6e97170137f99f3890b6e60a"
+used_by = ["network-problems"]
 
 [[claim]]
 id = "mega-flapping-timeout"
@@ -168,6 +179,7 @@ quote = "The first lesson we learn is the timeout threshold should be set explic
 verified = "supported"
 checked_by = "语义核对 #119(独立会话,逐条对照论断与引文)"
 checked_quote_sha = "d46f46ebc33942c17f32cde87bd4716797c2aebce93b8db1f3039294251dfddc"
+used_by = ["network-problems"]
 
 [[claim]]
 id = "mega-flapping-root-cause"
@@ -178,6 +190,7 @@ quote = "the root cause of this problem is the bad link quality between network 
 verified = "supported"
 checked_by = "语义核对 #119(独立会话,逐条对照论断与引文)"
 checked_quote_sha = "1799fe07109f42fef1b94503347e91425b8c1a9d88d076dc9d7ed960ec88f669"
+used_by = ["network-problems"]
 
 [[claim]]
 id = "mega-retrans-params"
@@ -188,6 +201,7 @@ quote = "Parameters in NCCL can be set to control retransmit timer and retry cou
 verified = "supported"
 checked_by = "语义核对 #119(独立会话,逐条对照论断与引文)"
 checked_quote_sha = "a68411b5cf9346ea4bf4e992261f41386fbd1d3bdf3af551378925100cc4e677"
+used_by = ["network-problems"]
 
 [[claim]]
 id = "mega-retrans-tune-flapping"
@@ -198,6 +212,7 @@ quote = "We tune these parameters for fast recovery under link flapping."
 verified = "supported"
 checked_by = "语义核对 #119(独立会话,逐条对照论断与引文)"
 checked_quote_sha = "9ba492674240d92cc7ab9c53a3f856ca282af6f4bde2201b25b4743edbba7551"
+used_by = ["network-problems"]
 
 [[claim]]
 id = "mega-loopback-diagnosis"
@@ -218,6 +233,7 @@ quote = "If some interfaces are in the UP state but are not able to communicate 
 verified = "supported"
 checked_by = "语义核对 #119(独立会话,逐条对照论断与引文)"
 checked_quote_sha = "edeb4f4351738a5fd6b2c6fb68d273245abe68e0823807e032b865c507b1098d"
+used_by = ["network-problems"]
 
 [[claim]]
 id = "nccl-latency-congestion"
@@ -228,6 +244,7 @@ quote = "High or unstable latency, especially if bandwidth also fluctuates, can 
 verified = "supported"
 checked_by = "语义核对 #119(独立会话,逐条对照论断与引文)"
 checked_quote_sha = "c4236fa4cbc8484c6f6ae1710ae1b41186053319dc9a622d6015ae68a4242a99"
+used_by = ["network-problems"]
 
 [[claim]]
 id = "nccl-rdma-counters"
@@ -248,6 +265,7 @@ quote = "RoCE performance problems are often tied to congestion control or lossl
 verified = "supported"
 checked_by = "语义核对 #119(独立会话,逐条对照论断与引文)"
 checked_quote_sha = "58357fdb624f0f81530cf2e4a1540968bc119ed13f87ed2d73e0b5da2835f692"
+used_by = ["network-problems"]
 
 [[claim]]
 id = "nccl-roce-counters-first"

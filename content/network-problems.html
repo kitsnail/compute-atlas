@@ -1,0 +1,135 @@
+<!--atlas
+title = "训练的跨服务器通信跑在 RoCE 网络上,链路抖动与拥塞在作业里表现为停滞或变慢"
+status = "draft"
+summary = "大规模训练的跨服务器通信运行在 RoCE 网络上。记录里的网络问题包括链路抖动、大流哈希不均与全对全拥塞,作业表现为停滞或变慢,而不一定报错。"
+-->
+<div class="topbar"><div class="wrap"><a class="backlink" href="index">返回入口</a></div></div>
+
+<section class="hero">
+  <div class="wrap">
+    <p class="kicker">网络</p>
+    <h1>训练的跨服务器通信跑在 RoCE 网络上,链路抖动与拥塞在作业里表现为停滞或变慢</h1>
+    <p class="sub">读完你能说清:训练通信依赖哪一层网络,这一层出现丢包、拥塞、链路抖动或负载不均时作业会怎样表现,以及公开记录里的团队如何把它与慢卡、挂起区分开并缓解。慢卡与通信挂起本身见 <a href="stragglers-and-hangs">慢与挂</a>。</p>
+    <div class="verdict">
+      <p><span class="tag">一句话</span>跨服务器的训练通信运行在 RoCE 网络上。这一层的链路抖动表现为停滞或变慢,拥塞与 PFC 升高会拖慢全对全通信,哈希不均会让大流挤在少数路径上。判断一次变慢是否来自网络,NCCL 官方文档给出的线索是延迟与带宽是否同时不稳定。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="label">结构</p>
+    <h2>训练网络是 RoCE 结构,而 NVLink 与 RoCE 混用让问题更难定位</h2>
+    <p class="lead">Llama 3 论文称,405B 模型的训练使用基于 Arista 7800 与 Minipack2 交换机的 RoCE(RDMA over Converged Ethernet)网络结构。本页依据的网络论断除 NCCL 官方文档外均为单一来源,见页脚。</p>
+    <p>论文也说明,大规模训练的调试因 NVLink 与 RoCE 混用而变得复杂。</p>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="label">负载</p>
+    <h2>大流难以被传统 ECMP 均衡,哈希冲突会把流量挤在少数路径上</h2>
+    <p class="lead">Llama 3 论文称,大模型训练产生的大流难以用传统 ECMP(等价多路径)路由在所有可用路径上做负载均衡。</p>
+    <p>Llama 3 的应对是 E-ECMP:它在 RoCE 报文头的附加字段上做哈希,把流分散到不同网络路径。MegaScale 论文的应对不同:团队设计网络拓扑并调度训练流量,以减少 ECMP 哈希冲突。</p>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="label">拥塞</p>
+    <h2>全对全通信在默认 DCQCN 协议下可能引起拥塞并抬高 PFC 水平</h2>
+    <p class="lead">MegaScale 论文称,使用默认 DCQCN 协议时,大规模全对全通信可能导致拥塞,并使 PFC(优先级流控)水平升高。</p>
+    <p>Llama 3 论文称,其 24K GPU 集群在不使用 DCQCN 等传统拥塞控制方法的情况下运行。</p>
+    <div class="callout warn">
+      <p class="t">小控制消息需要避开队头阻塞</p>
+      <p>Llama 3 论文称,小的控制消息以更高优先级通过网络,以避免在深缓冲核心交换机中发生队头阻塞。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="label">症状</p>
+    <h2>链路抖动在作业里表现为停滞或变慢,默认超时过短时还会变成报错</h2>
+    <p class="lead">MegaScale 论文称,网卡频繁 flapping(链路先断后恢复)曾导致训练停滞或训练速度下降。</p>
+    <p>论文记录了超时的教训:默认超时过短时,NCCL 会在网卡恢复之前就返回完成错误,因此超时阈值应显式设置为更大的值。</p>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="label">挂起</p>
+    <h2>接口处于 UP 却不能跨节点通信时,NCCL 初始化可能失败或挂起</h2>
+    <p class="lead">NCCL 官方文档称,若某些网络接口处于 UP 状态却无法在节点间通信,NCCL 仍可能使用它们,从而在初始化时失败甚至挂起。</p>
+    <p>接口处于 UP 并不保证节点间可以通信,这一点是挂起排查的起点。</p>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="label">区分</p>
+    <h2>网络问题与慢卡都表现为变慢,判断来自网络的线索是延迟与带宽是否同时不稳定</h2>
+    <p class="lead">NCCL 官方文档称,延迟高或不稳定、且带宽同时波动时,可能提示拥塞、重传或链路降级。</p>
+    <p>下表按现象列出记录中的原因与依据。慢卡本身的表现见 <a href="stragglers-and-hangs">慢与挂</a>。</p>
+    <table class="tbl">
+      <thead><tr><th>现象</th><th>记录中的原因</th><th>依据</th></tr></thead>
+      <tbody>
+        <tr><td>网卡频繁 flapping</td><td>训练停滞或训练速度下降</td><td>MegaScale(单一来源)</td></tr>
+        <tr><td>延迟不稳定,带宽同时波动</td><td>拥塞、重传或链路降级</td><td>NCCL 官方文档</td></tr>
+        <tr><td>接口 UP 但节点间不通</td><td>初始化失败或挂起</td><td>NCCL 官方文档</td></tr>
+        <tr><td>全对全通信,默认 DCQCN</td><td>拥塞,PFC 水平升高</td><td>MegaScale(单一来源)</td></tr>
+        <tr><td>大流经 ECMP 哈希</td><td>难以在所有路径上均衡</td><td>Llama 3(单一来源)</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="label">缓解</p>
+    <h2>记录中的缓解集中在哈希、多轨网卡、超时与重传四处</h2>
+    <p class="lead">MegaScale 论文称,团队设计网络拓扑并调度训练流量,以减少 ECMP 哈希冲突,并把服务器的八张 200G 网卡以多轨方式连接到八台不同交换机。</p>
+    <div class="grid g2">
+      <div class="card">
+        <h3><span class="n">超时</span>显式调大阈值</h3>
+        <p>默认超时过短会在网卡恢复前报完成错误,因此阈值应显式设大。</p>
+      </div>
+      <div class="card">
+        <h3><span class="n">重传</span>调参以快速恢复</h3>
+        <p>NCCL 的重传定时器与重试次数可通过参数设置,团队为链路抖动下的快速恢复调整了它们。</p>
+      </div>
+    </div>
+    <p>论文把抖动的根因归为网卡、AOC 线缆与交换机之间的链路质量差。</p>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="label">规模</p>
+    <h2>网络交换机与线缆在一次训练的中断统计中占 35 次,即 8.4%</h2>
+    <p class="lead">Llama 3 论文的中断统计中,网络交换机与线缆类中断为 35 次,占 8.4%。</p>
+    <p>这是该次统计中网络层的份额,其余中断类别见原论文的同一张表。</p>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="label">边界</p>
+    <h2>整作业的重启与回滚见故障与恢复页,慢卡与通信挂起见慢与挂页</h2>
+    <p>停滞之后的整作业重启与回到检查点,见 <a href="failure-recovery">故障与恢复</a>。慢卡与通信挂起的表现与反例,见 <a href="stragglers-and-hangs">慢与挂</a>。本页只讨论网络层的问题。</p>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <footer>
+      <h4>来源与口径</h4>
+      <ul>
+        <li>以下资料均为 2026-12-02 取用。</li>
+        <li>Llama 3 Herd of Models 论文(arXiv 2407.21783v3 HTML 版):支撑 RoCE 网络结构、NVLink 与 RoCE 混用的调试难度、大流的 ECMP 负载不均、E-ECMP、不用 DCQCN 的 24K 集群、小控制消息优先、中断统计(单一来源)。<a href="https://arxiv.org/html/2407.21783v3">原文</a></li>
+        <li>MegaScale 论文(arXiv 2402.15627 HTML 版):支撑 ECMP 哈希冲突的设计与多轨网卡、默认 DCQCN 下的全对全拥塞与 PFC、网卡 flapping 的停滞与降速、默认超时过短、重传参数、链路质量差的根因(单一来源)。<a href="https://arxiv.org/html/2402.15627">原文</a></li>
+        <li>NCCL 官方文档网络排障部分(v2.32.7-1 标签):支撑接口 UP 但不通时的初始化失败与挂起、延迟与带宽波动的判别线索、RoCE 性能问题多与拥塞控制或无损网络配置相关(官方文档)。<a href="https://raw.githubusercontent.com/NVIDIA/nccl/v2.32.7-1/docs/userguide/source/troubleshooting/networking_troubleshooting.rst">原文</a></li>
+      </ul>
+    </footer>
+  </div>
+</section>
