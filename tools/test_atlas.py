@@ -105,9 +105,28 @@ GOOD = {
 
 
 class EvidenceTest(unittest.TestCase):
+    def used(self, **kw):
+        return {"source": GOOD["source"], "claim": [dict(GOOD["claim"][0], used_by=["a"], **kw)]}
+
     def test_good(self):
         p = page(body='<footer><a href="https://x/doc">d</a></footer>')
-        self.assertEqual(evidence.check_file("a", GOOD, p), [])
+        self.assertEqual(evidence.check_file("a", self.used(), p), [])
+
+    def test_footer_source_without_used_by_claim_is_rejected(self):
+        p = page(body='<footer><a href="https://x/doc">d</a></footer>')
+        errs = evidence.check_file("a", GOOD, p)
+        self.assertEqual(len(errs), 1)
+        self.assertIn("没有被任何 used_by", errs[0])
+
+    def test_used_by_source_missing_from_footer_is_rejected(self):
+        errs = evidence.check_file("a", self.used(), page(body="<footer></footer>"))
+        self.assertEqual(len(errs), 1)
+        self.assertIn("页脚却没有这个来源", errs[0])
+
+    def test_used_by_other_page_does_not_count(self):
+        data = {"source": GOOD["source"], "claim": [dict(GOOD["claim"][0], used_by=["b"])]}
+        p = page(body='<footer><a href="https://x/doc">d</a></footer>')
+        self.assertTrue(evidence.check_file("a", data, p))
 
     def test_source_hash_required_and_hex64(self):
         for bad in (None, "abc", "A" * 64):
@@ -156,7 +175,8 @@ class EvidenceTest(unittest.TestCase):
         data = {"source": GOOD["source"], "claim": [dict(GOOD["claim"][0], used_by=["ghost"])]}
         self.assertTrue(evidence.check_file("a", data, page(), {"a": page()}))
         data["claim"][0]["used_by"] = ["a"]
-        self.assertEqual(evidence.check_file("a", data, page(), {"a": page()}), [])
+        p = page(body='<footer><a href="https://x/doc">d</a></footer>')
+        self.assertEqual(evidence.check_file("a", data, p, {"a": p}), [])
 
     def test_used_by_must_be_list_of_names(self):
         data = {"source": GOOD["source"], "claim": [dict(GOOD["claim"][0], used_by="a")]}
