@@ -124,7 +124,6 @@ quote = "Network Switch/Cable Network 35 8.4%"
 verified = "supported"
 checked_by = "语义核对 #119(独立会话,逐条对照论断与引文)"
 checked_quote_sha = "c3b239c41e2620b704f63f1f89c7735281454dc56cf6bc56a67cdffddf197b46"
-used_by = ["network-problems"]
 
 [[claim]]
 id = "mega-ecmp-design"
