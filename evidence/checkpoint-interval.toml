@@ -39,47 +39,59 @@ text = "NVIDIA 作者重推 Young 式时称,其推导基于指数故障密度,�
 kind = "secondary"
 source = "young-availability"
 quote = "The derivation was based on minimizing the lost time using exponential failure rate density functions."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #154(codex/gpt-6-luna,只读逐条对照)"
+checked_quote_sha = "bb5149cbcc4f39e475dbf582b5f1d13d20dcf45fdcadf7925550364e1f6db59c"
 
 [[claim]]
 id = "young-formula-ts"
-text = "同一文献写出 Young 式 T_c = √(2·T_f·T_s),T_f 为故障间隔、T_s 为保存时间;T_c 的定义(工作段或周期)以原文为准。"
+text = "NVIDIA 作者写出 Young 式 T_c = √(2·T_f·T_s)。"
 kind = "secondary"
 source = "young-availability"
 quote = "T c = 2 ​ T f ​ T s"
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #154(codex/gpt-6-luna,第二轮,只看 quote 是否完整支持 text)"
+checked_quote_sha = "7f8db785edec25f85e2cb31e9078f3857e2fb03abcefb51a88dd8e7611897103"
 
 [[claim]]
 id = "young-half-loss"
-text = "该文以举例方式称,若每半小时保存一次且忽略保存时间,平均约一半计算时间会损失(举例性陈述,非推导结论)。"
+text = "该文称,平均约 50% 的计算时间会损失或浪费。"
 kind = "secondary"
 source = "young-availability"
 quote = "on average about fifty percent of compute time will be lost or wasted."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #154(codex/gpt-6-luna,第二轮,只看 quote 是否完整支持 text)"
+checked_quote_sha = "f5960b4535b0f97ef7b33450a0bf338ce83d675cc03bb3a50505b5cad4e7eded"
 
 [[claim]]
 id = "young-detection-holds"
-text = "该文称,最优间隔的结论在检测延迟显著小于所选间隔时成立(单一来源,二手转述)。"
+text = "该文称,这些最优间隔的结论在检测延迟显著小于所选检查点间隔时成立。"
 kind = "secondary"
 source = "young-availability"
-quote = "is significantly smaller than any selected checkpoint interval"
-verified = "pending"
+quote = "We show that these optimal checkpoint intervals hold in situations where the error detection latency T e T_{e} is significantly smaller than any selected checkpoint interval."
+verified = "supported"
+checked_by = "语义核对 #154(codex/gpt-6-luna,第二轮,只看 quote 是否完整支持 text)"
+checked_quote_sha = "cb3c081191717029f139742d06f8553640497dbad72ab55f12df5cca4a2f518a"
 
 [[claim]]
 id = "young-detection-large"
 text = "该文称,检测延迟很大时,最优间隔不小于检测延迟。"
 kind = "secondary"
 source = "young-availability"
-quote = "then the optimal checkpoint interval is greater than or equal to"
-verified = "pending"
+quote = "in cases where the error detection latency T e T_{e} is very large then the optimal checkpoint interval is greater than or equal to T e T_{e}"
+verified = "supported"
+checked_by = "语义核对 #154(codex/gpt-6-luna,第二轮,只看 quote 是否完整支持 text)"
+checked_quote_sha = "7ce7fd2e8a1239af0b7b4669a09564b8c2dd3e90582ecb39feb07e2af505e54a"
 
 [[claim]]
 id = "aupy-young-period"
-text = "Aupy 等人称,阻塞保存时 Young 式与 Daly 式给出的是较优的检查点间隔;Young 式的周期形式为 T = √(2Cμ) + C。"
+text = "Aupy 等人称,在阻塞检查点形式下,Young 式与 Daly 式给出的是较优检查点间隔的近似。"
 kind = "secondary"
 source = "aupy-time-energy"
-quote = "good approximations of the optimal checkpoint interval exist; they are known as Young’s and Daly’s formula"
-verified = "pending"
+quote = "Coordinated checkpointing is well understood, at least in its blocking form (when no computing activity takes place during checkpoints), and good approximations of the optimal checkpoint interval exist; they are known as Young’s and Daly’s formula"
+verified = "supported"
+checked_by = "语义核对 #154(codex/gpt-6-luna,第二轮,只看 quote 是否完整支持 text)"
+checked_quote_sha = "e614242c550392b77671e12b1b3f5e20fe67ed634d6caf3b67dc7c5dc0f65aa2"
 
 [[claim]]
 id = "aupy-young-formula"
@@ -87,7 +99,9 @@ text = "Aupy 等人写出 Young 式的周期形式 T = √(2Cμ) + C(阻塞保�
 kind = "secondary"
 source = "aupy-time-energy"
 quote = "T = 2 ​ C ​ μ + C"
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #154(codex/gpt-6-luna,只读逐条对照)"
+checked_quote_sha = "e2196bb90275be910eb01f658cd9658c43409e8aa4df05beb8fcaf954924ebf6"
 
 [[claim]]
 id = "aupy-daly-formula"
@@ -95,7 +109,9 @@ text = "Aupy 等人写出 Daly 式 T = √(2C(μ+D+R)) + C,其中 D、R 进入�
 kind = "secondary"
 source = "aupy-time-energy"
 quote = "T = 2 ​ C ​ ( μ + D + R ) + C"
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #154(codex/gpt-6-luna,只读逐条对照)"
+checked_quote_sha = "720975898726fa5f212c92b4f2961f6b2b7ed6159d8146eb0fd8ecd34eb44e60"
 
 [[claim]]
 id = "aupy-first-order-validity"
@@ -103,7 +119,9 @@ text = "Aupy 等人称,Young 与 Daly 式都是一阶近似,仅当 C、D、R 相
 kind = "secondary"
 source = "aupy-time-energy"
 quote = "Both formulas are first-order approximations and valid only if all checkpoint parameters"
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #154(codex/gpt-6-luna,只读逐条对照)"
+checked_quote_sha = "c3d05c937e068d51bd3c89f8e06e2ee90861abca2d7f42a2ceb2ba8f039996f7"
 
 [[claim]]
 id = "aupy-nonblocking"
@@ -111,15 +129,19 @@ text = "Aupy 等人的模型考虑了可与计算部分重叠的非阻塞检查�
 kind = "secondary"
 source = "aupy-time-energy"
 quote = "we consider non-blocking checkpointing that can be partially overlapped with computations"
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #154(codex/gpt-6-luna,只读逐条对照)"
+checked_quote_sha = "c27dc52854b0069f89797941f3181706bda197c17ec2831cb56cf093063ca4ed"
 
 [[claim]]
 id = "meta-mttf-formula"
-text = "Meta 论文称,由集群节点故障率导出的理论 MTTF 为 (N_nodes · r_f)^-1,其中 r_f 为每节点日的故障数。"
+text = "Meta 论文给出理论 MTTF 公式 MTTF = (N_nodes · r_f)^-1。"
 kind = "measured"
 source = "meta-reliability"
 quote = "MTTF = ( N nodes ​ r f ) − 1"
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #154(codex/gpt-6-luna,第二轮,只看 quote 是否完整支持 text)"
+checked_quote_sha = "ba1a2557a2ec9761e500d2292cb74bf0ffd9a2c814dc814f0399b9db690cae9c"
 
 [[claim]]
 id = "meta-inverse-gpu-32"
@@ -127,23 +149,29 @@ text = "Meta 论文称,硬件可靠性近似与 GPU 数成反比,且从 32 GPU �
 kind = "measured"
 source = "meta-reliability"
 quote = "Empirically, hardware reliability shrinks inversely proportional to the number of GPUs, with more consistent trends starting at 32 GPUs."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #154(codex/gpt-6-luna,只读逐条对照)"
+checked_quote_sha = "c9a497e5cf7aaf77b6ce019ee236263fc4ae542b790ee8fabf6a5104ff01c346"
 
 [[claim]]
 id = "meta-ettr-overhead"
 text = "Meta 论文称,在约 12,000 GPU 的 RSC-1 作业上要达到 ETTR 约 0.9,检查点写入开销需达到约 10 秒量级,或故障率从 6.50 降到约 1(单一来源)。"
 kind = "measured"
 source = "meta-reliability"
-quote = "checkpoint write time overhead needs to be on the order of"
-verified = "pending"
+quote = "To reach ETTR of 0.9 for the largest feasible training runs on RSC-1 ( ∼ \\sim 12,000 GPUs, taking two thirds of RSC-1 ), checkpoint write time overhead needs to be on the order of ∼ \\sim 10 seconds or failure rate needs to dramatically improve from 6.50 to ∼ \\sim 1."
+verified = "supported"
+checked_by = "语义核对 #154(codex/gpt-6-luna,第二轮,只看 quote 是否完整支持 text)"
+checked_quote_sha = "7e264688908a7e204d4477df1e0866ebfade8aa1fb05e76b2bc4709b006a85ac"
 
 [[claim]]
 id = "meta-classical-caveat"
-text = "Meta 论文注明,其分析模型是围绕经典检查点策略建立的,即使文中提到异步写入可达到该量级。"
+text = "Meta 论文注明,其分析模型是围绕经典检查点策略建立的。"
 kind = "measured"
 source = "meta-reliability"
 quote = "though note that our analytical model was created with a classical checkpoint strategy in mind."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #154(codex/gpt-6-luna,第二轮,只看 quote 是否完整支持 text)"
+checked_quote_sha = "2477b5dfc976991f64f8309725d0d031e66e91dc6e444b4cab66c2160ff417b0"
 
 [[claim]]
 id = "acme-sync-slowdown"
@@ -151,7 +179,9 @@ text = "Acme 论文称,保存检查点本身可使训练时间最多慢 43%(原�
 kind = "secondary"
 source = "acme-characterization"
 quote = "resulting in training time slowdown up to 43%"
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #154(codex/gpt-6-luna,只读逐条对照)"
+checked_quote_sha = "6626c70088d5bcf4d463286cc67af3c6fe508cbd5523811d54c9f99e866be1a1"
 
 [[claim]]
 id = "acme-async-nonblock"
@@ -159,7 +189,9 @@ text = "Acme 论文称,异步检查点不阻塞训练进程。"
 kind = "measured"
 source = "acme-characterization"
 quote = "the checkpointing process does not block the training process."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #154(codex/gpt-6-luna,只读逐条对照)"
+checked_quote_sha = "ca3dad9ab8de7461da4c228aed549b6b0e98226f33b10460c05f09ad142611f1"
 
 [[claim]]
 id = "acme-async-excludes-persist"
@@ -167,23 +199,29 @@ text = "Acme 论文称,异步检查点的测量不包含持久化到存储的时
 kind = "measured"
 source = "acme-characterization"
 quote = "Note that the time taken for persisting to storage is not included in asynchronous checkpointing measurement."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #154(codex/gpt-6-luna,只读逐条对照)"
+checked_quote_sha = "95047671345a57839d80225c41aa7d741b41cb9aa34f76d7df4831df111dfc55"
 
 [[claim]]
 id = "acme-async-factor"
-text = "Acme 论文称,异步检查点把检查点时间与开销百分比降低 3.6 至 58.7 倍(30 分钟间隔,7B 与 123B 模型)。"
+text = "Acme 论文称,在 30 分钟间隔下,7B 与 123B 模型的检查点时间与开销百分比降低 3.6 至 58.7 倍。"
 kind = "measured"
 source = "acme-characterization"
-quote = "3.6 ∼ \\sim 58.7 × \\times and significantly"
-verified = "pending"
+quote = "The checkpoint time and overhead percentage of 7B and 123B size models are reduced by 3.6 ∼ \\sim 58.7 × \\times (interval=30 mins)"
+verified = "supported"
+checked_by = "语义核对 #154(codex/gpt-6-luna,第二轮,只看 quote 是否完整支持 text)"
+checked_quote_sha = "96bc1e81b957a552142b38f9a977657aa266bca00d28c4947548c020cab4dce2"
 
 [[claim]]
 id = "acme-cpu-memory"
-text = "Acme 论文称,其观测中 CPU 内存利用率保持在 50% 以下,即存在可用于异步快照的余量。"
+text = "Acme 论文称,其观测中 CPU 内存利用率保持在 50% 以下。"
 kind = "measured"
 source = "acme-characterization"
 quote = "It is evident that CPU memory utilization remains below 50%."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #154(codex/gpt-6-luna,第二轮,只看 quote 是否完整支持 text)"
+checked_quote_sha = "927274e9ab40db6046e3a64dbc639f57d533f4aa49811f9c42b8b9f58d0ce15c"
 
 [[claim]]
 id = "megascale-detect-10min"
@@ -191,12 +229,16 @@ text = "MegaScale 论文称,检测故障并执行诊断测试的平均时间少�
 kind = "measured"
 source = "megascale"
 quote = "The average time required for detecting failure and executing diagnostic tests is less than 10 minutes."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #154(codex/gpt-6-luna,只读逐条对照)"
+checked_quote_sha = "38932becb260d60ec6d45c90f36648a996cd607d96318bd654cd268a321abcd3"
 
 [[claim]]
 id = "megascale-catchup-15min"
 text = "MegaScale 论文称,系统可从最近检查点在 15 分钟内追平崩溃前的训练进度,并保持超过 90% 的有效训练时间率。"
 kind = "measured"
 source = "megascale"
-quote = "the system can catch up to the training progress prior to the crash within 15 minutes from the latest checkpoints"
-verified = "pending"
+quote = "the system can catch up to the training progress prior to the crash within 15 minutes from the latest checkpoints, maintaining over 90% effective training time rate"
+verified = "supported"
+checked_by = "语义核对 #154(codex/gpt-6-luna,第二轮,只看 quote 是否完整支持 text)"
+checked_quote_sha = "9cc6fd83f8b2985b5673f93debd6e91b9aa4c8874c73a90c3a66bb792d2f37ad"
