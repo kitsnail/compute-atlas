@@ -66,6 +66,48 @@ summary = "loss 尖峰在指标上可见。PaLM 回退到尖峰前约 100 步并
     <p class="label">办法</p>
     <h2>PaLM 回退到尖峰前约 100 步并跳过 200 到 500 个批次后,同一位置没有再次尖峰</h2>
     <p class="lead">PaLM 的作者做了两件事:从尖峰开始前约 100 步的检查点重新训练,并跳过约 200 到 500 个数据批次。这些被跳过的批次覆盖了尖峰之前和期间看到的数据。作者报告,采用这一办法后,loss 在同一位置没有再次尖峰。</p>
+    <figure class="fig">
+      <div class="figbox">
+        <svg viewBox="0 0 920 250" role="img" aria-label="两条恢复路径:上行 PaLM 的做法,尖峰后回到约 100 步前的检查点并跳过 200 到 500 个批次,同一位置没有再次尖峰;下行 OPT-175B 的做法,只重启,每次重启后数百次更新内问题再次出现">
+          <defs>
+            <marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#334155"/></marker>
+          </defs>
+          <text x="20" y="38" font-size="12" font-weight="700" fill="#56647a">PaLM:回退并跳过批次(单一来源)</text>
+          <rect x="20" y="50" width="190" height="70" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+          <text x="115" y="78" font-size="13" font-weight="700" text-anchor="middle" fill="#0f172a">尖峰出现</text>
+          <text x="115" y="100" font-size="12" text-anchor="middle" fill="#56647a">间隔不规则</text>
+          <rect x="250" y="50" width="190" height="70" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+          <text x="345" y="78" font-size="13" font-weight="700" text-anchor="middle" fill="#0f172a">回到约 100 步前</text>
+          <text x="345" y="100" font-size="12" text-anchor="middle" fill="#56647a">尖峰前的检查点</text>
+          <rect x="480" y="50" width="190" height="70" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+          <text x="575" y="78" font-size="13" font-weight="700" text-anchor="middle" fill="#0f172a">跳过 200 到 500 批</text>
+          <text x="575" y="100" font-size="12" text-anchor="middle" fill="#56647a">覆盖尖峰前后的数据</text>
+          <rect x="710" y="50" width="190" height="70" rx="12" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.5"/>
+          <text x="805" y="78" font-size="13" font-weight="700" text-anchor="middle" fill="#047857">同一位置没有再次尖峰</text>
+          <text x="805" y="100" font-size="12" text-anchor="middle" fill="#56647a">作者报告的结果</text>
+          <line x1="210" y1="85" x2="248" y2="85" stroke="#334155" stroke-width="1.8" marker-end="url(#ar2)"/>
+          <line x1="440" y1="85" x2="478" y2="85" stroke="#334155" stroke-width="1.8" marker-end="url(#ar2)"/>
+          <line x1="670" y1="85" x2="708" y2="85" stroke="#334155" stroke-width="1.8" marker-end="url(#ar2)"/>
+          <text x="20" y="158" font-size="12" font-weight="700" fill="#56647a">OPT-175B:只重启(10% 进度记录,单项目记录)</text>
+          <rect x="20" y="170" width="190" height="70" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+          <text x="115" y="198" font-size="13" font-weight="700" text-anchor="middle" fill="#0f172a">梯度与 loss 爆炸</text>
+          <text x="115" y="220" font-size="12" text-anchor="middle" fill="#56647a">伴随 NaN 与 loss scale 下溢</text>
+          <rect x="250" y="170" width="190" height="70" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+          <text x="345" y="198" font-size="13" font-weight="700" text-anchor="middle" fill="#0f172a">从检查点重启</text>
+          <text x="345" y="220" font-size="12" text-anchor="middle" fill="#56647a">只重启,不改数据</text>
+          <rect x="480" y="170" width="190" height="70" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+          <text x="575" y="198" font-size="13" font-weight="700" text-anchor="middle" fill="#0f172a">数百次更新内再次出现</text>
+          <text x="575" y="220" font-size="12" text-anchor="middle" fill="#56647a">每次重启后都有记录</text>
+          <rect x="710" y="170" width="190" height="70" rx="12" fill="#fff1f2" stroke="#fecdd3" stroke-width="1.5"/>
+          <text x="805" y="198" font-size="13" font-weight="700" text-anchor="middle" fill="#be123c">原因还在</text>
+          <text x="805" y="220" font-size="12" text-anchor="middle" fill="#56647a">重启争取的是时间</text>
+          <line x1="210" y1="205" x2="248" y2="205" stroke="#334155" stroke-width="1.8" marker-end="url(#ar2)"/>
+          <line x1="440" y1="205" x2="478" y2="205" stroke="#334155" stroke-width="1.8" marker-end="url(#ar2)"/>
+          <line x1="670" y1="205" x2="708" y2="205" stroke="#334155" stroke-width="1.8" marker-end="url(#ar2)"/>
+        </svg>
+      </div>
+      <figcaption><b>读法:</b>每一行是一条路径,箭头从左往右是先后顺序。上行是 PaLM 的做法:回退并跳过批次之后,同一位置没有再次尖峰。下行是 OPT-175B 的做法:只重启,每次重启后问题在数百次更新内再次出现。两行是各自项目的记录,不构成对照实验,不能据此判断哪种办法更有效。</figcaption>
+    </figure>
     <p>作者也不认为尖峰可以简单归因于"坏数据"本身。这份报告只说明回退并跳过之后同一位置没有再次尖峰,没有分开比较回退与跳过各自的作用。</p>
   </div>
 </section>
