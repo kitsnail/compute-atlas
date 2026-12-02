@@ -1,4 +1,5 @@
-"""唯一入口:python3 -I tools/atlas.py <test|check|build|evidence|verify-live|pr-check>(D-007)。"""
+"""唯一入口:python3 -I tools/atlas.py <test|check|build|evidence|verify-live|pr-check|publishes>(D-007)。"""
+import subprocess
 import sys
 import time
 import unittest
@@ -166,8 +167,34 @@ def cmd_pr_check(args):
     return 1 if errs else 0
 
 
+def _git(*args):
+    r = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
+    return r.stdout if r.returncode == 0 else None
+
+
+def cmd_publishes(args):
+    """CI 用:列出相对 BASE_REF 把 status 改为 reviewed 的页面,每行一个;没有则无输出。"""
+    if len(args) != 1:
+        print("用法: publishes BASE_REF")
+        return 2
+    changed = _git("diff", "--name-only", "--diff-filter=d", f"{args[0]}...HEAD", "--", "content")
+    if changed is None:
+        print(f"无法比较 {args[0]}...HEAD")
+        return 2
+    head, base = {}, {}
+    for f in changed.split():
+        name = Path(f).stem
+        if not f.endswith(".html") or name.startswith("_"):
+            continue
+        head[name] = (ROOT / f).read_text(encoding="utf-8")
+        base[name] = _git("show", f"{args[0]}:{f}") or ""
+    for name in prcheck.publishes(base, head):
+        print(name)
+    return 0
+
+
 COMMANDS = {"test": cmd_test, "check": cmd_check, "build": cmd_build,
-            "evidence": cmd_evidence, "verify-live": cmd_verify_live, "pr-check": cmd_pr_check}
+            "evidence": cmd_evidence, "verify-live": cmd_verify_live, "pr-check": cmd_pr_check, "publishes": cmd_publishes}
 
 
 def main(argv):

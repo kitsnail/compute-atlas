@@ -1,10 +1,12 @@
 name: ci
 on:
   pull_request:
+    types: [opened, synchronize, reopened, auto_merge_enabled]
   push:
     branches: [main]
 permissions:
   contents: read
+  pull-requests: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -28,6 +30,20 @@ jobs:
             npm ci && npx wrangler deploy --dry-run
           else
             echo skip
+          fi
+      - name: 发布页不自动合并
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          pages=$(python3 -I tools/atlas.py publishes "origin/${{ github.base_ref }}")
+          if [ -n "$pages" ]; then
+            echo "发布页 PR(status 改为 reviewed):$pages"
+            if [ -n "$(gh pr view "$PR" --json autoMergeRequest -q '.autoMergeRequest // empty')" ]; then
+              gh pr merge --disable-auto "$PR"
+              echo "已取消 auto-merge,须 kitsnail 确认后手动合并"
+            fi
           fi
       - name: PR 规则
         if: github.event_name == 'pull_request'
