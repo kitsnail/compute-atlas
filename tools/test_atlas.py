@@ -459,3 +459,21 @@ class PublishesTest(unittest.TestCase):
                     self.assertEqual(atlas.cmd_publishes([]), 2)
             finally:
                 atlas.ROOT = old
+
+
+class CommandsGuardTest(unittest.TestCase):
+    DOC = "## 命令\n\n```bash\npython3 -I tools/atlas.py test  # a\npython3 -I tools/atlas.py check\n```\n\n## 构建\n"
+
+    def test_match(self):
+        self.assertEqual(guards.commands(self.DOC, ["test", "check"]), [])
+
+    def test_missing_and_extra(self):
+        self.assertEqual(len(guards.commands(self.DOC, ["test", "check", "build"])), 1)
+        self.assertEqual(len(guards.commands(self.DOC, ["test"])), 1)
+
+    def test_no_section(self):
+        self.assertTrue(guards.commands("# x\n", ["test"]))
+
+    def test_real_agents_md_matches_commands(self):
+        text = (atlas.ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        self.assertEqual(guards.commands(text, atlas.COMMANDS), [])
