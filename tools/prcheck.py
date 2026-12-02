@@ -9,10 +9,33 @@ CLOSES = re.compile(r"\b(Closes|Fixes) #\d+")
 NO_ISSUE = re.compile(r"No-issue: \S")
 SECTIONS = ["动机与关联 issue", "范围", "验证", "一致性检查"]
 NEEDS_CLOSES = ("content/", "docs/decisions.md")
+# Conventional Commits 类型,加上本项目分支用的任务类型(AGENTS「标签」)
+TYPES = ("feat", "fix", "docs", "style", "refactor", "perf", "test", "build", "ci", "chore")
+BRANCH_TYPES = TYPES + ("content", "infra", "decision", "evidence", "erratum")
+TITLE = re.compile(rf"^(?:{'|'.join(TYPES)})(?:\([^)]+\))?!?: \S")
+SLUG = r"[a-z][a-z0-9-]*"
+CLOSE_NUMS = re.compile(r"\b(?:Closes|Fixes) #(\d+)")
 
 
-def check(body, files, messages):
+def check_branch(branch, body):
+    """带 Closes #N:<类型>/<N>-<slug> 且 N 在 Closes 里;否则 <类型>/<slug>。"""
+    types = "|".join(BRANCH_TYPES)
+    nums = set(CLOSE_NUMS.findall(body))
+    if nums:
+        m = re.fullmatch(rf"(?:{types})/(\d+)-{SLUG}", branch)
+        if not m or m.group(1) not in nums:
+            return [f"分支名 {branch} 须为 <类型>/<N>-<slug>,N 取自 Closes({', '.join('#' + n for n in sorted(nums))})"]
+    elif not re.fullmatch(rf"(?:{types})/{SLUG}", branch):
+        return [f"分支名 {branch} 须为 <类型>/<slug>(无关联 issue 时不带编号)"]
+    return []
+
+
+def check(body, files, messages, branch=None, title=None):
     errs = []
+    if title is not None and not TITLE.match(title):
+        errs.append(f"PR 标题须符合 Conventional Commits(<类型>(范围): 说明):{title!r}")
+    if branch is not None:
+        errs += check_branch(branch, body)
     if ATTRIBUTION.search(body):
         errs.append("PR 正文含署名行(Co-Authored-By / Generated with),署名只用 kitsnail")
     for m in messages:

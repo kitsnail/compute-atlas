@@ -270,9 +270,6 @@ class BuildTest(unittest.TestCase):
 class PrCheckTest(unittest.TestCase):
     BODY = ("## 动机与关联 issue\nCloses #1\n## 范围\nx\n## 验证\nx\n## 一致性检查\nx\n")
 
-    def check(self, body=None, files=("tools/a.py",), messages=("fix: x",)):
-        return prcheck.check(self.BODY if body is None else body, list(files), list(messages))
-
     def test_ok(self):
         self.assertEqual(self.check(), [])
 
@@ -295,6 +292,29 @@ class PrCheckTest(unittest.TestCase):
             self.assertTrue(self.check(body=body, files=[f]), f)
             self.assertEqual(self.check(files=[f]), [])
 
+    def test_branch_names(self):
+        ok = [("ci/98-pr-check-branch", self.BODY.replace("#1", "#98")),
+              ("content/74-publish-x", self.BODY.replace("#1", "#74")),
+              ("chore/gitignore-claude", "No-issue: x\n" + self.BODY.replace("Closes #1", "无"))]
+        for branch, body in ok:
+            self.assertEqual(self.check(body=body, **{"branch": branch}), [], branch)
+        bad = [("docs/no-cold-read-issues", self.BODY),          # 有 Closes 却没编号
+               ("ci/97-x", self.BODY),                           # 编号与 Closes 不一致
+               ("worktree-agent-a1", self.BODY),                 # 类型不对
+               ("chore/12-x", "No-issue: x\n" + self.BODY.replace("Closes #1", "无")),  # 无 issue 不带编号
+               ("Feat/1-X", self.BODY)]
+        for branch, body in bad:
+            self.assertTrue(self.check(body=body, branch=branch), branch)
+
+    def test_title_conventional(self):
+        for t in ["feat: x", "docs(evidence): 说明 (#1)", "fix!: x", "ci(pr): 中文"]:
+            self.assertEqual(self.check(title=t), [], t)
+        for t in ["添加功能", "Feat: x", "feat:x", "feat:", "wip: x"]:
+            self.assertTrue(self.check(title=t), t)
+
+    def check(self, body=None, files=("tools/a.py",), messages=("fix: x",), **kw):
+        return prcheck.check(self.BODY if body is None else body, list(files), list(messages), **kw)
+
     def test_cli(self):
         with tempfile.TemporaryDirectory() as d:
             for name, text in [("b", self.BODY), ("f", "tools/a.py\n"), ("m", "fix: x\n"), ("bad", "无\n")]:
@@ -306,6 +326,12 @@ class PrCheckTest(unittest.TestCase):
                                                "--messages-file", f"{d}/m"])
 
             self.assertEqual((run("b"), run("bad")), (0, 1))
+            base = ["--body-file", f"{d}/b", "--files-file", f"{d}/f", "--messages-file", f"{d}/m"]
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(atlas.cmd_pr_check(base + ["--branch", "fix/1-x", "--title", "fix: x"]), 0)
+                self.assertEqual(atlas.cmd_pr_check(base + ["--branch", "bad", "--title", "fix: x"]), 1)
+                self.assertEqual(atlas.cmd_pr_check(base + ["--title", "不规范"]), 1)
+                self.assertEqual(atlas.cmd_pr_check(base + ["--nope", "x"]), 2)
             with contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(atlas.cmd_pr_check(["--body-file", "x"]), 2)
 
