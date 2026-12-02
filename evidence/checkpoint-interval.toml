@@ -1,0 +1,202 @@
+[[source]]
+id = "young-availability"
+url = "https://arxiv.org/html/2410.18124"
+version = "Optimal Checkpoint Interval with Availability as an Objective Function,arXiv 2410.18124v1 HTML 版(抓取时的当前版本)"
+fetched = "2026-12-03"
+sha256 = "d4724fdaaeebbe6ad335499cbd159218248ddc6caeba075d35ddd87c263d03fe"
+
+[[source]]
+id = "aupy-time-energy"
+url = "https://arxiv.org/html/1310.8456"
+version = "Energy-aware checkpointing 相关论文(Aupy 等),arXiv 1310.8456 HTML 版(抓取时的当前版本)"
+fetched = "2026-12-03"
+sha256 = "1cf75b7539a4210c8d62918fd06c1a85486be0e2429fd7f8c63d553c50a2eb0b"
+
+[[source]]
+id = "meta-reliability"
+url = "https://arxiv.org/html/2410.21680"
+version = "Revisiting Reliability in Large-Scale ML Research Clusters 论文 arXiv 2410.21680 HTML 版(抓取时的当前版本)"
+fetched = "2026-12-03"
+sha256 = "a00db77558e5a7412129979fb1d5b9d79fdf5f8abd500b4f57ec2d6274c96383"
+
+[[source]]
+id = "acme-characterization"
+url = "https://arxiv.org/html/2403.07648"
+version = "Characterization of LLM Development in the Datacenter(Acme 论文) arXiv 2403.07648 HTML 版(抓取时的当前版本)"
+fetched = "2026-12-03"
+sha256 = "13e8e1198f0d8d29609da2599a114dd67a6fb9600766e66be2dccc85e28a8e1f"
+
+[[source]]
+id = "megascale"
+url = "https://arxiv.org/html/2402.15627"
+version = "MegaScale 论文 arXiv 2402.15627 HTML 版(抓取时的当前版本)"
+fetched = "2026-12-03"
+sha256 = "cfeb9c6ffcc3c2052a83b6361d77018f5079675e6852817b38ccecfa6fd6a096"
+
+[[claim]]
+id = "young-exponential"
+text = "NVIDIA 作者重推 Young 式时称,其推导基于指数故障密度,并以最小化丢失时间为目标(单一来源,二手转述)。"
+kind = "secondary"
+source = "young-availability"
+quote = "The derivation was based on minimizing the lost time using exponential failure rate density functions."
+verified = "pending"
+
+[[claim]]
+id = "young-formula-ts"
+text = "同一文献写出 Young 式 T_c = √(2·T_f·T_s),T_f 为故障间隔、T_s 为保存时间;T_c 的定义(工作段或周期)以原文为准。"
+kind = "secondary"
+source = "young-availability"
+quote = "T c = 2 ​ T f ​ T s"
+verified = "pending"
+
+[[claim]]
+id = "young-half-loss"
+text = "该文以举例方式称,若每半小时保存一次且忽略保存时间,平均约一半计算时间会损失(举例性陈述,非推导结论)。"
+kind = "secondary"
+source = "young-availability"
+quote = "on average about fifty percent of compute time will be lost or wasted."
+verified = "pending"
+
+[[claim]]
+id = "young-detection-holds"
+text = "该文称,最优间隔的结论在检测延迟显著小于所选间隔时成立(单一来源,二手转述)。"
+kind = "secondary"
+source = "young-availability"
+quote = "is significantly smaller than any selected checkpoint interval"
+verified = "pending"
+
+[[claim]]
+id = "young-detection-large"
+text = "该文称,检测延迟很大时,最优间隔不小于检测延迟。"
+kind = "secondary"
+source = "young-availability"
+quote = "then the optimal checkpoint interval is greater than or equal to"
+verified = "pending"
+
+[[claim]]
+id = "aupy-young-period"
+text = "Aupy 等人称,阻塞保存时 Young 式与 Daly 式给出的是较优的检查点间隔;Young 式的周期形式为 T = √(2Cμ) + C。"
+kind = "secondary"
+source = "aupy-time-energy"
+quote = "good approximations of the optimal checkpoint interval exist; they are known as Young’s and Daly’s formula"
+verified = "pending"
+
+[[claim]]
+id = "aupy-young-formula"
+text = "Aupy 等人写出 Young 式的周期形式 T = √(2Cμ) + C(阻塞保存)。"
+kind = "secondary"
+source = "aupy-time-energy"
+quote = "T = 2 ​ C ​ μ + C"
+verified = "pending"
+
+[[claim]]
+id = "aupy-daly-formula"
+text = "Aupy 等人写出 Daly 式 T = √(2C(μ+D+R)) + C,其中 D、R 进入平方根项。"
+kind = "secondary"
+source = "aupy-time-energy"
+quote = "T = 2 ​ C ​ ( μ + D + R ) + C"
+verified = "pending"
+
+[[claim]]
+id = "aupy-first-order-validity"
+text = "Aupy 等人称,Young 与 Daly 式都是一阶近似,仅当 C、D、R 相对 μ 足够小时有效。"
+kind = "secondary"
+source = "aupy-time-energy"
+quote = "Both formulas are first-order approximations and valid only if all checkpoint parameters"
+verified = "pending"
+
+[[claim]]
+id = "aupy-nonblocking"
+text = "Aupy 等人的模型考虑了可与计算部分重叠的非阻塞检查点;其扩展式的形式待摘录,本论断只支持存在该情形。"
+kind = "secondary"
+source = "aupy-time-energy"
+quote = "we consider non-blocking checkpointing that can be partially overlapped with computations"
+verified = "pending"
+
+[[claim]]
+id = "meta-mttf-formula"
+text = "Meta 论文称,由集群节点故障率导出的理论 MTTF 为 (N_nodes · r_f)^-1,其中 r_f 为每节点日的故障数。"
+kind = "measured"
+source = "meta-reliability"
+quote = "MTTF = ( N nodes ​ r f ) − 1"
+verified = "pending"
+
+[[claim]]
+id = "meta-inverse-gpu-32"
+text = "Meta 论文称,硬件可靠性近似与 GPU 数成反比,且从 32 GPU 起趋势更一致(单一来源)。"
+kind = "measured"
+source = "meta-reliability"
+quote = "Empirically, hardware reliability shrinks inversely proportional to the number of GPUs, with more consistent trends starting at 32 GPUs."
+verified = "pending"
+
+[[claim]]
+id = "meta-ettr-overhead"
+text = "Meta 论文称,在约 12,000 GPU 的 RSC-1 作业上要达到 ETTR 约 0.9,检查点写入开销需达到约 10 秒量级,或故障率从 6.50 降到约 1(单一来源)。"
+kind = "measured"
+source = "meta-reliability"
+quote = "checkpoint write time overhead needs to be on the order of"
+verified = "pending"
+
+[[claim]]
+id = "meta-classical-caveat"
+text = "Meta 论文注明,其分析模型是围绕经典检查点策略建立的,即使文中提到异步写入可达到该量级。"
+kind = "measured"
+source = "meta-reliability"
+quote = "though note that our analytical model was created with a classical checkpoint strategy in mind."
+verified = "pending"
+
+[[claim]]
+id = "acme-sync-slowdown"
+text = "Acme 论文称,保存检查点本身可使训练时间最多慢 43%(原文转引另一文献,单一来源)。"
+kind = "secondary"
+source = "acme-characterization"
+quote = "resulting in training time slowdown up to 43%"
+verified = "pending"
+
+[[claim]]
+id = "acme-async-nonblock"
+text = "Acme 论文称,异步检查点不阻塞训练进程。"
+kind = "measured"
+source = "acme-characterization"
+quote = "the checkpointing process does not block the training process."
+verified = "pending"
+
+[[claim]]
+id = "acme-async-excludes-persist"
+text = "Acme 论文称,异步检查点的测量不包含持久化到存储的时间。"
+kind = "measured"
+source = "acme-characterization"
+quote = "Note that the time taken for persisting to storage is not included in asynchronous checkpointing measurement."
+verified = "pending"
+
+[[claim]]
+id = "acme-async-factor"
+text = "Acme 论文称,异步检查点把检查点时间与开销百分比降低 3.6 至 58.7 倍(30 分钟间隔,7B 与 123B 模型)。"
+kind = "measured"
+source = "acme-characterization"
+quote = "3.6 ∼ \\sim 58.7 × \\times and significantly"
+verified = "pending"
+
+[[claim]]
+id = "acme-cpu-memory"
+text = "Acme 论文称,其观测中 CPU 内存利用率保持在 50% 以下,即存在可用于异步快照的余量。"
+kind = "measured"
+source = "acme-characterization"
+quote = "It is evident that CPU memory utilization remains below 50%."
+verified = "pending"
+
+[[claim]]
+id = "megascale-detect-10min"
+text = "MegaScale 论文称,检测故障并执行诊断测试的平均时间少于 10 分钟。"
+kind = "measured"
+source = "megascale"
+quote = "The average time required for detecting failure and executing diagnostic tests is less than 10 minutes."
+verified = "pending"
+
+[[claim]]
+id = "megascale-catchup-15min"
+text = "MegaScale 论文称,系统可从最近检查点在 15 分钟内追平崩溃前的训练进度,并保持超过 90% 的有效训练时间率。"
+kind = "measured"
+source = "megascale"
+quote = "the system can catch up to the training progress prior to the crash within 15 minutes from the latest checkpoints"
+verified = "pending"
