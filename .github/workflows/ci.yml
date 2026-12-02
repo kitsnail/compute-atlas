@@ -48,6 +48,7 @@ jobs:
               echo "须 kitsnail 阅读产物(artifact \`public\`)后手动合并。守卫不覆盖的事项:"
               echo "- [ ] 没有对应论断的推理句是否可接受"
               echo "- [ ] 逐节读 h2,能否复述整页论证"
+              echo "- [ ] 合并前 main 若已前进:先 rebase 并重新 build,再合并"
               echo
               echo "还不是 supported 的论断(页面不得引用):"
               echo '```'
