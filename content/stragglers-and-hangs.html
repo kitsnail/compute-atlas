@@ -115,7 +115,7 @@ summary = "同步训练的速度由最慢的机器决定;一张慢卡会拖慢�
       <h4>来源与口径</h4>
       <ul>
         <li>以下资料均为 2026-12-02 取用。</li>
-        <li>MegaScale 论文(arXiv 2402.15627 HTML 版):支撑掉队者拖慢整个作业、训练效率由最慢机器决定、单个 GPU worker 故障导致 NCCL 停滞与系统级超时(单一来源)。<a href="https://arxiv.org/html/2402.15627">原文</a></li>
+        <li>MegaScale 论文(arXiv 2402.15627 HTML 版):支撑掉队者拖慢整个作业、训练效率由最慢机器决定、单个 GPU worker 故障导致 NCCL 停滞与系统级超时(单一来源)。<a href="https://arxiv.org/html/2402.15627v1">原文</a></li>
         <li>Llama 3 Herd of Models 论文(arXiv 2407.21783v3 HTML 版):支撑单个掉队者拖慢数千 GPU、慢硬件掉队者难以检测、故障时 kernel 停滞且无错误码、慢服务器引起的持续拥塞(单一来源)。<a href="https://arxiv.org/html/2407.21783v3">原文</a></li>
         <li>BLOOM-176B 训练记录(chronicles.md):支撑一次卡住时无 NCCL 与分布式超时、GPU 占用 100%,以及死锁发生在 DataLoader 中(单项目记录)。<a href="https://raw.githubusercontent.com/bigscience-workshop/bigscience/master/train/tr11-176B-ml/chronicles.md">原文</a></li>
         <li>PyTorch 文档 distributed.rst(v2.5.0):支撑 NCCL 后端下形状不匹配可能表现为挂起、难以定位根因。<a href="https://raw.githubusercontent.com/pytorch/pytorch/v2.5.0/docs/source/distributed.rst">原文</a></li>
