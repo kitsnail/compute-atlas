@@ -89,6 +89,14 @@ class GuardsTest(unittest.TestCase):
         self.assertEqual(len(errs), 1)
         self.assertIn("TODO", errs[0])
 
+    def test_inference_needs_block_and_three_parts(self):
+        self.assertTrue(guards.inference(page(body="<p>推论:x</p>")))
+        self.assertTrue(guards.inference(page(body='<div class="callout inference"><p>前提:y</p><p>失效条件:z</p></div>')))
+        self.assertTrue(guards.inference(page(body='<div class="callout inference"><p>推论:x</p><p>失效条件:z</p></div>')))
+        self.assertTrue(guards.inference(page(body='<div class="callout inference"><p>推论:x</p><p>前提:y</p></div>')))
+        good = '<div class="callout inference"><p>推论:x</p><p>前提:y</p><p>失效条件:z</p></div>'
+        self.assertEqual(guards.inference(page(body=good)), [])
+
     def test_published_links_to_draft(self):
         a = page("a", '<a href="b.html">b</a>')
         b = page("b", status="draft")
