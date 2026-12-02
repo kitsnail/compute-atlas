@@ -184,7 +184,7 @@ figcaption b{color:var(--ink)}
 <section class="sec">
   <div class="wrap">
     <p class="label">分层</p>
-    <h2>裸链路达标而 NCCL 集合通信不达标,问题在 NCCL 配置而不在网卡</h2>
+    <h2>裸链路达标而 NCCL 集合通信不达标,更可能在 NCCL 配置或接口选择,而不在网卡</h2>
     <p class="lead">分层复现的关键是把同一段通信在不同层各测一次:单节点的 GPU 间带宽,节点间的裸链路带宽,以及 NCCL 集合通信的带宽。</p>
     <p>NCCL 官方文档称,nvbandwidth 或 nvloom 报告的带宽低于预期峰值,说明 GPU 间通信存在问题。若 nvbandwidth、nvloom 与 ib_write_bw 的结果都符合硬件预期,而 NCCL 性能仍低于预期,NCCL 配置可能不佳。nccl-tests 的 README 称,这些测试同时检查 NCCL 操作的性能与正确性,因此 all_reduce_perf 这类工具是把集合通信从应用中单独拿出来复现的办法。</p>
     <table class="tbl">
@@ -244,10 +244,10 @@ figcaption b{color:var(--ink)}
     <table class="tbl">
       <thead><tr><th>步骤</th><th>做什么</th><th>结果如何分流</th></tr></thead>
       <tbody>
-        <tr><td>1. 分流</td><td>判断停还是慢;看错误码、超时、各节点吞吐</td><td>停转第 2 步的节点内排查;慢只在部分节点对之间转第 4 步</td></tr>
+        <tr><td>1. 分流</td><td>判断停还是慢;看错误码、超时、各节点吞吐</td><td>停与慢都从第 2 步起按顺序排查;全局慢且单卡也慢的,先查该卡(见慢与挂)</td></tr>
         <tr><td>2. 节点内</td><td>做 P2P 对比与 IOMMU、ACS 检查,查 CPU 限制</td><td>节点内问题成立则修节点;不成立进入第 3 步</td></tr>
-        <tr><td>3. 诊断</td><td>用 NCCL_RUN_DIAGNOSTICS=1 跑一次同规模的复现</td><td>P2P 失败转节点内;网络带宽检查出现 [INFO] 转第 4 步;通过且仍慢则转第 5 步</td></tr>
-        <tr><td>4. 分层</td><td>裸链路与 nccl-tests 各跑一次,对比结果</td><td>裸链路低则查网络;裸链路高而集合通信低则查 NCCL 配置与接口</td></tr>
+        <tr><td>3. 诊断</td><td>用 NCCL_RUN_DIAGNOSTICS=1 跑一次同规模的复现</td><td>P2P 失败转节点内;网络带宽检查出现 [INFO] 转第 4 步;通过且仍慢也转第 4 步</td></tr>
+        <tr><td>4. 分层</td><td>裸链路与 nccl-tests 各跑一次,对比结果</td><td>裸链路低则查网络;裸链路高而集合通信低则查 NCCL 配置与接口;两者都达标则转第 5 步</td></tr>
         <tr><td>5. 接口与配置</td><td>确认 NCCL 使用的接口,检查 cgroup 与日志级别</td><td>接口错误则显式指定;配置正确仍慢则放弃网络假设</td></tr>
       </tbody>
     </table>
