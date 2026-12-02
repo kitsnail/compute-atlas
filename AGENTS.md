@@ -65,6 +65,7 @@ compute-atlas:AI 算力与 Kubernetes 生态的个人技术研究总结,从芯�
   - 分支名 `<类型>/<N>-<slug>`(无关联 issue 时 `<类型>/<slug>`,类型取 Conventional Commits 的类型或 `content`、`infra`、`decision`、`evidence`、`erratum`),PR 标题符合 Conventional Commits。以上规则由 `pr-check` 在 CI 检查。检查全绿后 squash 合并,无需人工批准;合并后自动删分支。PR 开出后可用 `gh pr merge --auto --squash` 排队自动合并;把页面 `status` 改为 `reviewed` 的 PR 不用:CI 用 `publishes` 识别并取消 auto-merge,须 kitsnail 阅读确认后手动合并([D-010](docs/decisions.md));CI 同时上传 `public` 产物,并在 job summary 写出人工核对清单与该页未 supported 的论断。
   - 合并后由 `.github/workflows/verify-live.yml` 对改动的 `public/*.html` 执行 `verify-live URL --wait 300 --expect <文件>`,轮询到线上 200 且字节数与产物一致;`public/` 无变更时(如 `draft` 初稿)跳过。该 workflow 失败表示部署未生效,不计入「main 红」,但须手动复核。
   - 改动 `evidence/` 的 PR 与 main 推送由 `.github/workflows/evidence-live.yml` 联网执行 `evidence verify`,核对来源哈希与摘录;它不是必选检查,失败表示外部原文已变或摘录失效,不计入「main 红」,但须手动复核。
+- **打磨期**:现在任务由人触发,不启用定时轮询。结束判据:一个新页面走完取证、初稿、修订、发布,从取证 issue 开启到发布 PR 合并之间,没有新开用于修规则或工具缺陷的 `infra` issue(`gh issue list --label infra` 按创建时间核对)。满足后由 kitsnail 决定是否启用轮询,本条不自动解除。
 - **main 红了**:修复 PR 优先,修好前不合并其他 PR。
 - **冷读**不作为发布门槛,不单开 issue。阻塞修订的判据只有三类:无证据的结论、未定义的术语、缺结构图或表;措辞强弱与机制解释记为非阻塞建议,写在 issue 评论里。修订最多一轮自动修订,之后由 kitsnail 阅读发布产物确认。
 
