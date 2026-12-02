@@ -83,7 +83,8 @@ class GuardsTest(unittest.TestCase):
 GOOD = {
     "source": [{"id": "s1", "url": "https://x/doc", "version": "v1", "fetched": "2026-12-01",
                 "sha256": "a" * 64}],
-    "claim": [{"id": "c1", "text": "t", "kind": "official", "source": "s1", "quote": "q", "verified": "supported"}],
+    "claim": [{"id": "c1", "text": "t", "kind": "official", "source": "s1", "quote": "q", "verified": "supported",
+                "checked_by": "测试", "checked_quote_sha": evidence.quote_sha("q")}],
 }
 
 
@@ -114,6 +115,19 @@ class EvidenceTest(unittest.TestCase):
         p = page(body='<footer><a href="https://other/z">z</a></footer>')
         self.assertTrue(evidence.check_file("a", GOOD, p))
 
+    def test_checked_claim_needs_record_and_matching_quote_sha(self):
+        def run(**kw):
+            data = {"source": GOOD["source"], "claim": [dict(GOOD["claim"][0], **kw)]}
+            return evidence.check_file("x", data, page("x"))
+        self.assertEqual(run(), [])
+        self.assertTrue(run(checked_by=""))
+        self.assertTrue(run(checked_by=None))
+        self.assertTrue(run(quote="q 已改"))
+        self.assertTrue(run(checked_quote_sha="0" * 64))
+        unsup = dict(GOOD["claim"][0], verified="unsupported")
+        unsup.pop("checked_by"); unsup.pop("checked_quote_sha")
+        self.assertEqual(evidence.check_file("x", {"source": GOOD["source"], "claim": [unsup]}, page("x")), [])
+
     def test_partial_allowed_when_unused(self):
         data = {"source": GOOD["source"], "claim": [dict(GOOD["claim"][0], verified="partial")]}
         self.assertEqual(evidence.check_file("a", data, page(body="<p>无依据</p>")), [])
@@ -137,11 +151,13 @@ class EvidenceTest(unittest.TestCase):
             '[[source]]\nid = "s"\nurl = "https://example.org/x"\nversion = "v1"\nfetched = "2026-12-01"\n'
             'sha256 = "%s"\n'
             '[[claim]]\nid = "c"\ntext = "t"\nkind = "official"\nsource = "s"\nquote = "q"\nverified = "%s"\n'
+            'checked_by = "测试"\nchecked_quote_sha = "%s"\n'
         )
         with tempfile.TemporaryDirectory() as ok, tempfile.TemporaryDirectory() as bad:
-            (Path(ok) / "a.toml").write_text(toml % ("a" * 64, "supported"), encoding="utf-8")
+            sha = evidence.quote_sha("q")
+            (Path(ok) / "a.toml").write_text(toml % ("a" * 64, "supported", sha), encoding="utf-8")
             self.assertEqual(evidence.check({}, ok), [])
-            (Path(bad) / "b.toml").write_text(toml % ("a" * 64, "maybe"), encoding="utf-8")
+            (Path(bad) / "b.toml").write_text(toml % ("a" * 64, "maybe", sha), encoding="utf-8")
             self.assertTrue(evidence.check({}, bad))
 
     def test_published_needs_evidence_file(self):

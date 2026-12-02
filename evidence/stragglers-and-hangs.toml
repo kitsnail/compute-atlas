@@ -33,6 +33,8 @@ kind = "measured"
 source = "megascale-paper"
 quote = "A straggler not only affects its own work, but slows down the entire job involving tens of thousands of GPUs."
 verified = "supported"
+checked_by = "语义核对 #53(提交 bb00c77)"
+checked_quote_sha = "b290c8d05de7cbb039ffe7dc9243142d48c2264fa4b98cd8d59014ad76b995d0"
 used_by = ["stragglers-and-hangs"]
 
 [[claim]]
@@ -42,6 +44,8 @@ kind = "measured"
 source = "megascale-paper"
 quote = "The training efficiency is predominantly determined by the slowest machine’s performance (i.e., stragglers)"
 verified = "supported"
+checked_by = "语义核对 #53(提交 bb00c77)"
+checked_quote_sha = "db0f5855f35e4818636a596146927e4329da7253cfd0fbcb4bf550fb8f200018"
 used_by = ["stragglers-and-hangs"]
 
 [[claim]]
@@ -51,6 +55,8 @@ kind = "measured"
 source = "megascale-paper"
 quote = "Ultimately, all ranks waited for the slowest rank."
 verified = "partial"
+checked_by = "语义核对 #53(提交 bb00c77)"
+checked_quote_sha = "88801dd0f0a1ab11e3de50b96307a30054041522c5acd95e605e1f78ad8c7923"
 
 [[claim]]
 id = "llama3-single-straggler"
@@ -59,6 +65,8 @@ kind = "measured"
 source = "llama3-paper"
 quote = "Even a single straggler can slow down thousands of other GPUs, often appearing as functioning but slow communications."
 verified = "supported"
+checked_by = "语义核对 #53(提交 bb00c77)"
+checked_quote_sha = "dd0764eaf96f2080b7766f042adb345811db670327cb6ae0c3041631145317c3"
 used_by = ["stragglers-and-hangs"]
 
 [[claim]]
@@ -68,6 +76,8 @@ kind = "measured"
 source = "llama3-paper"
 quote = "Sometimes, hardware issues may cause still-functioning but slow stragglers that are hard to detect."
 verified = "supported"
+checked_by = "语义核对 #53(提交 bb00c77)"
+checked_quote_sha = "75d078af68b12b643b8c3b1d79f24a3af3577670444f0208bc3de9ae749dcdff"
 used_by = ["stragglers-and-hangs"]
 
 [[claim]]
@@ -77,6 +87,8 @@ kind = "measured"
 source = "megascale-paper"
 quote = "Such blocking can hang the entire machine, leading to cascading timeouts across other dependent nodes and ultimately resulting in the paralysis of the entire training process."
 verified = "partial"
+checked_by = "语义核对 #53(提交 bb00c77)"
+checked_quote_sha = "e0e857c1d3f38030970476604ed5cc1dfd70a096a7d925fed05271f0468a7534"
 
 [[claim]]
 id = "mega-stall-system-timeout"
@@ -85,6 +97,8 @@ kind = "measured"
 source = "megascale-paper"
 quote = "when a single GPU worker experiences a fault, the entire cluster of nodes can stall in the NCCL communication operations, ultimately leading to a system-wide timeout."
 verified = "supported"
+checked_by = "语义核对 #53(提交 bb00c77)"
+checked_quote_sha = "346535029ad7886912fde4dc4c3b296ef25f9b33bb60cf7ffc8bd5e5cc520206"
 used_by = ["stragglers-and-hangs"]
 
 [[claim]]
@@ -94,6 +108,8 @@ kind = "measured"
 source = "llama3-paper"
 quote = "failures in either the remote GPU or NVLink connectivity often manifest as stalled load/store operations within CUDA kernels without returning a clear error code."
 verified = "supported"
+checked_by = "语义核对 #53(提交 bb00c77)"
+checked_quote_sha = "75286c26987106cff9b8d27b9c776ebd21c461e84d2fbf5069bb2e9383fad2a6"
 used_by = ["stragglers-and-hangs"]
 
 [[claim]]
@@ -103,6 +119,8 @@ kind = "measured"
 source = "bloom-chronicles"
 quote = "No timeouts from NCCL or distributed, just gpus spinning at 100%."
 verified = "supported"
+checked_by = "语义核对 #53(提交 bb00c77)"
+checked_quote_sha = "403be1dcaa34365fb83ddde8c13d6f9db2c7124408d974cff1d50685e5cd5b97"
 used_by = ["stragglers-and-hangs"]
 
 [[claim]]
@@ -112,6 +130,8 @@ kind = "measured"
 source = "bloom-chronicles"
 quote = "discovered that the deadlock happens in DataLoader"
 verified = "supported"
+checked_by = "语义核对 #53(提交 bb00c77)"
+checked_quote_sha = "466e3f59a59f99527cb5d172bcef14144cf320ee1a70c6719874f980c5ead1c5"
 used_by = ["stragglers-and-hangs"]
 
 [[claim]]
@@ -121,6 +141,8 @@ kind = "measured"
 source = "bloom-chronicles"
 quote = "Basically I had to exclude 3 nodes at a time to first find the group of nodes that was causing the slowdown"
 verified = "partial"
+checked_by = "语义核对 #53(提交 bb00c77)"
+checked_quote_sha = "884590b6acd716a514594ea271755145673f79e406ea391587620eca0edc45b1"
 
 [[claim]]
 id = "pytorch-mismatch-hangs"
@@ -129,6 +151,8 @@ kind = "official"
 source = "pytorch-distributed"
 quote = "which may be helpful when debugging hangs, especially those caused by collective type or message size mismatch."
 verified = "partial"
+checked_by = "语义核对 #53(提交 bb00c77)"
+checked_quote_sha = "e25e2cc1cbf6d166d58939255389aa6f670bac22330368c5b611640ca6c61ceb"
 
 [[claim]]
 id = "pytorch-monitored-barrier-timeout"
@@ -137,6 +161,8 @@ kind = "official"
 source = "pytorch-distributed"
 quote = "fails with helpful information about which rank may be faulty when crashing"
 verified = "partial"
+checked_by = "语义核对 #53(提交 bb00c77)"
+checked_quote_sha = "d1fb823458143eac6ddc435d2ac13a9f60172c9c9a5d54ee1ef59798c1d1ca1a"
 
 [[claim]]
 id = "mega-dataloader-bottleneck"
@@ -145,6 +171,8 @@ kind = "measured"
 source = "megascale-paper"
 quote = "This leads to competition among workers for disk read bandwidth, thereby creating a bottleneck."
 verified = "partial"
+checked_by = "语义核对 #53(提交 bb00c77)"
+checked_quote_sha = "662c66964580dbb82c9af390c14097ec6e9feddeb6edcaabf37a3b1fbb6e5401"
 
 [[claim]]
 id = "mega-pfc-hol-blocking"
@@ -153,6 +181,8 @@ kind = "measured"
 source = "megascale-paper"
 quote = "Excessive use of PFC can result in head-of-line (HoL) blocking"
 verified = "partial"
+checked_by = "语义核对 #53(提交 bb00c77)"
+checked_quote_sha = "d2cfca2c56f56ff2b12f9ff3ec7d177bb273f01bec841f66e9b6eda7aabe8c96"
 
 [[claim]]
 id = "llama3-slow-server-congestion"
@@ -161,6 +191,8 @@ kind = "measured"
 source = "llama3-paper"
 quote = "persistent congestion and network back pressure caused by slow servers, which is common in training"
 verified = "supported"
+checked_by = "语义核对 #53(提交 bb00c77)"
+checked_quote_sha = "166b482ae38d78955453b69bfe5fbb1931ca6288f7e1f3addeb1f39e626a402e"
 used_by = ["stragglers-and-hangs"]
 
 [[claim]]
@@ -170,6 +202,8 @@ kind = "official"
 source = "llama3-paper"
 quote = "the synchronous nature of training makes it less fault-tolerant—a single GPU failure may require a restart of the entire job."
 verified = "supported"
+checked_by = "语义核对 #53(提交 bb00c77)"
+checked_quote_sha = "97b23042cf7b71f24198ed6625813ec9ab031ce05edd6388e46cc7eb964e725b"
 used_by = ["stragglers-and-hangs"]
 
 [[claim]]
@@ -179,4 +213,6 @@ kind = "official"
 source = "pytorch-distributed"
 quote = "With the ``NCCL`` backend, such an application would likely result in a hang which can be challenging to root-cause in nontrivial scenarios."
 verified = "supported"
+checked_by = "语义核对 #53(提交 bb00c77)"
+checked_quote_sha = "1f50dc898ebef6647f5b16b4611d8e75a7abaa65e1a7801a0a7bf0e5e8d62b3a"
 used_by = ["stragglers-and-hangs"]

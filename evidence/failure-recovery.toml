@@ -61,6 +61,8 @@ kind = "measured"
 source = "llama3-paper"
 quote = "During a 54-day snapshot period of pre-training, we experienced a total of 466 job interruptions."
 verified = "supported"
+checked_by = "回填:取证引入于 4bcfbd2,早于语义核对规则(11a53c6),未留存核对记录"
+checked_quote_sha = "ec51c9fbceb19b6d4a687685747fc443df2f48f8e4b248dac9f5a925d5c18020"
 used_by = ["failure-recovery"]
 
 [[claim]]
@@ -70,6 +72,8 @@ kind = "measured"
 source = "llama3-paper"
 quote = "The remaining 419 were unexpected interruptions"
 verified = "supported"
+checked_by = "回填:取证引入于 4bcfbd2,早于语义核对规则(11a53c6),未留存核对记录"
+checked_quote_sha = "73d985e7aa4d80c50a702f147bde4d0eb8ae84b9185b4201bd20c18a6e8dd266"
 used_by = ["failure-recovery"]
 
 [[claim]]
@@ -79,6 +83,8 @@ kind = "measured"
 source = "llama3-paper"
 quote = "Approximately 78% of the unexpected interruptions are attributed to confirmed hardware issues, such as GPU or host component failures, or suspected hardware-related issues like silent data corruption and unplanned individual host maintenance events."
 verified = "supported"
+checked_by = "回填:取证引入于 4bcfbd2,早于语义核对规则(11a53c6),未留存核对记录"
+checked_quote_sha = "2a3b8446eaa1fcf991f153636154056ead070402f49bc37149dfe2fac5284000"
 used_by = ["failure-recovery"]
 
 [[claim]]
@@ -88,6 +94,8 @@ kind = "measured"
 source = "llama3-paper"
 quote = "GPU issues are the largest category, accounting for 58.7% of all unexpected issues"
 verified = "supported"
+checked_by = "回填:取证引入于 4bcfbd2,早于语义核对规则(11a53c6),未留存核对记录"
+checked_quote_sha = "3678b39510b569ac53bf759c203075145031c1b38cd01d68240207855df21b73"
 
 [[claim]]
 id = "meta-hw-runtime-share"
@@ -96,6 +104,8 @@ kind = "measured"
 source = "meta-reliability"
 quote = "Attributed hardware failures impact 19% of GPU runtime"
 verified = "supported"
+checked_by = "回填:取证引入于 4bcfbd2,早于语义核对规则(11a53c6),未留存核对记录"
+checked_quote_sha = "5c49e66b72bcf40c79b4e3b99a928860052df54469658c65e567747660881972"
 
 [[claim]]
 id = "llama3-sync-restart"
@@ -104,6 +114,8 @@ kind = "official"
 source = "llama3-paper"
 quote = "the synchronous nature of training makes it less fault-tolerant—a single GPU failure may require a restart of the entire job."
 verified = "supported"
+checked_by = "回填:取证引入于 4bcfbd2,早于语义核对规则(11a53c6),未留存核对记录"
+checked_quote_sha = "97b23042cf7b71f24198ed6625813ec9ab031ce05edd6388e46cc7eb964e725b"
 used_by = ["failure-recovery"]
 
 [[claim]]
@@ -113,6 +125,8 @@ kind = "measured"
 source = "bloom-chronicles"
 quote = "we lost 7.3h of work, it failed 2 iterations before checkpoint saving time"
 verified = "supported"
+checked_by = "回填:取证引入于 4bcfbd2,早于语义核对规则(11a53c6),未留存核对记录"
+checked_quote_sha = "e8823da6ecd40b27feb81636177c0fdea18b92d74b7b590cbac97e832cae3d80"
 used_by = ["failure-recovery"]
 
 [[claim]]
@@ -122,6 +136,8 @@ kind = "official"
 source = "llama3-paper"
 quote = "We aim to minimize GPU pause time during checkpointing and increase checkpoint frequency to reduce the amount of lost work after a recovery."
 verified = "supported"
+checked_by = "回填:取证引入于 4bcfbd2,早于语义核对规则(11a53c6),未留存核对记录"
+checked_quote_sha = "37a3f32d155ee4cf487744ed7a2136eca200dbcfc563e5611c5fa4f8e76cf346"
 used_by = ["failure-recovery"]
 
 [[claim]]
@@ -131,6 +147,8 @@ kind = "measured"
 source = "bloom-chronicles"
 quote = "With 2.3TB checkpoint size and 40 secs to save a checkpoint we don't want to do it too often."
 verified = "supported"
+checked_by = "回填:取证引入于 4bcfbd2,早于语义核对规则(11a53c6),未留存核对记录"
+checked_quote_sha = "bc9944b3564fb45b917f557c56fb0618b29f13ab18c1c557acc9bfd46a3d7dbf"
 used_by = ["failure-recovery"]
 
 [[claim]]
@@ -140,6 +158,8 @@ kind = "measured"
 source = "bloom-chronicles"
 quote = "so now with 100 iterations per checkpoint we would lose at most 3h."
 verified = "supported"
+checked_by = "回填:取证引入于 4bcfbd2,早于语义核对规则(11a53c6),未留存核对记录"
+checked_quote_sha = "7962218ddcc40f616015099780000f520f25a2e09bad2a3ccb2ea43650aa655f"
 used_by = ["failure-recovery"]
 
 [[claim]]
@@ -149,6 +169,8 @@ kind = "measured"
 source = "bytecheckpoint-paper"
 quote = "Assume failures are evenly distributed within one checkpoint interval"
 verified = "supported"
+checked_by = "回填:取证引入于 4bcfbd2,早于语义核对规则(11a53c6),未留存核对记录"
+checked_quote_sha = "18c8d19266c2c1cc2c8406ff805ff305498c2844b8549244dcf62dcbb0c3bd55"
 
 [[claim]]
 id = "opt-hw-majority"
@@ -157,6 +179,8 @@ kind = "measured"
 source = "opt-27pct"
 quote = "The vast majority of restarts have been due to hardware failures"
 verified = "supported"
+checked_by = "回填:取证引入于 4bcfbd2,早于语义核对规则(11a53c6),未留存核对记录"
+checked_quote_sha = "9e46d299799e82af8682d640c748ef0fa92a509aab932a88aa39461e046cd67d"
 used_by = ["failure-recovery"]
 
 [[claim]]
@@ -166,6 +190,8 @@ kind = "measured"
 source = "opt-27pct"
 quote = "to replace a bad node with once it goes down with ECC errors"
 verified = "supported"
+checked_by = "回填:取证引入于 4bcfbd2,早于语义核对规则(11a53c6),未留存核对记录"
+checked_quote_sha = "5160dffa284de7b968f1c7726bcd3114008030e7d85a18f3a132d8df3f989b0a"
 used_by = ["failure-recovery"]
 
 [[claim]]
@@ -175,6 +201,8 @@ kind = "measured"
 source = "opt-27pct"
 quote = "Replacement through the cloud interface can take hours for a single machine"
 verified = "supported"
+checked_by = "回填:取证引入于 4bcfbd2,早于语义核对规则(11a53c6),未留存核对记录"
+checked_quote_sha = "ae81ab06ec014a33de14e73515d36eb063b68ea99eaab430c44a95b690e6c897"
 used_by = ["failure-recovery"]
 
 [[claim]]
@@ -184,6 +212,8 @@ kind = "official"
 source = "nvidia-xid"
 quote = "Xid94 represents consumption of poisoned memory; Xid 48 represents ECC/DBE errors"
 verified = "supported"
+checked_by = "回填:取证引入于 4bcfbd2,早于语义核对规则(11a53c6),未留存核对记录"
+checked_quote_sha = "3127cfad8f2bf3c843cbd433e88db2029190eabb635c4c65e9572d015a208259"
 used_by = ["failure-recovery"]
 
 [[claim]]
@@ -193,6 +223,8 @@ kind = "official"
 source = "nvidia-xid"
 quote = "After job drain GPU is put to \"reset required \" state so no new jobs can be launched."
 verified = "supported"
+checked_by = "回填:取证引入于 4bcfbd2,早于语义核对规则(11a53c6),未留存核对记录"
+checked_quote_sha = "a44b7ff7ee6a6206424e516d783be3e0398419974960e506efab320bb2ab9dd0"
 used_by = ["failure-recovery"]
 
 [[claim]]
@@ -202,6 +234,8 @@ kind = "official"
 source = "pytorch-distributed"
 quote = "fails with helpful information about which rank may be faulty when crashing"
 verified = "supported"
+checked_by = "回填:取证引入于 4bcfbd2,早于语义核对规则(11a53c6),未留存核对记录"
+checked_quote_sha = "d1fb823458143eac6ddc435d2ac13a9f60172c9c9a5d54ee1ef59798c1d1ca1a"
 used_by = ["failure-recovery"]
 
 [[claim]]
@@ -211,6 +245,8 @@ kind = "measured"
 source = "acme-characterization"
 quote = "prompt diagnosis and recovery from these failures are crucial to enhance training efficiency."
 verified = "supported"
+checked_by = "回填:取证引入于 4bcfbd2,早于语义核对规则(11a53c6),未留存核对记录"
+checked_quote_sha = "c4b56e1e821d43428a3364f8acf4bd564eed666482927d9e59aae5ff55df770d"
 used_by = ["failure-recovery"]
 
 [[claim]]
@@ -220,6 +256,8 @@ kind = "measured"
 source = "meta-reliability"
 quote = "we expect infrastructure failures to impact large jobs, which are rare by absolute number of jobs but occupy significant runtime resources"
 verified = "supported"
+checked_by = "回填:取证引入于 4bcfbd2,早于语义核对规则(11a53c6),未留存核对记录"
+checked_quote_sha = "ec0d46bd25ca322d2fbf14b77685875e298dad5e1f22fe3c2c31c022a8c9eda3"
 used_by = ["failure-recovery"]
 
 [[claim]]
@@ -229,3 +267,5 @@ kind = "measured"
 source = "acme-characterization"
 quote = "jobs that fail because of infrastructure issues often use a substantial number of GPUs ( GPU Demand ) and require considerable effort to restart ( Time to Restart ). They take over 82% GPU resources ( GPU Time ) with only 11% failed job quantity ( Num )."
 verified = "partial"
+checked_by = "回填:取证引入于 4bcfbd2,早于语义核对规则(11a53c6),未留存核对记录"
+checked_quote_sha = "6519ba0dcdacf8c3e51e3bc4290a833458b763d8c10f5730442ac9f6c1623287"
