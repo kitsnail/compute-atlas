@@ -36,15 +36,35 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
+        id: publish
         run: |
           pages=$(python3 -I tools/atlas.py publishes "origin/${{ github.base_ref }}")
           if [ -n "$pages" ]; then
             echo "发布页 PR(status 改为 reviewed):$pages"
+            echo "pages=yes" >> "$GITHUB_OUTPUT"
+            {
+              echo "## 发布页:$(echo $pages | tr ' ' ',')"
+              echo
+              echo "须 kitsnail 阅读产物(artifact \`public\`)后手动合并。守卫不覆盖的事项:"
+              echo "- [ ] 没有对应论断的推理句是否可接受"
+              echo "- [ ] 逐节读 h2,能否复述整页论证"
+              echo
+              echo "还不是 supported 的论断(页面不得引用):"
+              echo '```'
+              python3 -I tools/atlas.py evidence todo | grep -E "^($(echo $pages | tr ' ' '|'))	" || echo "无"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
             if [ -n "$(gh pr view "$PR" --json autoMergeRequest -q '.autoMergeRequest // empty')" ]; then
               gh pr merge --disable-auto "$PR"
               echo "已取消 auto-merge,须 kitsnail 确认后手动合并"
             fi
           fi
+      - name: 上传发布页产物
+        if: steps.publish.outputs.pages == 'yes'
+        uses: actions/upload-artifact@v4
+        with:
+          name: public
+          path: /tmp/atlas-out
       - name: PR 规则
         if: github.event_name == 'pull_request'
         env:
