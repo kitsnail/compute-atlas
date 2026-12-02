@@ -2,6 +2,7 @@ import contextlib
 import hashlib
 import http.server
 import io
+import subprocess
 import tempfile
 import threading
 import unittest
@@ -390,3 +391,45 @@ class VerifyLiveTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PublishesTest(unittest.TestCase):
+    def page(self, status):
+        return HEAD.format(s=status) + "<p>x</p>\n"
+
+    def test_draft_to_reviewed_and_new_reviewed_count(self):
+        head = {"a": self.page("reviewed"), "b": self.page("reviewed"), "c": self.page("draft")}
+        base = {"a": self.page("draft"), "b": ""}
+        self.assertEqual(prcheck.publishes(base, head), ["a", "b"])
+
+    def test_already_reviewed_or_draft_edits_do_not_count(self):
+        head = {"a": self.page("reviewed") + "改动", "b": self.page("draft")}
+        base = {"a": self.page("reviewed"), "b": self.page("draft")}
+        self.assertEqual(prcheck.publishes(base, head), [])
+
+    def test_cli_on_real_git_repo(self):
+        with tempfile.TemporaryDirectory() as d:
+            def git(*a):
+                subprocess.run(["git", "-C", d, "-c", "user.name=t", "-c", "user.email=t@t", *a],
+                               check=True, capture_output=True)
+            git("init", "-q", "-b", "main")
+            Path(d, "content").mkdir()
+            Path(d, "content/a.html").write_text(self.page("draft"), encoding="utf-8")
+            Path(d, "content/b.html").write_text(self.page("draft"), encoding="utf-8")
+            git("add", "."); git("commit", "-q", "-m", "base")
+            git("checkout", "-q", "-b", "pr")
+            Path(d, "content/a.html").write_text(self.page("reviewed"), encoding="utf-8")
+            Path(d, "content/b.html").write_text(self.page("draft") + "改", encoding="utf-8")
+            git("commit", "-qam", "pr")
+            old = atlas.ROOT
+            atlas.ROOT = Path(d)
+            try:
+                out = io.StringIO()
+                with contextlib.redirect_stdout(out):
+                    self.assertEqual(atlas.cmd_publishes(["main"]), 0)
+                self.assertEqual(out.getvalue().split(), ["a"])
+                with contextlib.redirect_stdout(io.StringIO()):
+                    self.assertEqual(atlas.cmd_publishes(["nope"]), 2)
+                    self.assertEqual(atlas.cmd_publishes([]), 2)
+            finally:
+                atlas.ROOT = old
