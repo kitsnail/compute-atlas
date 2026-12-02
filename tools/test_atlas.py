@@ -100,11 +100,19 @@ GOOD = {
     "source": [{"id": "s1", "url": "https://x/doc", "version": "v1", "fetched": "2026-12-01",
                 "sha256": "a" * 64}],
     "claim": [{"id": "c1", "text": "t", "kind": "official", "source": "s1", "quote": "q", "verified": "supported",
-                "checked_by": "测试", "checked_quote_sha": evidence.quote_sha("q")}],
+                "checked_by": "语义核对 #1(测试)", "checked_quote_sha": evidence.quote_sha("q")}],
 }
 
 
 class EvidenceTest(unittest.TestCase):
+    def test_todo_lists_non_supported(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "p.toml").write_text(
+                '[[claim]]\nid="a"\nverified="supported"\n[[claim]]\nid="b"\nverified="partial"\n'
+                '[[claim]]\nid="c"\nverified="pending"\n', encoding="utf-8")
+            self.assertEqual(evidence.todo(d), [("p", "b", "partial"), ("p", "c", "pending")])
+
     def used(self, **kw):
         return {"source": GOOD["source"], "claim": [dict(GOOD["claim"][0], used_by=["a"], **kw)]}
 
@@ -157,6 +165,8 @@ class EvidenceTest(unittest.TestCase):
         self.assertEqual(run(), [])
         self.assertTrue(run(checked_by=""))
         self.assertTrue(run(checked_by=None))
+        self.assertTrue(run(checked_by="测试"))
+        self.assertTrue(run(checked_by="语义核对 #(无编号)"))
         self.assertTrue(run(quote="q 已改"))
         self.assertTrue(run(checked_quote_sha="0" * 64))
         unsup = dict(GOOD["claim"][0], verified="unsupported")
@@ -187,7 +197,7 @@ class EvidenceTest(unittest.TestCase):
             '[[source]]\nid = "s"\nurl = "https://example.org/x"\nversion = "v1"\nfetched = "2026-12-01"\n'
             'sha256 = "%s"\n'
             '[[claim]]\nid = "c"\ntext = "t"\nkind = "official"\nsource = "s"\nquote = "q"\nverified = "%s"\n'
-            'checked_by = "测试"\nchecked_quote_sha = "%s"\n'
+            'checked_by = "语义核对 #1(测试)"\nchecked_quote_sha = "%s"\n'
         )
         with tempfile.TemporaryDirectory() as ok, tempfile.TemporaryDirectory() as bad:
             sha = evidence.quote_sha("q")

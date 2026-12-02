@@ -15,6 +15,7 @@ HEX64 = re.compile(r"[0-9a-f]{64}")
 CLAIM_KEYS = ("id", "text", "kind", "source", "quote", "verified")
 KINDS = ("official", "measured", "secondary")
 VERIFIED = ("supported", "partial", "unsupported", "pending")
+CHECKED_BY = re.compile(r"语义核对 #\d+")
 CHECKED = ("supported", "partial")  # 语义核对写入过的取值,须带核对记录(AGENTS 语义核对)
 
 
@@ -111,6 +112,16 @@ def verify(evidence_dir, cache_dir):
     return errs
 
 
+def todo(directory):
+    """还不是 supported 的论断:(页名, 论断 id, verified),按页名与 id 排序。"""
+    out = []
+    for f in sorted(Path(directory).glob("*.toml")):
+        data = tomllib.loads(f.read_text(encoding="utf-8"))
+        out += [(f.stem, c.get("id", "?"), c.get("verified")) for c in data.get("claim", [])
+                if c.get("verified") != "supported"]
+    return sorted(out)
+
+
 def check_file(name, data, page, pages=None):
     errs = []
     sources = data.get("source", [])
@@ -150,6 +161,8 @@ def check_file(name, data, page, pages=None):
         if c["verified"] in CHECKED:
             if _blank(c.get("checked_by")):
                 errs.append(f"evidence/{name}: claim {cid} 为 {c['verified']},缺 checked_by(核对来源)")
+            elif not CHECKED_BY.match(c["checked_by"]):
+                errs.append(f"evidence/{name}: claim {cid} 的 checked_by 须以「语义核对 #N」开头(N 为 issue 号)")
             if c.get("checked_quote_sha") != quote_sha(c["quote"]):
                 errs.append(f"evidence/{name}: claim {cid} 的引文与核对时不一致,须重新语义核对并更新 checked_quote_sha")
         if pages is not None:
