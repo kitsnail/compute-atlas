@@ -33,6 +33,18 @@ def quote_sha(quote):
 UA = "compute-atlas-evidence/1"
 
 
+ARTICLE = re.compile(rb"<article\b.*?</article>", re.S)
+
+
+def content_digest(url, data):
+    """来源哈希的口径:arXiv HTML 只取 <article> 正文(外层站点外壳随 arXiv 部署变化),其余取整文档。"""
+    if url.startswith("https://arxiv.org/html/"):
+        m = ARTICLE.search(data)
+        if m:
+            return hashlib.sha256(m.group(0)).hexdigest()
+    return hashlib.sha256(data).hexdigest()
+
+
 def fetch_url(url, dest=None):
     """直连(不走代理),自有 UA。返回 (状态码, 字节, sha256);dest 非空时落盘。"""
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
@@ -42,7 +54,7 @@ def fetch_url(url, dest=None):
             status, data = r.status, r.read()
     except urllib.error.HTTPError as e:
         status, data = e.code, e.read()
-    digest = hashlib.sha256(data).hexdigest()
+    digest = content_digest(url, data)
     if dest is not None:
         dest = Path(dest)
         dest.parent.mkdir(parents=True, exist_ok=True)

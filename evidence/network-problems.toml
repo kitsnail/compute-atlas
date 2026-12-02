@@ -3,14 +3,14 @@ id = "llama3-paper"
 url = "https://arxiv.org/html/2407.21783v3"
 version = "Llama 3 Herd of Models 论文 arXiv 2407.21783v3 HTML 版"
 fetched = "2026-12-02"
-sha256 = "30595a452414eb355aa49cb8d93a7f7c7a9ae644c82f04cf749e29e759f2a584"
+sha256 = "47fd02ccbdfb19aed6617843987c30e6a24f6bd5f8c8d8fea7f5c5a7541e9de4"
 
 [[source]]
 id = "megascale-paper"
 url = "https://arxiv.org/html/2402.15627v1"
 version = "MegaScale 论文 arXiv 2402.15627 v1 HTML 版"
 fetched = "2026-12-02"
-sha256 = "46a368a61c72fbe9ab55e04503a4cd063bbf99c2738b3f0aeee9558452ff75ae"
+sha256 = "cfeb9c6ffcc3c2052a83b6361d77018f5079675e6852817b38ccecfa6fd6a096"
 
 [[source]]
 id = "nccl-networking"
