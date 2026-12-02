@@ -1,0 +1,26 @@
+name: verify-live
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify-live:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: 核对线上页面与产物一致
+        run: |
+          url=$(python3 -I -c "import tomllib;print(tomllib.load(open('site/site.toml','rb'))['url'].rstrip('/'))")
+          files=$(git diff --name-only --diff-filter=d HEAD^ HEAD -- 'public/*.html' | grep -v '^public/404\.html$' || true)
+          if [ -z "$files" ]; then echo "public/ 无页面变更,跳过"; exit 0; fi
+          rc=0
+          for f in $files; do
+            name=$(basename "$f" .html)
+            if [ "$name" = index ]; then target="$url/"; else target="$url/$name"; fi
+            echo "== $f -> $target"
+            python3 -I tools/atlas.py verify-live "$target" --wait 300 --expect "$f" || rc=1
+          done
+          exit $rc
