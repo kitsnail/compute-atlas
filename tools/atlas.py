@@ -59,7 +59,7 @@ def cmd_build(args):
     return 0
 
 
-EVIDENCE_USAGE = "用法: evidence check|fetch URL|excerpt FILE TEXT|verify"
+EVIDENCE_USAGE = "用法: evidence check|todo|fetch URL|excerpt FILE TEXT|verify"
 
 
 def cmd_evidence(args):
@@ -69,6 +69,13 @@ def cmd_evidence(args):
     sub, rest = args[0], args[1:]
     if sub == "check" and not rest:
         return cmd_check([])
+    if sub == "todo" and not rest:
+        rows = evidence_mod.todo(ROOT / "evidence")
+        for page, cid, state in rows:
+            print(f"{page}\t{cid}\t{state}")
+        if not rows:
+            print("ok: 论断全部 supported")
+        return 0
     if sub == "fetch" and len(rest) == 1:
         cache = ROOT / ".cache" / "evidence"
         dest = evidence_mod.cache_file(cache, rest[0])
