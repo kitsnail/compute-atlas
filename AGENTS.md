@@ -63,6 +63,7 @@ compute-atlas:AI 算力与 Kubernetes 生态的个人技术研究总结,从芯�
   - 正文三块:动机与关联 issue、范围、验证(命令与输出,标明已验证/未验证);另加一致性检查:这条规则是否与已有规则冲突,是否已有权威位置。
   - 以上规则由 `pr-check` 在 CI 检查。检查全绿后 squash 合并,无需人工批准;合并后自动删分支。
   - 合并后由 `.github/workflows/verify-live.yml` 对改动的 `public/*.html` 执行 `verify-live URL --wait 300 --expect <文件>`,轮询到线上 200 且字节数与产物一致;`public/` 无变更时(如 `draft` 初稿)跳过。该 workflow 失败表示部署未生效,不计入「main 红」,但须手动复核。
+  - 改动 `evidence/` 的 PR 与 main 推送由 `.github/workflows/evidence-live.yml` 联网执行 `evidence verify`,核对来源哈希与摘录;它不是必选检查,失败表示外部原文已变或摘录失效,不计入「main 红」,但须手动复核。
 - **main 红了**:修复 PR 优先,修好前不合并其他 PR。
 - **冷读**不作为发布门槛,不单开 issue。阻塞修订的判据只有三类:无证据的结论、未定义的术语、缺结构图或表;措辞强弱与机制解释记为非阻塞建议,写在 issue 评论里。修订最多一轮自动修订,之后由 kitsnail 阅读发布产物确认。
 

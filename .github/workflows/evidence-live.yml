@@ -1,0 +1,17 @@
+name: evidence-live
+on:
+  pull_request:
+    paths: ['evidence/**', '.github/workflows/evidence-live.yml']
+  push:
+    branches: [main]
+    paths: ['evidence/**', '.github/workflows/evidence-live.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  evidence-live:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 联网核对来源哈希与摘录
+        run: python3 -I tools/atlas.py evidence verify
