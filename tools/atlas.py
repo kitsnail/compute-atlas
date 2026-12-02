@@ -1,5 +1,6 @@
 """唯一入口:python3 -I tools/atlas.py <test|check|build|evidence|verify-live>(D-007)。"""
 import sys
+import time
 import unittest
 import urllib.error
 import urllib.request
@@ -100,13 +101,44 @@ def fetch(url):
         return e.code, len(e.read())
 
 
-def cmd_verify_live(args):
-    if len(args) != 1:
-        print("用法: verify-live URL")
+VERIFY_LIVE_USAGE = "用法: verify-live URL [--wait SECONDS] [--expect FILE]"
+POLL_SECONDS = 5
+
+
+def cmd_verify_live(args, fetcher=fetch, sleep=time.sleep):
+    """合并后核对线上。--wait 轮询到 200(部署滞后);--expect 比对字节数与本地产物。"""
+    opts = {"--wait": "0", "--expect": None}
+    pos = []
+    it = iter(args)
+    for a in it:
+        if a in opts:
+            val = next(it, None)
+            if val is None:
+                print(VERIFY_LIVE_USAGE)
+                return 2
+            opts[a] = val
+        else:
+            pos.append(a)
+    if len(pos) != 1 or not opts["--wait"].isdigit():
+        print(VERIFY_LIVE_USAGE)
         return 2
-    status, size = fetch(args[0])
+    url = pos[0]
+    tries = int(opts["--wait"]) // POLL_SECONDS + 1
+    for i in range(tries):
+        status, size = fetcher(url)
+        if status == 200 and size > 0 or i == tries - 1:
+            break
+        sleep(POLL_SECONDS)
     print(f"{status} {size} bytes")
-    return 0 if status == 200 and size > 0 else 1
+    if status != 200 or size <= 0:
+        return 1
+    if opts["--expect"] is not None:
+        want = Path(opts["--expect"]).stat().st_size
+        if size != want:
+            print(f"大小不一致:线上 {size},本地 {want}")
+            return 1
+        print(f"与 {opts['--expect']} 一致")
+    return 0
 
 
 COMMANDS = {"test": cmd_test, "check": cmd_check, "build": cmd_build,

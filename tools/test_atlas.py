@@ -1,5 +1,7 @@
+import contextlib
 import hashlib
 import http.server
+import io
 import tempfile
 import threading
 import unittest
@@ -264,6 +266,10 @@ class BuildTest(unittest.TestCase):
 
 
 class VerifyLiveTest(unittest.TestCase):
+    def run_quiet(self, *a, **kw):
+        with contextlib.redirect_stdout(io.StringIO()):
+            return atlas.cmd_verify_live(*a, **kw)
+
     def test_fetch_status_size_and_ua(self):
         seen = []
 
@@ -284,6 +290,38 @@ class VerifyLiveTest(unittest.TestCase):
         self.assertEqual(atlas.fetch(base + "/missing"), (404, 5))
         srv.shutdown()
         self.assertTrue(all(u.startswith("compute-atlas-verify") for u in seen))
+
+    def test_wait_polls_until_200(self):
+        calls, naps = [], []
+
+        def fetcher(url):
+            calls.append(url)
+            return (200, 9) if len(calls) == 3 else (404, 7)
+
+        code = self.run_quiet(["http://x/a", "--wait", "30"], fetcher=fetcher, sleep=naps.append)
+        self.assertEqual(code, 0)
+        self.assertEqual(len(calls), 3)
+        self.assertEqual(naps, [atlas.POLL_SECONDS, atlas.POLL_SECONDS])
+
+    def test_wait_gives_up_after_budget(self):
+        naps = []
+        code = self.run_quiet(["http://x/a", "--wait", "10"],
+                                     fetcher=lambda u: (404, 7), sleep=naps.append)
+        self.assertEqual(code, 1)
+        self.assertEqual(len(naps), 2)  # 10 // 5 + 1 = 3 次尝试,两次间隔
+
+    def test_expect_compares_size(self):
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d, "p.html")
+            f.write_bytes(b"12345")
+            ok = self.run_quiet(["http://x/a", "--expect", str(f)], fetcher=lambda u: (200, 5))
+            bad = self.run_quiet(["http://x/a", "--expect", str(f)], fetcher=lambda u: (200, 6))
+            self.assertEqual((ok, bad), (0, 1))
+
+    def test_usage_errors(self):
+        self.assertEqual(self.run_quiet([]), 2)
+        self.assertEqual(self.run_quiet(["http://x/a", "--wait"]), 2)
+        self.assertEqual(self.run_quiet(["http://x/a", "--wait", "abc"]), 2)
 
 
 if __name__ == "__main__":
