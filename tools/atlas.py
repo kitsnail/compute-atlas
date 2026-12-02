@@ -1,4 +1,4 @@
-"""唯一入口:python3 -I tools/atlas.py <test|check|build|evidence|verify-live|pr-check|publishes>(D-007)。"""
+"""唯一入口:python3 -I tools/atlas.py <test|check|build|evidence|verify-live|pr-check|publishes|issue-check>(D-007)。"""
 import subprocess
 import sys
 import time
@@ -15,6 +15,7 @@ import build as build_mod  # noqa: E402
 import evidence as evidence_mod  # noqa: E402
 import guards  # noqa: E402
 import pages as pages_mod  # noqa: E402
+import issuecheck  # noqa: E402
 import prcheck  # noqa: E402
 
 
@@ -205,8 +206,27 @@ def cmd_publishes(args):
     return 0
 
 
+ISSUE_CHECK_USAGE = "用法: issue-check --body-file F --labels A,B"
+
+
+def cmd_issue_check(args):
+    """CI 用:检查 issue 的标签与依赖段是否符合 AGENTS「工作流」规则。"""
+    opts = dict(zip(args[::2], args[1::2]))
+    if len(args) % 2 or set(opts) != {"--body-file", "--labels"} or len(opts) != len(args) // 2:
+        print(ISSUE_CHECK_USAGE)
+        return 2
+    body = Path(opts["--body-file"]).read_text(encoding="utf-8")
+    errs = issuecheck.check(body, [l for l in opts["--labels"].split(",") if l])
+    for e in errs:
+        print(f"FAIL {e}")
+    if not errs:
+        print("ok: issue 规则检查通过")
+    return 1 if errs else 0
+
+
 COMMANDS = {"test": cmd_test, "check": cmd_check, "build": cmd_build,
-            "evidence": cmd_evidence, "verify-live": cmd_verify_live, "pr-check": cmd_pr_check, "publishes": cmd_publishes}
+            "evidence": cmd_evidence, "verify-live": cmd_verify_live, "pr-check": cmd_pr_check, "publishes": cmd_publishes,
+            "issue-check": cmd_issue_check}
 
 
 def main(argv):
