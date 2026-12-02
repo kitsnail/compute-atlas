@@ -160,8 +160,16 @@ def check_file(name, data, page, pages=None):
             errs.append(f"evidence/{name}: 已发布页面不得有 pending 论断 {cid}")
     if page.published:
         urls = {s.get("url") for s in sources}
-        for u in sorted(footer_links(page.body) - urls):
+        footer = footer_links(page.body)
+        for u in sorted(footer - urls):
             errs.append(f"{name}: 页脚链接不在证据 source 里 {u}")
+        by_id = {s.get("id"): s.get("url") for s in sources}
+        cited = {by_id.get(c.get("source")) for c in claims
+                 if isinstance(c.get("used_by"), list) and page.name in c["used_by"]}
+        for u in sorted(footer & urls - cited):
+            errs.append(f"{name}: 页脚来源 {u} 没有被任何 used_by 登记了本页的论断引用")
+        for u in sorted(cited - footer - {None}):
+            errs.append(f"{name}: used_by 登记了本页的论断来自 {u},页脚却没有这个来源")
     return errs
 
 
