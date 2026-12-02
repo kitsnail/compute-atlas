@@ -172,7 +172,7 @@ figcaption b{color:var(--ink)}
       </div>
       <figcaption><b>读法:</b>实线箭头从左往右是因果推进:故障导致整作业停下,停下后回到检查点,检查点之后的工作丢失。紫色虚线从下往上,表示检查点间隔决定丢失的那一段有多长。</figcaption>
     </figure>
-    <p>BLOOM 的训练记录里,一次 GPU 崩溃造成了 7.3 小时的工作量损失,原因是故障发生在下一次检查点保存之前。所以问题不在故障本身,而在它把损失放大到整作业的范围。下一节看这段损失的上限由什么决定。</p>
+    <p>BLOOM 的训练记录里,一次故障造成了 7.3 小时的工作量损失,故障发生在检查点保存之前的 2 次迭代内。所以问题不在故障本身,而在它把损失放大到整作业的范围。下一节看这段损失的上限由什么决定。</p>
   </div>
 </section>
 
@@ -204,7 +204,7 @@ figcaption b{color:var(--ink)}
       </div>
       <div class="card">
         <h3><span class="n">备用节点</span>压缩替换</h3>
-        <p>缺少足够的备用节点,就难以替换因 ECC 错误下线的坏节点。OPT 的记录里,通过云平台替换单台机器可能要数小时。</p>
+        <p>因 ECC 错误下线的坏节点需要替换。OPT 的记录里,通过云平台替换单台机器可能要数小时。</p>
       </div>
       <div class="card">
         <h3><span class="n">排查</span>压缩定位</h3>
@@ -224,10 +224,6 @@ figcaption b{color:var(--ink)}
       <div class="card">
         <h3><span class="n">XID</span>找到坏卡</h3>
         <p>Xid 48 表示 ECC/DBE 错误,Xid 94 表示读取了被毒化的内存。作业排空后,GPU 进入需要复位的状态,在复位之前不能启动新作业。</p>
-      </div>
-      <div class="card">
-        <h3><span class="n">barrier</span>确认挂住的 rank</h3>
-        <p>monitored_barrier 在超时崩溃时,会给出哪个 rank 可能有故障的信息。</p>
       </div>
     </div>
     <p>推论:处理顺序是先隔离坏卡并复位,再从检查点续跑。这个顺序由两份来源拼出,不是任何一份直接给出的流程。Acme 论文称,对这类故障及时诊断与恢复,对训练效率至关重要。</p>
@@ -255,7 +251,6 @@ figcaption b{color:var(--ink)}
         <li>BLOOM-176B 训练记录(chronicles.md):支撑一次故障损失 7.3 小时工作量,以及检查点 2.3TB、保存约 40 秒、每 100 次迭代保存的实测配置(单项目记录)。<a href="https://raw.githubusercontent.com/bigscience-workshop/bigscience/master/train/tr11-176B-ml/chronicles.md">原文</a></li>
         <li>OPT-175B 训练记录,27% 进度更新(单项目记录):支撑绝大多数重启由硬件引起、备用节点与替换耗时。<a href="https://raw.githubusercontent.com/facebookresearch/metaseq/main/projects/OPT/chronicles/27_percent_update.md">原文</a></li>
         <li>NVIDIA XID Errors 文档(Xid Catalog):支撑 Xid 48、Xid 94 的含义,以及排空后 GPU 需复位。<a href="https://docs.nvidia.com/deploy/xid-errors/analyzing-xid-catalog.html">原文</a></li>
-        <li>PyTorch 文档 distributed.rst(v2.5.0):支撑 monitored_barrier 在崩溃时给出可能故障的 rank。<a href="https://raw.githubusercontent.com/pytorch/pytorch/v2.5.0/docs/source/distributed.rst">原文</a></li>
         <li>Characterization of LLM Development in the Datacenter(Acme):支撑及时诊断与恢复对训练效率的重要性。<a href="https://arxiv.org/html/2403.07648">原文</a></li>
         <li>Revisiting Reliability in Large-Scale ML Research Clusters(Meta):支撑基础设施故障预计影响大作业(单一来源)。<a href="https://arxiv.org/html/2410.21680">原文</a></li>
       </ul>
