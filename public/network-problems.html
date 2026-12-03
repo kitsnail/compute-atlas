@@ -143,7 +143,7 @@ figcaption b{color:var(--ink)}
   <div class="wrap">
     <p class="label">读法</p>
     <h2>先按来源记录的对应关系读图,再用症状表缩小排查范围</h2>
-    <p class="lead">图中的箭头表示“左侧线索与右侧表现曾在来源中被同时记录”，不表示所有集群都存在同一条必然因果链。它把本页的线索分成路径、拥塞和链路/接口三组，表格再列出来源明确记录的表现。</p>
+    <p class="lead">图中的箭头表示“左侧线索与右侧表现曾在来源中被同时记录”，不表示所有集群都存在同一条必然因果链。三类网络线索分别汇入 NCCL 与作业表现，表格再列出来源明确记录的对应关系。</p>
     <figure class="fig">
       <div class="figbox">
         <svg viewBox="0 0 1040 260" role="img" aria-labelledby="network-flow-title network-flow-desc">
@@ -161,7 +161,7 @@ figcaption b{color:var(--ink)}
           </g>
         </svg>
       </div>
-      <figcaption><b>图的读法：</b>从左向右追问“是哪一类事件改变了下一层的表现”；从右向左排查时，用作业症状反推优先检查位置。</figcaption>
+      <figcaption><b>图的读法：</b>从左向右阅读三类线索与作业表现的对应关系；需要排查时，进入 <a href="network-triage">训练网络分诊</a> 的分层复现。</figcaption>
     </figure>
   </div>
 </section>
@@ -206,7 +206,7 @@ figcaption b{color:var(--ink)}
         <tr><td>全对全 + 默认 DCQCN,规模变大</td><td>拥塞、PFC 水平升高</td><td>先核对论文记录的拥塞与 PFC 线索</td></tr>
         <tr><td>网卡频繁 flapping</td><td>训练停滞或速度下降</td><td>网卡、AOC 线缆与交换机之间的链路质量</td></tr>
         <tr><td>接口 UP,节点间实际不通</td><td>NCCL 初始化失败或挂起</td><td>NCCL 实际使用的接口与跨节点连通性</td></tr>
-        <tr><td>延迟高或不稳定,带宽同时波动</td><td>可能是拥塞、重传或链路降级</td><td>网络计数器、拥塞控制与链路状态</td></tr>
+        <tr><td>延迟高或不稳定,带宽同时波动</td><td>可能是拥塞、重传或链路降级</td><td>对照 NCCL 文档中的拥塞与配置线索</td></tr>
       </tbody>
     </table>
     <p>NCCL 文档还指出,RoCE 性能问题常与拥塞控制或无损网络配置有关,不一定是链路彻底故障。因此先根据指标和接口状态定位，再决定是否修改 NCCL；不要把所有低带宽都归因于 NCCL 参数。</p>
@@ -216,13 +216,13 @@ figcaption b{color:var(--ink)}
 <section class="sec">
   <div class="wrap">
     <p class="label">症状到动作</p>
-    <h2>来源记录的网络线索对应不同作业表现,同一规模对比才能缩小范围</h2>
-    <p class="lead">下面的表把来源记录按作业表现重新排列，给出线索之间的对应关系。它给出方向，不替代 <a href="network-triage">训练网络分诊</a> 中的完整分层复现。</p>
+    <h2>来源记录把网络线索与不同作业表现对应起来</h2>
+    <p class="lead">下面的表把来源记录按作业表现重新排列，给出线索之间的对应关系；完整分层复现见 <a href="network-triage">训练网络分诊</a>。</p>
     <table class="tbl">
       <thead><tr><th>作业表现</th><th>网络侧线索</th><th>优先检查</th></tr></thead>
       <tbody>
         <tr><td>全规模才变慢</td><td>论文分别记录了大流难均衡与全对全拥塞</td><td>对照路径均衡和拥塞两类来源记录</td></tr>
-        <tr><td>延迟和带宽一起抖动</td><td>拥塞、重传或链路降级</td><td>网络计数器、链路状态、无损网络配置</td></tr>
+        <tr><td>延迟和带宽一起抖动</td><td>拥塞、重传或链路降级</td><td>对照 NCCL 文档中的拥塞、重传与无损网络配置线索</td></tr>
         <tr><td>训练停滞或速度突然下降</td><td>论文记录为网卡 flapping</td><td>对照网卡、AOC 线缆与交换机链路质量</td></tr>
         <tr><td>NCCL 初始化失败或挂起</td><td>NCCL 文档记录接口 UP 但节点间不通</td><td>核对该文档条件，再进入 <a href="network-triage">训练网络分诊</a></td></tr>
         <tr><td>低层网络通过,作业仍慢</td><td>网络证据不足以解释症状</td><td>转向节点内、掉队者和应用层,见 <a href="stragglers-and-hangs">慢与挂</a></td></tr>
@@ -235,7 +235,7 @@ figcaption b{color:var(--ink)}
 <section class="sec">
   <div class="wrap">
     <p class="label">缓解与边界</p>
-    <h2>缓解动作要跟着故障层走,网络层排除后就转向作业与节点问题</h2>
+    <h2>论文记录的缓解集中在路径设计、链路恢复与通信参数</h2>
     <p class="lead">MegaScale 记录的应对包括设计拓扑与调度流量以减少 ECMP 哈希冲突、用多轨连接分散路径、显式调大 NCCL 超时,以及调整重传定时器和重试次数以应对链路 flapping。它们都是特定集群的工程记录，不能脱离硬件、规模和链路质量直接复制。</p>
     <div class="grid g2">
       <div class="card"><h3><span class="n">路径</span>先解决流量集中</h3><p>检查拓扑、ECMP 分布和多轨连接是否符合当前通信模式；不要把单个案例的网卡数量当成通用要求。</p></div>
