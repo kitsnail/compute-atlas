@@ -11,7 +11,7 @@ summary = "训练作业 Pending 常被归因为集群没卡,实际可能卡在�
     <h1>GPU 训练作业排不上队:先分清卡在准入还是放置,再看 Kueue 与 Volcano 的放置归属</h1>
     <p class="sub">作业 Pending 时,"集群没卡"是常见的第一反应。读完这一页,你能说清:作业在哪一关被挡住;Kueue 与 Volcano 各自把判断放在哪一步;两边的拓扑约束描述的是什么维度;选型由哪个结构差异决定。整组一起放行的 gang 语义见 <a href="gang-scheduling">Gang 调度</a>,本页不重复。</p>
     <div class="verdict">
-      <p><span class="tag">一句话</span>作业排不上队,先看它卡在准入(配额够不够开始)还是放置(节点能不能放下)。Kueue 管前者、把后者交给 kube-scheduler;Volcano 的入队、分配与回收都在自己的调度器里。选型的分界线是"放置要不要交给 kube-scheduler",而不是哪个项目更新。</p>
+      <p><span class="tag">一句话</span>作业排不上队,先看它卡在准入(配额够不够开始)还是放置(节点能不能放下)。Kueue 管前者、把后者交给 kube-scheduler;Volcano 的入队、分配与回收都在自己的调度器里。选型取决于放置是否交给 kube-scheduler 等前提;下面的推论各带前提,前提未取证处列为开放问题。</p>
     </div>
   </div>
 </section>
@@ -32,8 +32,8 @@ summary = "训练作业 Pending 常被归因为集群没卡,实际可能卡在�
       </tbody>
     </table>
     <div class="callout warn">
-      <p class="t">扩展资源不能超卖</p>
-      <p>GPU 这类扩展资源不可超售,request 与 limit 必须相等。配额按整卡计,不能像 CPU 那样靠超卖凑出容量,所以配额是否够,直接决定作业能不能开始。</p>
+      <p class="t">扩展资源不可超售</p>
+      <p>扩展资源不可超售,同时设置 request 与 limit 时两者必须相等。GPU 作为扩展资源,因此不能靠超卖取得额外容量。</p>
     </div>
     <div class="callout inference">
       <p>推论:若 Workload 还没有被 Kueue 准入,先去查配额与资源风味;若 Workload 已准入而 Pod 仍未调度,问题在放置层,调整配额不会改变结果。</p>
@@ -87,7 +87,7 @@ summary = "训练作业 Pending 常被归因为集群没卡,实际可能卡在�
       </div>
       <figcaption><b>读法:</b>实线箭头从左往右是作业的一生。上行的裁决点有两个:Kueue 决定能不能开始,kube-scheduler 决定放到哪台节点。下行的裁决点只有一个调度器:enqueue 判断能不能排进去,allocate 为其分配资源。青色虚线是回收方向:其他队列借走的资源由 reclaim 收回。</figcaption>
     </figure>
-    <p>在 Kueue 中,ClusterQueue 是集群级资源,管理一个资源池,并定义用量上限与公平共享规则。<span class="ref-note">单一来源</span> 同一 Cohort 内,ClusterQueue 的 borrowingLimit 限定它能借用的、其他 ClusterQueue 未使用的名义配额。<span class="ref-note">单一来源</span> ResourceFlavor 通过 .spec.nodeLabels 关联集群中的一个节点子集,把配额落到节点上。<span class="ref-note">单一来源</span></p>
+    <p>在 Kueue 中,ClusterQueue 是集群级资源,管理一个资源池,并定义用量上限与公平共享规则。<span class="ref-note">单一来源</span> 同一 Cohort 内,ClusterQueue 的 borrowingLimit 限定它能借用的、其他 ClusterQueue 未使用的名义配额。<span class="ref-note">单一来源</span> ResourceFlavor 通过 .spec.nodeLabels 关联集群中的一个节点子集。<span class="ref-note">单一来源</span></p>
     <p>Volcano 的 actions 与 tiers(插件)都配置在同一个 volcano-scheduler-configmap 中。<span class="ref-note">单一来源</span> enqueue 判断集群空闲资源能否满足工作负载的基本需求:满足则把 podgroup 置为 inqueue,否则保持 pending。<span class="ref-note">单一来源</span> allocate 尝试为 podgroup 状态为 inqueue 的工作负载分配资源。<span class="ref-note">单一来源</span> reclaim 找出资源已被其他队列借用的队列,并把资源收回。<span class="ref-note">单一来源</span> capacity 插件为队列的每个资源维度指定 deserved 资源,由此实现队列间的借用与出借。<span class="ref-note">单一来源</span></p>
     <table class="tbl">
       <thead><tr><th>环节</th><th>Kueue</th><th>Volcano</th></tr></thead>
@@ -95,10 +95,10 @@ summary = "训练作业 Pending 常被归因为集群没卡,实际可能卡在�
         <tr><td>队列是什么</td><td>ClusterQueue,一个资源池与用量规则</td><td>queue,与 podgroup 一起参与入队与回收</td></tr>
         <tr><td>能否开始由谁定</td><td>配额预留(准入第一阶段)</td><td>enqueue:空闲资源能否满足基本需求</td></tr>
         <tr><td>队列间借用</td><td>Cohort 与 borrowingLimit</td><td>capacity 插件:按维度指定 deserved 资源</td></tr>
-        <tr><td>放置由谁做</td><td>准入后交 kube-scheduler</td><td>同一个 Volcano 调度器的 allocate 动作</td></tr>
+        <tr><td>节点放置由谁做</td><td>准入后交 kube-scheduler</td><td>未取证(allocate 动作的分配范围见正文)</td></tr>
       </tbody>
     </table>
-    <p>两条路径的分界在放置:Kueue 把放置留给 kube-scheduler,Volcano 的 allocate 在自己的调度器里完成分配。allocate 具体如何挑选节点,本文档没有说明,本页不把它当作"放置到某台机器"来描述。整组一起放行的判断属于 gang 语义,见 <a href="gang-scheduling">Gang 调度</a>。</p>
+    <p>Kueue 的准入之后,放置留给 kube-scheduler。Volcano 的 allocate 为 inqueue 的工作负载分配资源,但它是否在同一调度器内完成节点放置,本文档没有说明;本页不把 allocate 描述为"放置到某台机器",这一点列为开放问题。整组一起放行的判断属于 gang 语义,见 <a href="gang-scheduling">Gang 调度</a>。</p>
   </div>
 </section>
 <section class="sec">
@@ -106,19 +106,19 @@ summary = "训练作业 Pending 常被归因为集群没卡,实际可能卡在�
     <p class="label">TOPOLOGY</p>
     <h2>拓扑约束两边表达的维度不同:Kueue TAS 描述机柜与块的物理层级,Volcano HyperNode 描述网络交换机的层级</h2>
     <p class="lead">两边都在约束"哪些节点放在一起",但一个从数据中心的分区结构出发,一个从网络设备的连接结构出发。维度不同,不能当成同一件事互换。</p>
-    <p>Kueue 的拓扑感知调度(TAS)提供一组 API,用于利用拓扑信息优化 Pod 放置。<span class="ref-note">单一来源</span> 它用节点标签表示数据中心中节点的层级结构;数据中心的组织单元呈机柜(rack)与块(block)的层级,一个块内含多个机柜。<span class="ref-note">单一来源</span> 在带 Provisioning AdmissionCheck 的 TAS 流程中,拓扑分配是准入的一个阶段,结果写在 Workload 对象上。<span class="ref-note">单一来源</span></p>
+    <p>Kueue 的拓扑感知调度(TAS)提供一组 API,用于利用拓扑信息优化 Pod 放置。<span class="ref-note">单一来源</span> 它用节点标签表示数据中心中节点的层级结构;数据中心的组织单元呈机柜(rack)与块(block)的层级,一个块内含多个机柜。<span class="ref-note">单一来源</span> 在 Provisioning AdmissionCheck 的 TAS 流程中,拓扑分配是准入的一个阶段,结果写在 Workload 对象上。<span class="ref-note">单一来源</span></p>
     <p>Volcano 的 HyperNode 表示网络拓扑性能域,通常映射到交换机或 ToR;多个 HyperNode 按层级连接成树形结构。<span class="ref-note">单一来源</span> 作业的网络拓扑约束为 hard 模式时,作业内任务须部署在同一 HyperNode 内。<span class="ref-note">单一来源</span></p>
     <table class="tbl">
       <thead><tr><th>维度</th><th>Kueue TAS</th><th>Volcano HyperNode</th></tr></thead>
       <tbody>
         <tr><td>表达什么</td><td>数据中心节点的层级,如机柜与块</td><td>网络拓扑性能域,如交换机或 ToR</td></tr>
         <tr><td>如何组织</td><td>节点标签上的层级约定</td><td>HyperNode 对象按层级连成树</td></tr>
-        <tr><td>约束发生在哪一步</td><td>准入流程中的拓扑分配阶段</td><td>Volcano 调度时按 HyperNode 约束作业任务</td></tr>
+        <tr><td>约束发生在哪一步</td><td>Provisioning AdmissionCheck 的 TAS 流程中的拓扑分配阶段</td><td>Volcano 调度时按 HyperNode 约束作业任务</td></tr>
         <tr><td>集群要提前提供什么</td><td>标识节点位置的标签</td><td>描述网络层级的 HyperNode</td></tr>
       </tbody>
     </table>
     <div class="callout inference">
-      <p>推论:作业要求落在同一网络交换层级时,HyperNode 的 hard 约束直接表达这一点;要求落在同一机柜或块时,Kueue TAS 的节点标签层级表达这一点。两套表达描述的不是同一件事,不能互相替代。</p>
+      <p>推论:作业要求落在同一网络交换层级时,HyperNode 的 hard 约束直接表达这一点;要求落在同一机柜或块时,Kueue TAS 的节点标签层级表达这一点。两套表达的层级来源不同;它们是否指向同一批节点,取决于节点标签与交换机层级是否一致。</p>
       <p>前提:集群的节点标签按机柜与块划分,HyperNode 按交换机层级建立(依据 <code>kueue-tas-racks-blocks</code>、<code>kueue-tas-node-labels</code>、<code>volcano-hypernode</code>、<code>volcano-hypernode-hard</code>)。</p>
       <p>失效条件:节点标签按供电或机房划分、与网络层级不一致时,两套表达对不上,同一个"放得近"在两边指的不是同一批节点。</p>
     </div>
@@ -128,16 +128,16 @@ summary = "训练作业 Pending 常被归因为集群没卡,实际可能卡在�
 <section class="sec">
   <div class="wrap">
     <p class="label">DECISION</p>
-    <h2>选型取决于放置归属与拓扑信息的来源;混用、迁移成本与两者并存的情形没有证据,只能列为开放问题</h2>
+    <h2>选型取决于放置归属;混用、迁移成本与两者并存的情形没有证据,只能列为开放问题</h2>
     <p class="lead">下面每一条都是推论,不是论断。它们的成立依赖前提,前提变了结论也要跟着变。</p>
     <div class="callout inference">
-      <p>推论 A:若要求准入与节点放置分开、放置沿用 kube-scheduler 的语义,方向是 Kueue;若要求入队判断与资源回收由同一个调度器完成,方向是 Volcano。</p>
-      <p>前提:集群的放置路径只有一条——Kueue 准入后由 kube-scheduler 放置,或 Volcano 自己完成入队与分配(依据 <code>kueue-admission-split</code>、<code>volcano-config-single</code>、<code>volcano-enqueue</code>、<code>volcano-reclaim</code>)。</p>
+      <p>推论 A:若要求准入与节点放置分开、放置沿用 kube-scheduler 的语义,方向是 Kueue;若要求入队判断由同一个调度器完成,方向是 Volcano(入队判断见 <code>volcano-enqueue</code>)。</p>
+      <p>前提:集群只走一条放置路径——Kueue 准入后由 kube-scheduler 放置,或 Volcano 自己完成入队与分配(依据 <code>kueue-admission-split</code>、<code>volcano-config-single</code>、<code>volcano-enqueue</code>);未取证的假设:同一批节点上两个调度者不并存。</p>
       <p>失效条件:两个调度者被放在同一批节点上时,"选一个"的前提不成立,结果既不是 Kueue 的分工也不是 Volcano 的分工;这一情形本页没有证据。</p>
     </div>
     <div class="callout inference">
       <p>推论 B:需要跨团队共享配额、按名义配额借用时,Kueue 用 Cohort 与 borrowingLimit 表达,Volcano 用 capacity 的 deserved 资源表达;两者都能表达借用,选哪个仍回到推论 A 的放置归属。</p>
-      <p>前提:借用规则是"按队列的名义配额出借与回收"这一形态(依据 <code>kueue-cohort-borrow</code>、<code>volcano-capacity</code>、<code>volcano-reclaim</code>)。</p>
+      <p>前提:借用规则是"按队列的名义配额出借"这一形态(依据 <code>kueue-cohort-borrow</code>、<code>volcano-capacity</code>);未取证的假设:Kueue 一侧的资源回收与此相同。</p>
       <p>失效条件:需要的借用规则不是这个形态(例如按时间段或按优先级另定),两边的文档都没有说明,本页不能给出判断。</p>
     </div>
     <div class="callout warn">
@@ -152,7 +152,7 @@ summary = "训练作业 Pending 常被归因为集群没卡,实际可能卡在�
     <footer>
       <h4>来源与口径</h4>
       <ul>
-        <li>以下资料均为 2026-12-03 取用。本页论断均来自单一来源,正文已逐条标注「单一来源」。</li>
+        <li>以下资料均为 2026-12-03 取用。正文中的论断均来自单一来源,并标注「单一来源」;未标注的句子是推论或由推论导出的说明。</li>
         <li>Kueue v0.21.0 文档,《Concepts / Admission》:支撑准入第一阶段配额预留检查 GPU 等资源。<a href="https://raw.githubusercontent.com/kubernetes-sigs/kueue/v0.21.0/site/content/en/docs/concepts/admission.md">原文</a></li>
         <li>Kueue v0.21.0 文档,《Concepts / Resource Flavor》:支撑 ResourceFlavor 的 nodeLabels,以及准入后 kube-scheduler 执行完整节点约束。<a href="https://raw.githubusercontent.com/kubernetes-sigs/kueue/v0.21.0/site/content/en/docs/concepts/resource_flavor.md">原文</a></li>
         <li>Kueue v0.21.0 文档,《Concepts / Cluster Queue》:支撑 ClusterQueue 的资源池定义与 borrowingLimit。<a href="https://raw.githubusercontent.com/kubernetes-sigs/kueue/v0.21.0/site/content/en/docs/concepts/cluster_queue.md">原文</a></li>
@@ -163,7 +163,7 @@ summary = "训练作业 Pending 常被归因为集群没卡,实际可能卡在�
         <li>Volcano v1.16.1 文档,《How to configure scheduler》:支撑 actions 与 tiers 同处 volcano-scheduler-configmap,以及 enqueue、allocate、reclaim 动作。<a href="https://raw.githubusercontent.com/volcano-sh/volcano/v1.16.1/docs/user-guide/how_to_configure_scheduler.md">原文</a></li>
         <li>Volcano v1.16.1 文档,《Capacity Plugin User Guide》:支撑 capacity 插件以 deserved 资源实现借用与出借。<a href="https://raw.githubusercontent.com/volcano-sh/volcano/v1.16.1/docs/user-guide/how_to_use_capacity_plugin.md">原文</a></li>
         <li>Volcano v1.16.1 文档,《Network Topology Aware Scheduling》:支撑 HyperNode 表示网络拓扑性能域、按层级成树,以及 hard 模式约束。<a href="https://raw.githubusercontent.com/volcano-sh/volcano/v1.16.1/docs/user-guide/how_to_use_network_topology_aware_scheduling.md">原文</a></li>
-        <li>页面中的前提、推荐与失效条件均为推论,未在上述来源中找到直接支持,也未经实际集群验证。</li>
+        <li>推论的前提引用证据文件中的 supported 论断;未取证的假设已在前提中写明。本页未经实际集群验证。</li>
       </ul>
     </footer>
   </div>
