@@ -7,7 +7,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from guards import footer_links
+from guards import footer_links, premise_claims
 from pages import Page
 
 SOURCE_KEYS = ("id", "url", "version", "fetched", "sha256")
@@ -212,7 +212,13 @@ def check(pages, evidence_dir):
             errs.append(f"evidence/{f.stem}: 不是合法 TOML:{e}")
             continue
         errs += check_file(f.stem, data, page, pages)
+        status = {c.get("id"): c.get("verified") for c in data.get("claim", [])}
+        for cid in premise_claims(page):
+            if status.get(cid) != "supported":
+                errs.append(f"{page.name}: 推论前提引用的论断 {cid} 须在 evidence/{f.stem}.toml 中为 supported")
     for p in pages.values():
+        if p.name not in names and premise_claims(p):
+            errs.append(f"{p.name}: 推论前提引用了论断,但缺少 evidence/{p.name}.toml")
         if p.published and p.name not in names:
             errs.append(f"{p.name}: 已发布页面缺少 evidence/{p.name}.toml")
     return errs

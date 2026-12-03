@@ -94,8 +94,16 @@ class GuardsTest(unittest.TestCase):
         self.assertTrue(guards.inference(page(body='<div class="callout inference"><p>前提:y</p><p>失效条件:z</p></div>')))
         self.assertTrue(guards.inference(page(body='<div class="callout inference"><p>推论:x</p><p>失效条件:z</p></div>')))
         self.assertTrue(guards.inference(page(body='<div class="callout inference"><p>推论:x</p><p>前提:y</p></div>')))
-        good = '<div class="callout inference"><p>推论:x</p><p>前提:y</p><p>失效条件:z</p></div>'
+        good = '<div class="callout inference"><p>推论:x</p><p>前提:<code>c1</code></p><p>失效条件:z</p></div>'
         self.assertEqual(guards.inference(page(body=good)), [])
+
+    def test_inference_premise_needs_claim_or_unverified_mark(self):
+        bare = '<div class="callout inference"><p>推论:x</p><p>前提:y</p><p>失效条件:z</p></div>'
+        self.assertTrue(guards.inference(page(body=bare)))
+        marked = '<div class="callout inference"><p>推论:x</p><p>前提:未取证的假设,y</p><p>失效条件:z</p></div>'
+        self.assertEqual(guards.inference(page(body=marked)), [])
+        self.assertEqual(guards.inference(page(name="network-triage", body=bare)), [])
+        self.assertEqual(guards.premise_claims(page(body=marked.replace("未取证的假设", "<code>c2</code>"))), ["c2"])
 
     def test_published_links_to_draft(self):
         a = page("a", '<a href="b.html">b</a>')
@@ -225,6 +233,20 @@ class EvidenceTest(unittest.TestCase):
             self.assertEqual(evidence.check({}, ok), [])
             (Path(bad) / "b.toml").write_text(toml % ("a" * 64, "maybe", sha), encoding="utf-8")
             self.assertTrue(evidence.check({}, bad))
+
+    def test_inference_premise_claim_must_be_supported(self):
+        toml = (
+            '[[source]]\nid = "s"\nurl = "https://example.org/x"\nversion = "v1"\nfetched = "2026-12-01"\n'
+            'sha256 = "%s"\n'
+            '[[claim]]\nid = "c"\ntext = "t"\nkind = "official"\nsource = "s"\nquote = "q"\nverified = "pending"\n'
+        ) % ("a" * 64)
+        blk = '<div class="callout inference"><p>推论:x</p><p>前提:<code>%s</code></p><p>失效条件:z</p></div>'
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "a.toml").write_text(toml, encoding="utf-8")
+            errs = evidence.check({"a": page(status="draft", body=blk % "c")}, d)
+            self.assertTrue(any("须在" in e and "supported" in e for e in errs))
+            errs = evidence.check({"a": page(status="draft", body=blk % "nope")}, d)
+            self.assertTrue(any("nope" in e for e in errs))
 
     def test_published_needs_evidence_file(self):
         with tempfile.TemporaryDirectory() as d:
