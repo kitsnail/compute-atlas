@@ -135,7 +135,7 @@ figcaption b{color:var(--ink)}
 <li class="card"><a href="failure-recovery">同步训练里一张卡坏了就是整作业坏了:丢多少由检查点间隔定,停多久由替换速度定</a><p>同步训练没有局部容错:一张卡坏了,整作业重启并回到最近一次检查点。丢多少由检查点间隔决定,停多久由替换机器的速度决定。</p></li>
 <li class="card"><a href="gang-scheduling">Gang 调度:为什么训练任务要么全部启动,要么都不启动</a><p>分布式训练的一组 Pod 必须同时调度;默认的逐 Pod 调度会让部分 Pod 占着资源干等,gang 调度把它们当作一个整体处理。</p></li>
 <li class="card"><a href="gpu-queueing">GPU 训练作业排不上队:先分清卡在准入还是放置,再看 Kueue 与 Volcano 各在哪一步判断</a><p>训练作业 Pending 常被归因为集群没卡,实际可能卡在配额准入,也可能卡在节点放置;两关的判断者不同。非 TAS 的 Kueue 作业在准入后把放置交给 kube-scheduler;Volcano 的 enqueue、allocate、reclaim 动作配置在同一个调度器中。</p></li>
-<li class="card"><a href="network-problems">训练网络线索如何对应停滞或变慢,再按症状缩小排查范围</a><p>多机训练的网络问题可从三类线索观察:大流的路径均衡、拥塞与 PFC、链路和接口状态。NCCL 文档与论文记录了这些线索对应的带宽波动、停滞、变慢或初始化挂起。</p></li>
+<li class="card"><a href="network-problems">训练网络为什么慢:差别在流有没有分开、队列有没有满、链路断没断</a><p>同步训练被网络拖慢,只有三处位置:大流没有分开、队列满后 PFC 把压力传回上游、链路 flapping。给出两条因果链、各段的缓解与代价,以及判断该查哪一条的判据。</p></li>
 <li class="card"><a href="network-triage">多机训练变慢或卡住时,先分清是停还是慢,再用分层复现把网络与其他原因分开</a><p>多机 GPU 训练在 K8s 上变慢或卡住时,先按停与慢分流,排除单卡与节点内原因,用 NCCL 诊断与分层复现判断是否为网络,并给出何时放弃网络假设。</p></li>
 <li class="card"><a href="numerical-stability">loss 尖峰在指标上可见;PaLM 回退并跳过数据批次,OPT 只重启,问题会回来</a><p>loss 尖峰在指标上可见。PaLM 回退到尖峰前约 100 步并跳过一段数据批次;OPT-175B 只重启,问题会回来。</p></li>
 <li class="card"><a href="stragglers-and-hangs">同步训练里一张慢卡会拖慢整个作业,故障时通信可能停住且不报错</a><p>同步训练的速度由最慢的机器决定;一张慢卡会拖慢整个作业。故障时整组 GPU 可能停在 NCCL 集合通信里,而挂起不一定伴随超时信号。</p></li>
