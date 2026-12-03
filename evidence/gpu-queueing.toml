@@ -147,7 +147,7 @@ quote = "and a set of APIs for Kueue administrators and users to utilize the inf
 verified = "supported"
 checked_by = "语义核对 #167(独立 subagent,逐条对照论断与引文)"
 checked_quote_sha = "1473038a02a539ac70c23327dcf91c0d2e0e678a5b6f31fa7e08be97e490a9e8"
-used_by = []
+used_by = ["gpu-queueing"]
 
 [[claim]]
 id = "volcano-config-single"
@@ -180,7 +180,7 @@ quote = "Try to allocate resource to workloads whose corresponding podgroup stat
 verified = "supported"
 checked_by = "语义核对 #167(独立 subagent,逐条对照论断与引文)"
 checked_quote_sha = "c506945141330bf1bbe3b88a7a4694e9afd94d7cf83193f25baa89bef7f80bc7"
-used_by = []
+used_by = ["gpu-queueing"]
 
 [[claim]]
 id = "volcano-reclaim"
@@ -231,7 +231,7 @@ quote = "Extended resources are fully-qualified resource names outside the `kube
 verified = "supported"
 checked_by = "语义核对 #167(独立 subagent,逐条对照论断与引文)"
 checked_quote_sha = "a62b1a6c281423d44c95422489a6f96e30336ceaa67bc81ae584bef71028941a"
-used_by = []
+used_by = ["gpu-queueing"]
 
 [[claim]]
 id = "gpu-custom-resource"
@@ -242,7 +242,7 @@ quote = "Once you have installed the plugin, your cluster exposes a custom sched
 verified = "supported"
 checked_by = "语义核对 #167(独立 subagent,逐条对照论断与引文)"
 checked_quote_sha = "aa1de2dbd78cebccdf06411e10a480362fac5e245f404e53fd2788cba966003a"
-used_by = []
+used_by = ["gpu-queueing"]
 
 [[claim]]
 id = "kueue-tas-node-labels"
@@ -253,7 +253,7 @@ quote = "We propose a lightweight model for representing the hierarchy of nodes 
 verified = "supported"
 checked_by = "语义核对 #167(独立 subagent,逐条对照论断与引文)"
 checked_quote_sha = "605dddd0e71f09aefb22a5b217543c4467e53d702cd89239b8f7862de4470d5d"
-used_by = []
+used_by = ["gpu-queueing"]
 
 [[claim]]
 id = "kueue-tas-racks-blocks"
@@ -264,7 +264,7 @@ quote = "We observe that the data centers have a hierarchical structure of their
 verified = "supported"
 checked_by = "语义核对 #167(独立 subagent,逐条对照论断与引文)"
 checked_quote_sha = "2035e3e7d575118d0bc9ebf80e737304f027c177a959f05511004829267e3b3c"
-used_by = []
+used_by = ["gpu-queueing"]
 
 [[claim]]
 id = "kueue-tas-admission-stage"
@@ -275,7 +275,7 @@ quote = "**Topology assignment**: Kueue sets topology assignment, on the Workloa
 verified = "supported"
 checked_by = "语义核对 #167(独立 subagent,逐条对照论断与引文)"
 checked_quote_sha = "8de599e33182574c6e5affefa3d8766ff314a4386b12ac9f4a130cf1a486aa5a"
-used_by = []
+used_by = ["gpu-queueing"]
 
 [[claim]]
 id = "volcano-hypernode-tree"
@@ -286,7 +286,7 @@ quote = "Multiple HyperNodes are connected hierarchically to form a tree structu
 verified = "supported"
 checked_by = "语义核对 #167(独立 subagent,逐条对照论断与引文)"
 checked_quote_sha = "2a7556c7725b041c07be08ef3de6da5bf723f6475a3c7fc40a155dabedbd6e54"
-used_by = []
+used_by = ["gpu-queueing"]
 
 [[claim]]
 id = "volcano-hypernode-hard"
@@ -297,4 +297,4 @@ quote = "Hard constraint, tasks within the job must be deployed within the same 
 verified = "supported"
 checked_by = "语义核对 #167(独立 subagent,逐条对照论断与引文)"
 checked_quote_sha = "304b2f2b4541a9ef7e810fa7615b04e96f75340756eac5a1bbec61be41893841"
-used_by = []
+used_by = ["gpu-queueing"]
