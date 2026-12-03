@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>训练网络事件如何变成停滞或变慢,再按症状定位到路径与链路</title>
-<meta name="description" content="多机训练的网络问题沿着一条可追踪的链传播:大流与路径不均制造拥塞,拥塞或链路抖动改变 NCCL 通信,作业最终表现为带宽波动、停滞、变慢或初始化挂起。">
+<title>训练网络线索如何对应停滞或变慢,再按症状缩小排查范围</title>
+<meta name="description" content="多机训练的网络问题可从三类线索观察:大流的路径均衡、拥塞与 PFC、链路和接口状态。NCCL 文档与论文记录了这些线索对应的带宽波动、停滞、变慢或初始化挂起。">
 <style>
 /* 站点样式。版式沿用 chip-to-cluster/src/shared/base.css,删除未用的页型样式。
    全部系统字体,不引外部资源;样式在构建时内联。 */
@@ -131,10 +131,10 @@ figcaption b{color:var(--ink)}
 <section class="hero">
   <div class="wrap">
     <p class="kicker">网络</p>
-    <h1>训练网络事件如何变成停滞或变慢,再按症状定位到路径与链路</h1>
+    <h1>训练网络线索如何对应停滞或变慢,再按症状缩小排查范围</h1>
     <p class="sub">读完你能说清:训练通信在哪一层运行,大流为什么会让路径不均,拥塞与链路抖动怎样改变 NCCL 的表现,以及看到某种症状时先查哪一层。具体分诊顺序见 <a href="network-triage">训练网络分诊</a>。</p>
     <div class="verdict">
-      <p><span class="tag">一句话</span>网络问题不是从“网络坏了”直接跳到训练停滞,而是沿着“负载 → 路径 → 队列与链路 → NCCL → 作业”的链传播。先确认症状属于哪一段,再把检查范围缩到对应的路径、拥塞或接口。</p>
+      <p><span class="tag">一句话</span>训练变慢或停滞时，先把现象分成路径均衡、拥塞与 PFC、链路抖动、接口连通性几类线索，再按 NCCL 文档和论文记录的对应关系缩小排查范围。</p>
     </div>
   </div>
 </section>
@@ -142,22 +142,22 @@ figcaption b{color:var(--ink)}
 <section class="sec">
   <div class="wrap">
     <p class="label">读法</p>
-    <h2>先沿传播方向读图,再用症状表把排查落到具体层</h2>
-    <p class="lead">图中的箭头表示“左侧发生的网络事件改变右侧通信行为或作业表现”,不是控制协议的全部时序。它把本页的五个问题串成一条链;表格再把链上的表现映射回优先检查位置。</p>
+    <h2>先按来源记录的对应关系读图,再用症状表缩小排查范围</h2>
+    <p class="lead">图中的箭头表示“左侧线索与右侧表现曾在来源中被同时记录”，不表示所有集群都存在同一条必然因果链。它把本页的线索分成路径、拥塞和链路/接口三组，表格再列出来源明确记录的表现。</p>
     <figure class="fig">
       <div class="figbox">
         <svg viewBox="0 0 1040 260" role="img" aria-labelledby="network-flow-title network-flow-desc">
-          <title id="network-flow-title">训练网络事件到作业症状的传播链</title>
-          <desc id="network-flow-desc">训练负载产生大流,路径不均形成拥塞,拥塞或链路抖动改变 NCCL 通信,最终表现为带宽波动、停滞、变慢或初始化挂起。</desc>
+          <title id="network-flow-title">训练网络线索与作业症状的对应关系</title>
+          <desc id="network-flow-desc">图中并列展示训练负载、路径均衡、拥塞与链路线索、NCCL 表现和作业症状；箭头表示来源记录中的对应关系，不表示普遍因果。</desc>
           <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#4f46e5"/></marker></defs>
           <g font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle">
             <rect x="18" y="74" width="174" height="92" rx="12" fill="#eef2ff" stroke="#c7d2fe"/><text x="105" y="108" fill="#0f172a" font-weight="700" font-size="16">训练负载</text><text x="105" y="136" fill="#334155" font-size="13">大流 / 全对全</text>
-            <rect x="222" y="74" width="174" height="92" rx="12" fill="#eef2ff" stroke="#c7d2fe"/><text x="309" y="108" fill="#0f172a" font-weight="700" font-size="16">路径分布</text><text x="309" y="136" fill="#334155" font-size="13">ECMP 哈希不均</text>
-            <rect x="426" y="74" width="174" height="92" rx="12" fill="#fffbeb" stroke="#fcd34d"/><text x="513" y="108" fill="#0f172a" font-weight="700" font-size="16">网络事件</text><text x="513" y="136" fill="#334155" font-size="13">拥塞 / 抖动 / 不通</text>
-            <rect x="630" y="74" width="174" height="92" rx="12" fill="#f0fdfa" stroke="#99f6e4"/><text x="717" y="108" fill="#0f172a" font-weight="700" font-size="16">NCCL 通信</text><text x="717" y="136" fill="#334155" font-size="13">延迟、带宽、初始化</text>
+            <rect x="222" y="74" width="174" height="92" rx="12" fill="#eef2ff" stroke="#c7d2fe"/><text x="309" y="108" fill="#0f172a" font-weight="700" font-size="16">路径线索</text><text x="309" y="136" fill="#334155" font-size="13">ECMP 难均衡</text>
+            <rect x="426" y="74" width="174" height="92" rx="12" fill="#fffbeb" stroke="#fcd34d"/><text x="513" y="108" fill="#0f172a" font-weight="700" font-size="16">来源记录</text><text x="513" y="136" fill="#334155" font-size="13">拥塞 / PFC / flapping</text>
+            <rect x="630" y="74" width="174" height="92" rx="12" fill="#f0fdfa" stroke="#99f6e4"/><text x="717" y="108" fill="#0f172a" font-weight="700" font-size="16">NCCL / 作业</text><text x="717" y="136" fill="#334155" font-size="13">延迟、带宽、停滞</text>
             <rect x="834" y="74" width="188" height="92" rx="12" fill="#fff1f2" stroke="#fecdd3"/><text x="928" y="108" fill="#0f172a" font-weight="700" font-size="16">作业表现</text><text x="928" y="136" fill="#334155" font-size="13">变慢 / 停滞 / 挂起</text>
             <g stroke="#4f46e5" stroke-width="2" marker-end="url(#arrow)"><line x1="192" y1="120" x2="218" y2="120"/><line x1="396" y1="120" x2="422" y2="120"/><line x1="600" y1="120" x2="626" y2="120"/><line x1="804" y1="120" x2="830" y2="120"/></g>
-            <text x="105" y="216" fill="#56647a" font-size="12">先确认通信范围</text><text x="309" y="216" fill="#56647a" font-size="12">再看路径是否集中</text><text x="513" y="216" fill="#56647a" font-size="12">区分持续拥塞与瞬时故障</text><text x="717" y="216" fill="#56647a" font-size="12">看日志与带宽/延迟</text><text x="928" y="216" fill="#56647a" font-size="12">决定下一步检查</text>
+            <text x="105" y="216" fill="#56647a" font-size="12">通信范围</text><text x="309" y="216" fill="#56647a" font-size="12">路径均衡线索</text><text x="513" y="216" fill="#56647a" font-size="12">拥塞或链路线索</text><text x="717" y="216" fill="#56647a" font-size="12">NCCL 表现</text><text x="928" y="216" fill="#56647a" font-size="12">作业症状</text>
           </g>
         </svg>
       </div>
@@ -169,12 +169,12 @@ figcaption b{color:var(--ink)}
 <section class="sec">
   <div class="wrap">
     <p class="label">通信层</p>
-    <h2>跨服务器训练通信使用 RoCE,服务器内的 NVLink 会让同一症状拥有两条路径</h2>
+    <h2>跨服务器训练通信使用 RoCE,而 NVLink 与 RoCE 混用会增加调试难度</h2>
     <p class="lead">Llama 3 论文记录的 405B 训练使用基于 Arista 7800 与 Minipack2 交换机的 RoCE fabric,同一服务器内的 GPU 通过 NVLink 连接。论文同时指出,NVLink 与 RoCE 混用增加了大规模训练的调试难度。</p>
     <table class="tbl">
       <thead><tr><th>通信范围</th><th>记录中的网络</th><th>排查含义</th></tr></thead>
       <tbody>
-        <tr><td>跨服务器</td><td>RoCE fabric</td><td>优先看路径、拥塞、链路与 NCCL 接口</td></tr>
+        <tr><td>跨服务器</td><td>RoCE fabric</td><td>来源记录了路径、拥塞、链路与 NCCL 相关线索</td></tr>
         <tr><td>服务器内</td><td>NVLink</td><td>同样的作业症状不能直接归因于 RoCE</td></tr>
       </tbody>
     </table>
@@ -185,9 +185,9 @@ figcaption b{color:var(--ink)}
 <section class="sec">
   <div class="wrap">
     <p class="label">路径</p>
-    <h2>大模型训练的大流难以被传统 ECMP 均衡,路径集中会把局部压力带到作业层</h2>
+    <h2>大模型训练的大流难以被传统 ECMP 均衡,两篇论文分别记录了路径与拥塞设计</h2>
     <p class="lead">Llama 3 论文称,大模型训练产生的 fat flows 难以用传统 ECMP 在所有可用路径上均衡。论文记录的 E-ECMP 通过对 RoCE 报文头的附加字段做哈希来分散流;MegaScale 则通过设计拓扑和调度训练流量减少哈希冲突。</p>
-    <p>这两种记录说明的是同一个排查方向：看到全规模通信才出现的性能问题时，先确认流量是否集中在少数路径，再讨论更高层的 NCCL 参数。MegaScale 的多轨做法把服务器的八张 200G 网卡连接到八台不同交换机，是该论文的设计案例，不是所有集群的默认方案。</p>
+    <p>两篇论文分别记录了路径均衡和大规模拥塞的设计经验。它们可以共同提示排查方向，但不能据此断言所有全规模性能问题都由路径集中造成。MegaScale 的多轨做法把服务器的八张 200G 网卡连接到八台不同交换机，是该论文的设计案例，不是所有集群的默认方案。</p>
     <div class="callout">
       <p class="t">规模是结论的一部分</p>
       <p>小规模节点对测试通过，只能说明那次路径和负载组合没有暴露问题。不能据此证明全规模并发下不存在 ECMP 哈希冲突或拥塞；对比时要记录节点集合、并发规模、网卡和通信模式。</p>
@@ -203,7 +203,7 @@ figcaption b{color:var(--ink)}
     <table class="tbl">
       <thead><tr><th>网络侧事件</th><th>NCCL 或作业表现</th><th>先查什么</th></tr></thead>
       <tbody>
-        <tr><td>全对全 + 默认 DCQCN,规模变大</td><td>拥塞、PFC 水平升高</td><td>拥塞控制、无损网络配置和路径分布</td></tr>
+        <tr><td>全对全 + 默认 DCQCN,规模变大</td><td>拥塞、PFC 水平升高</td><td>先核对论文记录的拥塞与 PFC 线索</td></tr>
         <tr><td>网卡频繁 flapping</td><td>训练停滞或速度下降</td><td>网卡、AOC 线缆与交换机之间的链路质量</td></tr>
         <tr><td>接口 UP,节点间实际不通</td><td>NCCL 初始化失败或挂起</td><td>NCCL 实际使用的接口与跨节点连通性</td></tr>
         <tr><td>延迟高或不稳定,带宽同时波动</td><td>可能是拥塞、重传或链路降级</td><td>网络计数器、拥塞控制与链路状态</td></tr>
@@ -216,19 +216,19 @@ figcaption b{color:var(--ink)}
 <section class="sec">
   <div class="wrap">
     <p class="label">症状到动作</p>
-    <h2>先按症状选检查层,再用同一规模的结果决定是否继续怀疑网络</h2>
-    <p class="lead">下面的表把传播链反向使用：从作业表现开始，先找最接近的网络侧线索，再进入对应的检查。它给出方向，不替代 <a href="network-triage">训练网络分诊</a> 中的完整分层复现。</p>
+    <h2>来源记录的网络线索对应不同作业表现,同一规模对比才能缩小范围</h2>
+    <p class="lead">下面的表把来源记录按作业表现重新排列，给出线索之间的对应关系。它给出方向，不替代 <a href="network-triage">训练网络分诊</a> 中的完整分层复现。</p>
     <table class="tbl">
       <thead><tr><th>作业表现</th><th>网络侧线索</th><th>优先检查</th></tr></thead>
       <tbody>
-        <tr><td>全规模才变慢</td><td>大流在少数路径集中,或全对全拥塞</td><td>节点集合、ECMP 分布、拥塞与 PFC 计数</td></tr>
+        <tr><td>全规模才变慢</td><td>论文分别记录了大流难均衡与全对全拥塞</td><td>对照路径均衡和拥塞两类来源记录</td></tr>
         <tr><td>延迟和带宽一起抖动</td><td>拥塞、重传或链路降级</td><td>网络计数器、链路状态、无损网络配置</td></tr>
-        <tr><td>训练停滞或速度突然下降</td><td>网卡 flapping</td><td>网卡、AOC 线缆、交换机端口和恢复时间</td></tr>
-        <tr><td>NCCL 初始化失败或挂起</td><td>接口显示 UP,但节点间不通</td><td>容器内实际接口、跨节点连通性和 NCCL 选接口</td></tr>
+        <tr><td>训练停滞或速度突然下降</td><td>论文记录为网卡 flapping</td><td>对照网卡、AOC 线缆与交换机链路质量</td></tr>
+        <tr><td>NCCL 初始化失败或挂起</td><td>NCCL 文档记录接口 UP 但节点间不通</td><td>核对该文档条件，再进入 <a href="network-triage">训练网络分诊</a></td></tr>
         <tr><td>低层网络通过,作业仍慢</td><td>网络证据不足以解释症状</td><td>转向节点内、掉队者和应用层,见 <a href="stragglers-and-hangs">慢与挂</a></td></tr>
       </tbody>
     </table>
-    <p>性能对比至少要固定节点集合、通信规模、网卡、拓扑和指标定义；只改变一个变量，才能把结果归因到对应层。测试规模或通信模式不一致时，表中的方向不能当作排除结论。</p>
+    <div class="callout inference"><p>推论:把来源中的现象映射到排查顺序时，应先确认测试是否覆盖同一通信规模与模式，再决定能否把某层作为主要嫌疑。</p><p>前提:<code>llama3-ecmp-fat-flows</code>、<code>mega-allreduce-pfc-congestion</code> 与 <code>nccl-latency-congestion</code> 分别支持路径、拥塞和指标线索。</p><p>失效条件:测试规模、通信模式或硬件拓扑不一致时，表格只能提供方向，不能排除其他层。</p></div>
   </div>
 </section>
 
@@ -241,7 +241,7 @@ figcaption b{color:var(--ink)}
       <div class="card"><h3><span class="n">路径</span>先解决流量集中</h3><p>检查拓扑、ECMP 分布和多轨连接是否符合当前通信模式；不要把单个案例的网卡数量当成通用要求。</p></div>
       <div class="card"><h3><span class="n">链路</span>先解决 flapping</h3><p>检查网卡、AOC 线缆和交换机端口的链路质量，再评估超时与重传参数是否需要调整。</p></div>
     </div>
-    <p>若同一规模下路径、链路和集合通信都达到预期，继续调整网络参数的收益会下降，应转向节点内、掉队者或应用层排查。整作业重启与检查点回滚见 <a href="failure-recovery">故障与恢复</a>；本页只解释网络事件到训练症状的传播。</p>
+    <div class="callout inference"><p>推论:当网络侧线索无法解释作业表现时，可以把排查转向节点内、掉队者或应用层。</p><p>前提:<code>nccl-roce-not-link-failure</code> 与 <code>nccl-latency-congestion</code> 支持先区分网络侧拥塞/配置线索，再决定是否继续修改 NCCL。</p><p>失效条件:低层测试没有覆盖作业的规模、通信模式或路径时，不能据此排除网络。</p></div><p>整作业重启与检查点回滚见 <a href="failure-recovery">故障与恢复</a>；本页只解释网络线索与训练症状的对应关系。</p>
   </div>
 </section>
 
