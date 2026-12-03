@@ -70,6 +70,7 @@ quote = "The Kueue checks if the targeted ClusterQueue's available quota and res
 verified = "supported"
 checked_by = "语义核对 #158(独立 subagent,逐条对照论断与引文)"
 checked_quote_sha = "d0a7c8b90d6d93f95c655ebf41b7feac532a9ef0b068046788965b3d321693c0"
+used_by = ["gpu-queueing"]
 
 [[claim]]
 id = "kueue-admission-split"
@@ -80,6 +81,7 @@ quote = "After Kueue admits the `Workload` and injects the matched flavor's `.sp
 verified = "supported"
 checked_by = "语义核对 #158(独立 subagent,逐条对照论断与引文)"
 checked_quote_sha = "b31e8fa857a3072621f8297aafadd0ae336b65c6d9aacb8c8d02031aace3fb88"
+used_by = ["gpu-queueing"]
 
 [[claim]]
 id = "k8s-no-overcommit"
@@ -90,6 +92,7 @@ quote = "Extended resources cannot be overcommitted, so request and limit must b
 verified = "supported"
 checked_by = "语义核对 #158(独立 subagent,逐条对照论断与引文)"
 checked_quote_sha = "19d0c5494a48a6ad15155e627fae3e632497755dc47389c1aac1a86d9cadc81b"
+used_by = ["gpu-queueing"]
 
 [[claim]]
 id = "k8s-unschedulable"
@@ -100,6 +103,7 @@ quote = "If none of the nodes are suitable, the pod remains unscheduled until th
 verified = "supported"
 checked_by = "语义核对 #158(独立 subagent,逐条对照论断与引文)"
 checked_quote_sha = "07fb377d24584168a74e11d1b091b0cb7dcdbbabe6b7ef5b4b8fc120e0032474"
+used_by = ["gpu-queueing"]
 
 [[claim]]
 id = "kueue-clusterqueue-pool"
@@ -110,6 +114,7 @@ quote = "A cluster-scoped resource that governs a pool of resources, defining us
 verified = "supported"
 checked_by = "语义核对 #158(独立 subagent,逐条对照论断与引文)"
 checked_quote_sha = "049b0728e8735999c153036310caf77d41811c617a9a2750074fa35ed4391374"
+used_by = ["gpu-queueing"]
 
 [[claim]]
 id = "kueue-cohort-borrow"
@@ -120,6 +125,7 @@ quote = "is the maximum amount of quota that this ClusterQueue is allowed to bor
 verified = "supported"
 checked_by = "语义核对 #158(独立 subagent,逐条对照论断与引文)"
 checked_quote_sha = "35285ad37649353f07de136d26508f3805621ea798ca01192d386f85c4aa9d3d"
+used_by = ["gpu-queueing"]
 
 [[claim]]
 id = "kueue-flavor-nodelabels"
@@ -130,6 +136,7 @@ quote = "To associate a ResourceFlavor with a subset of nodes of your cluster, y
 verified = "supported"
 checked_by = "语义核对 #158(独立 subagent,逐条对照论断与引文)"
 checked_quote_sha = "00d949d6a8970a7529ae588e838554db92fac9bd90d8331484d289b4824b1da2"
+used_by = ["gpu-queueing"]
 
 [[claim]]
 id = "kueue-tas"
@@ -140,6 +147,7 @@ quote = "and a set of APIs for Kueue administrators and users to utilize the inf
 verified = "supported"
 checked_by = "语义核对 #158(独立 subagent,逐条对照论断与引文)"
 checked_quote_sha = "1473038a02a539ac70c23327dcf91c0d2e0e678a5b6f31fa7e08be97e490a9e8"
+used_by = ["gpu-queueing"]
 
 [[claim]]
 id = "volcano-config-single"
@@ -150,6 +158,7 @@ quote = "All the configurations are configured in the configmap `volcano-schedul
 verified = "supported"
 checked_by = "语义核对 #158(独立 subagent,逐条对照论断与引文)"
 checked_quote_sha = "02dae45b287ac022a338901c662f16f7de41cd727926fbcdb54402fcc42b2aed"
+used_by = ["gpu-queueing"]
 
 [[claim]]
 id = "volcano-enqueue"
@@ -160,6 +169,7 @@ quote = "Judge whether the idle resource in the cluster can satisfy the basic de
 verified = "supported"
 checked_by = "语义核对 #158(独立 subagent,逐条对照论断与引文)"
 checked_quote_sha = "467afc88e986364d0af36e89a67ca63847e0e9eb24af79be6ec7c8289d1fb215"
+used_by = ["gpu-queueing"]
 
 [[claim]]
 id = "volcano-allocate"
@@ -170,6 +180,7 @@ quote = "Try to allocate resource to workloads whose corresponding podgroup stat
 verified = "supported"
 checked_by = "语义核对 #158(独立 subagent,逐条对照论断与引文)"
 checked_quote_sha = "c506945141330bf1bbe3b88a7a4694e9afd94d7cf83193f25baa89bef7f80bc7"
+used_by = ["gpu-queueing"]
 
 [[claim]]
 id = "volcano-reclaim"
@@ -180,6 +191,7 @@ quote = "Pick out queues whose resources have been borrowed by other queues and 
 verified = "supported"
 checked_by = "语义核对 #158(独立 subagent,逐条对照论断与引文)"
 checked_quote_sha = "324a6f9e19f69e4e5707778d9b0643019a245672b73555e7c53ddda0af1d74d3"
+used_by = ["gpu-queueing"]
 
 [[claim]]
 id = "volcano-capacity"
@@ -190,6 +202,7 @@ quote = "it realizes elastic queue capacity management i.e., queue's resource bo
 verified = "supported"
 checked_by = "语义核对 #158(独立 subagent,逐条对照论断与引文)"
 checked_quote_sha = "7d034260009584f1ad3855ee040e377709104c538381cc904bc5c5f5145a300a"
+used_by = ["gpu-queueing"]
 
 [[claim]]
 id = "volcano-hypernode"
@@ -200,3 +213,4 @@ quote = "A HyperNode represents a network topology performance domain, typically
 verified = "supported"
 checked_by = "语义核对 #158(独立 subagent,逐条对照论断与引文)"
 checked_quote_sha = "bc8998a2baccbff6cd84bb47af4560d64e04d80c47f71ed17421162d99ea3060"
+used_by = ["gpu-queueing"]
