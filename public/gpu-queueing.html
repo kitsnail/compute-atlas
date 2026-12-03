@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GPU 训练作业排不上队:先分清卡在准入还是放置,再看 Kueue 与 Volcano 的放置归属</title>
+<meta name="description" content="训练作业 Pending 常被归因为集群没卡,实际可能卡在配额准入,也可能卡在节点放置;两关的判断者不同。非 TAS 的 Kueue 作业在准入后把放置交给 kube-scheduler;Volcano 的 enqueue、allocate、reclaim 动作配置在同一个调度器中;选型取决于放置归属。">
+<style>
+/* 站点样式。版式沿用 chip-to-cluster/src/shared/base.css,删除未用的页型样式。
+   全部系统字体,不引外部资源;样式在构建时内联。 */
+:root{
+  --ink:#0f172a; --body:#334155; --muted:#56647a; --faint:#5d6c81;
+  --line:#e2e8f0; --bg:#f6f8fb; --card:#ffffff;
+  --indigo:#4f46e5; --indigo-bg:#eef2ff; --indigo-line:#c7d2fe;
+  --teal:#0d9488; --teal-bg:#f0fdfa; --teal-line:#99f6e4;
+  --amber:#b45309; --amber-bg:#fffbeb; --amber-line:#fcd34d;
+  --rose:#be123c; --rose-bg:#fff1f2; --rose-line:#fecdd3;
+  --mono:'SF Mono',ui-monospace,Menlo,Consolas,'Liberation Mono',monospace;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--bg); color:var(--body);
+  font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC',sans-serif;
+  font-size:15px; line-height:1.75;
+}
+main{display:block}
+.wrap{max-width:1080px; margin:0 auto; padding:0 20px}
+
+/* 页顶返回入口 */
+.topbar{background:var(--bg); border-bottom:1px solid var(--line)}
+.topbar .wrap{padding-top:9px; padding-bottom:9px}
+.backlink{display:inline-block; font-size:13px; color:var(--muted); text-decoration:none; padding:2px 10px 2px 8px; border:1px solid var(--line); border-radius:999px; background:#fff}
+.backlink::before{content:"←"; margin-right:6px}
+.backlink:hover{color:var(--indigo); border-color:var(--indigo-line)}
+
+/* 顶部 */
+.hero{background:linear-gradient(160deg,#1e1b4b 0%,#312e81 58%,#0f766e 100%); color:#e2e8f0; padding:42px 0 34px}
+.kicker{font-size:12.5px; letter-spacing:.16em; color:#a5b4fc; margin:0 0 10px}
+.hero h1{font-size:29px; line-height:1.35; margin:0 0 10px; color:#fff; font-weight:700; max-width:34em; text-wrap:balance}
+.hero .sub{margin:0 0 22px; color:#c7d2fe; font-size:14.5px; max-width:78ch}
+.verdict{background:rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.22); border-radius:12px; padding:14px 18px}
+.verdict p{margin:0}
+.verdict b{color:#fff}
+.verdict .tag{display:inline-block; font-size:12px; color:#0f172a; background:#5eead4; border-radius:999px; padding:1px 10px; margin-right:10px; font-weight:700}
+
+/* 版块 */
+.sec{padding:38px 0 6px}
+.sec .label{font-size:12px; letter-spacing:.14em; color:var(--faint); margin:0 0 6px}
+.sec h2{font-size:22px; color:var(--ink); margin:0 0 8px; line-height:1.4}
+.sec .lead{margin:0 0 20px; color:var(--body); font-size:15px; max-width:80ch}
+.sec h3{font-size:16px; color:var(--ink); margin:26px 0 10px}
+p{margin:0 0 12px}
+a{color:var(--indigo)}
+strong{color:var(--ink)}
+code{font-family:var(--mono); font-size:.88em; background:#f1f5f9; border:1px solid var(--line); border-radius:4px; padding:1px 5px; color:#0f172a; overflow-wrap:break-word}
+sup.ref{margin-left:.12em; font-size:.72em; line-height:0}
+sup.ref a{color:var(--indigo); text-decoration:none}
+
+/* 卡片 / 标记 */
+.grid{display:grid; gap:14px; margin:0 0 18px}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+@media (max-width:820px){.g3{grid-template-columns:1fr} .g2{grid-template-columns:1fr}}
+.card{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 18px}
+.card h3,.card h4{margin:0 0 6px; font-size:15px; color:var(--ink)}
+.card p:last-child{margin-bottom:0}
+.card .n{display:inline-block; font-family:var(--mono); font-size:11.5px; color:var(--indigo); background:var(--indigo-bg); border-radius:4px; padding:0 6px; margin-right:8px}
+.card.teal{border-color:var(--teal-line); background:var(--teal-bg)}
+.card.warn{border-color:var(--amber-line); background:var(--amber-bg)}
+.card.grey{background:#fbfcfe}
+
+/* 提示块 */
+.callout{border-left:4px solid var(--indigo); background:var(--indigo-bg); border-radius:0 10px 10px 0; padding:14px 18px; margin:0 0 16px}
+.callout.warn{border-color:var(--amber); background:var(--amber-bg)}
+.callout.danger{border-color:var(--rose); background:var(--rose-bg)}
+.callout.teal{border-color:var(--teal); background:var(--teal-bg)}
+.callout .t{font-weight:700; color:var(--ink); margin:0 0 6px}
+.callout p:last-child{margin-bottom:0}
+.takeaway{display:flex; gap:12px; align-items:baseline; background:var(--indigo-bg); border:1px solid var(--indigo-line); border-left:4px solid var(--indigo); border-radius:0 10px 10px 0; padding:11px 16px; margin:0 0 18px; font-size:14.5px; color:var(--ink)}
+.takeaway b{color:var(--indigo); white-space:nowrap; font-size:13px; letter-spacing:.02em}
+
+/* 表格 */
+.tbl{width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line); border-radius:12px; overflow:hidden; font-size:13.5px; margin:0 0 16px}
+.tbl th{background:#f1f5f9; color:var(--ink); text-align:left; font-weight:700; padding:10px 12px; border-bottom:1px solid var(--line); white-space:nowrap}
+.tbl td{padding:10px 12px; border-bottom:1px solid #eef2f7; vertical-align:top}
+.tbl tr:last-child td{border-bottom:0}
+.tbl tbody tr:nth-child(even){background:#fcfdfe}
+.tbl code{white-space:nowrap}
+@media (max-width:820px){.tbl{display:block; overflow-x:auto}}
+
+/* 页脚 */
+footer{margin-top:46px; padding:20px 0 64px; border-top:1px solid var(--line); font-size:13px; color:var(--muted)}
+footer a{color:var(--muted)}
+footer h4{color:var(--ink); font-size:13.5px; margin:16px 0 6px}
+footer h4:first-child{margin-top:0}
+footer ul{margin:0 0 10px; padding-left:20px}
+footer li{margin:0 0 3px}
+footer code{font-size:12.5px}
+
+/* 入口页 */
+ul.index{list-style:none; margin:0; padding:0}
+ul.index li{height:100%}
+ul.index a{font-weight:700; color:var(--ink); text-decoration:none}
+ul.index a:hover{color:var(--indigo); text-decoration:underline}
+ul.index p{margin:6px 0 0; color:var(--muted); font-size:13.5px}
+
+/* 404 */
+.notfound{padding-top:12vh; text-align:center}
+.notfound h1{font-size:24px; color:var(--ink); margin:0 0 8px}
+
+@media print{
+  body{background:#fff; font-size:10.5pt}
+  .topbar,.hero{background:#fff; color:#000; border-bottom:1px solid #ccc}
+  .hero h1,.hero .sub,.kicker{color:#000}
+  .verdict{border-color:#999}
+  footer{break-inside:avoid}
+}
+/* 图框与图说(取自 chip-to-cluster src/shared/base.css 的「图」一节,供故障恢复页的结构图) */
+figure.fig{margin:0 0 20px; background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px 16px 10px}
+figure.fig svg{display:block; width:100%; height:auto}
+figcaption{font-size:12.5px; color:var(--muted); margin-top:10px; padding-top:10px; border-top:1px dashed var(--line)}
+figcaption b{color:var(--ink)}
+.figbox{overflow-x:auto}
+.figbox svg{min-width:760px}
+</style>
+</head>
+<body>
+<main>
+<div class="topbar"><div class="wrap"><a class="backlink" href="index">返回入口</a></div></div>
+
+<section class="hero">
+  <div class="wrap">
+    <p class="kicker">调度</p>
+    <h1>GPU 训练作业排不上队:先分清卡在准入还是放置,再看 Kueue 与 Volcano 的放置归属</h1>
+    <p class="sub">作业 Pending 时,"集群没卡"是常见的第一反应。读完这一页,你能说清:作业在哪一关被挡住;Kueue 与 Volcano 各自把判断放在哪一步;两边的拓扑约束描述的是什么维度;选型由哪个结构差异决定。整组一起放行的 gang 语义见 <a href="gang-scheduling">Gang 调度</a>,本页不重复。</p>
+    <div class="verdict">
+      <p><span class="tag">一句话</span>作业排不上队,先看它卡在准入(配额够不够开始)还是放置(节点能不能放下)。Kueue 管前者;非 TAS 作业的放置交给 kube-scheduler,TAS 的拓扑分配发生在准入阶段。Volcano 的 enqueue、allocate、reclaim 动作配置在同一个调度器里。选型取决于放置归属;下面的推论各带前提,前提未取证处列为开放问题。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="label">PROBLEM</p>
+    <h2>排不上队的作业,先要分清卡在准入还是卡在放置</h2>
+    <p class="lead">同样是 Pending,两关的判断者不同,该查的东西也不同。在准入层查配额与资源风味,在放置层查节点与节点约束。</p>
+    <p>GPU 不在 Kubernetes 的内置资源里。它属于扩展资源:请求的是 <code>kubernetes.io</code> 域之外的全限定资源名,由集群运维方公布、用户在 Pod 里申请。<span class="ref-note">单一来源</span> 安装设备插件后,集群公布的名称是 <code>nvidia.com/gpu</code> 这类自定义可调度资源。<span class="ref-note">单一来源</span> 扩展资源不可超售,同时写 request 与 limit 时两者必须相等。<span class="ref-note">单一来源</span></p>
+    <p>在使用 Kueue 的集群里,作业先过准入。Kueue 的两阶段准入中,第一阶段配额预留检查目标 ClusterQueue 的可用配额与资源风味能否容纳请求的资源,文档列出的资源包括 GPU。<span class="ref-note">单一来源</span></p>
+    <p>准入之后,非 TAS 的 Pod 交给 kube-scheduler,由它对照真实 Node 执行 Pod 中完整的 nodeSelector 与 nodeAffinity。<span class="ref-note">单一来源</span> 找不到合适节点时,Pod 保持未调度,直到调度器能放置它。<span class="ref-note">单一来源</span></p>
+    <table class="tbl">
+      <thead><tr><th>卡在哪一关</th><th>谁做判断</th><th>判断依据</th></tr></thead>
+      <tbody>
+        <tr><td>准入(配额)</td><td>Kueue</td><td>目标 ClusterQueue 的可用配额与资源风味能否容纳请求的资源,包括 GPU</td></tr>
+        <tr><td>放置(节点)</td><td>kube-scheduler</td><td>是否存在满足完整 nodeSelector 与 nodeAffinity 的节点</td></tr>
+      </tbody>
+    </table>
+    <div class="callout warn">
+      <p class="t">扩展资源不可超售</p>
+      <p>扩展资源不可超售,同时设置 request 与 limit 时两者必须相等。GPU 作为扩展资源,因此不能靠超卖取得额外容量。这条限定针对 Pod 的 request 与 limit,不涉及 Volcano enqueue 的判断参数。</p>
+    </div>
+    <div class="callout inference">
+      <p>推论:若 Workload 还没有被 Kueue 准入,先去查配额与资源风味;若 Workload 已准入而 Pod 仍未调度,问题在放置层,调整配额不会改变结果。</p>
+      <p>前提:集群用 Kueue 做准入,作业不走 TAS,准入后放置由 kube-scheduler 完成(依据 <code>kueue-quota-reservation</code>、<code>kueue-admission-split</code>)。</p>
+      <p>失效条件:使用 TAS 时拓扑分配在准入阶段完成,放置层的判断不再只看 kube-scheduler;作业不经 Kueue 准入(没有"准入"这一关可查)时,两关的分法不适用;作业在准入与放置两层同时受限时,只查到其中一层不会得到完整原因。</p>
+    </div>
+  </div>
+</section>
+<section class="sec">
+  <div class="wrap">
+    <p class="label">MECHANISM</p>
+    <h2>Kueue 用配额决定能不能开始,Volcano 的 enqueue、allocate、reclaim 动作配置在同一个调度器里</h2>
+    <p class="lead">两者都有"队列",但队列管到哪一步不同:一边管配额池,另一边把入队判断与资源回收也收在同一个调度器内。</p>
+    <figure class="fig">
+      <div class="figbox">
+        <svg viewBox="0 0 920 250" role="img" aria-label="两条裁决路径:上行 Kueue,作业提交后先由 Kueue 做配额预留,非 TAS 作业准入后交给 kube-scheduler 做节点放置,Pod 运行;下行 Volcano,作业提交后由同一个 Volcano 调度器依次执行 enqueue、allocate,回收资源由 reclaim 动作负责,Pod 运行">
+          <defs>
+            <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#334155"/></marker>
+          </defs>
+          <text x="20" y="28" font-size="13" font-weight="700" fill="#4f46e5">Kueue:准入与放置分给两个组件</text>
+          <rect x="20" y="42" width="130" height="60" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+          <text x="85" y="77" font-size="13" text-anchor="middle" fill="#0f172a">作业提交</text>
+          <rect x="210" y="42" width="180" height="60" rx="12" fill="#eef2ff" stroke="#c7d2fe" stroke-width="1.5"/>
+          <text x="300" y="68" font-size="13" font-weight="700" text-anchor="middle" fill="#4f46e5">Kueue 配额预留</text>
+          <text x="300" y="88" font-size="11.5" text-anchor="middle" fill="#56647a">可用配额与资源风味</text>
+          <rect x="450" y="42" width="180" height="60" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+          <text x="540" y="68" font-size="13" font-weight="700" text-anchor="middle" fill="#0f172a">kube-scheduler</text>
+          <text x="540" y="88" font-size="11.5" text-anchor="middle" fill="#56647a">nodeSelector / nodeAffinity</text>
+          <rect x="690" y="42" width="130" height="60" rx="12" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.5"/>
+          <text x="755" y="77" font-size="13" text-anchor="middle" fill="#0f172a">Pod 运行</text>
+          <line x1="150" y1="72" x2="208" y2="72" stroke="#334155" stroke-width="1.8" marker-end="url(#ar)"/>
+          <line x1="390" y1="72" x2="448" y2="72" stroke="#334155" stroke-width="1.8" marker-end="url(#ar)"/>
+          <line x1="630" y1="72" x2="688" y2="72" stroke="#334155" stroke-width="1.8" marker-end="url(#ar)"/>
+          <text x="20" y="152" font-size="13" font-weight="700" fill="#0d9488">Volcano:入队、分配与回收在同一个调度器</text>
+          <rect x="20" y="166" width="130" height="60" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+          <text x="85" y="201" font-size="13" text-anchor="middle" fill="#0f172a">作业提交</text>
+          <rect x="210" y="166" width="180" height="60" rx="12" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.5"/>
+          <text x="300" y="192" font-size="13" font-weight="700" text-anchor="middle" fill="#0d9488">enqueue</text>
+          <text x="300" y="212" font-size="11.5" text-anchor="middle" fill="#56647a">空闲资源能否满足基本需求</text>
+          <rect x="450" y="166" width="180" height="60" rx="12" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.5"/>
+          <text x="540" y="192" font-size="13" font-weight="700" text-anchor="middle" fill="#0d9488">allocate</text>
+          <text x="540" y="212" font-size="11.5" text-anchor="middle" fill="#56647a">为 inqueue 的工作负载分配</text>
+          <rect x="690" y="166" width="130" height="60" rx="12" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.5"/>
+          <text x="755" y="201" font-size="13" text-anchor="middle" fill="#0f172a">Pod 运行</text>
+          <line x1="150" y1="196" x2="208" y2="196" stroke="#334155" stroke-width="1.8" marker-end="url(#ar)"/>
+          <line x1="390" y1="196" x2="448" y2="196" stroke="#334155" stroke-width="1.8" marker-end="url(#ar)"/>
+          <line x1="630" y1="196" x2="688" y2="196" stroke="#334155" stroke-width="1.8" marker-end="url(#ar)"/>
+          <line x1="500" y1="156" x2="400" y2="132" stroke="#0d9488" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#ar)"/>
+          <text x="500" y="146" font-size="11.5" fill="#0d9488">reclaim 收回被借用的资源</text>
+        </svg>
+      </div>
+      <figcaption><b>读法:</b>实线箭头从左往右是作业的一生。上行的裁决点有两个:Kueue 决定能不能开始,kube-scheduler 决定放到哪台节点。下行的裁决点只有一个调度器:enqueue 判断能不能排进去,allocate 为其分配资源。青色虚线是回收方向:其他队列借走的资源由 reclaim 收回。</figcaption>
+    </figure>
+    <p>在 Kueue 中,ClusterQueue 是集群级资源,管理一个资源池,并定义用量上限与公平共享规则。<span class="ref-note">单一来源</span> 同一 Cohort 内,ClusterQueue 的 borrowingLimit 限定它能借用的、其他 ClusterQueue 未使用的名义配额。<span class="ref-note">单一来源</span> ResourceFlavor 通过 .spec.nodeLabels 关联集群中的一个节点子集。<span class="ref-note">单一来源</span></p>
+    <p>Volcano 的 actions 与 tiers(插件)都配置在同一个 volcano-scheduler-configmap 中。<span class="ref-note">单一来源</span> enqueue 判断集群空闲资源能否满足工作负载的基本需求:满足则把 podgroup 置为 inqueue,否则保持 pending。<span class="ref-note">单一来源</span> allocate 尝试为 podgroup 状态为 inqueue 的工作负载分配资源。<span class="ref-note">单一来源</span> reclaim 找出资源已被其他队列借用的队列,并把资源收回。<span class="ref-note">单一来源</span> capacity 插件为队列的每个资源维度指定 deserved 资源,由此实现队列间的借用与出借。<span class="ref-note">单一来源</span></p>
+    <table class="tbl">
+      <thead><tr><th>环节</th><th>Kueue</th><th>Volcano</th></tr></thead>
+      <tbody>
+        <tr><td>队列是什么</td><td>ClusterQueue,一个资源池与用量规则</td><td>queue,与 podgroup 一起参与入队与回收</td></tr>
+        <tr><td>能否开始由谁定</td><td>配额预留(准入第一阶段)</td><td>enqueue:空闲资源能否满足基本需求</td></tr>
+        <tr><td>队列间借用</td><td>Cohort 与 borrowingLimit</td><td>capacity 插件:按维度指定 deserved 资源</td></tr>
+        <tr><td>节点放置由谁做</td><td>非 TAS:准入后交 kube-scheduler</td><td>未取证(allocate 动作的分配范围见正文)</td></tr>
+      </tbody>
+    </table>
+    <p>Kueue 的非 TAS 准入之后,放置留给 kube-scheduler。Volcano 的 allocate 为 inqueue 的工作负载分配资源,但它是否在同一调度器内完成节点放置,本文档没有说明;本页不把 allocate 描述为"放置到某台机器",这一点列为开放问题。整组一起放行的判断属于 gang 语义,见 <a href="gang-scheduling">Gang 调度</a>。</p>
+  </div>
+</section>
+<section class="sec">
+  <div class="wrap">
+    <p class="label">TOPOLOGY</p>
+    <h2>拓扑约束两边表达的维度不同:Kueue TAS 描述机柜与块的物理层级,Volcano HyperNode 描述网络交换机的层级</h2>
+    <p class="lead">两边都在约束"哪些节点放在一起",但一个从数据中心的分区结构出发,一个从网络设备的连接结构出发。维度不同,不能当成同一件事互换。</p>
+    <p>Kueue 的拓扑感知调度(TAS)提供一组 API,用于利用拓扑信息优化 Pod 放置。<span class="ref-note">单一来源</span> 它用节点标签表示数据中心中节点的层级结构;数据中心的组织单元呈机柜(rack)与块(block)的层级,一个块内含多个机柜。<span class="ref-note">单一来源</span> 在 Provisioning AdmissionCheck 的 TAS 流程中,拓扑分配是准入的一个阶段,结果写在 Workload 对象上。<span class="ref-note">单一来源</span></p>
+    <p>Volcano 的 HyperNode 表示网络拓扑性能域,通常映射到交换机或 ToR;多个 HyperNode 按层级连接成树形结构。<span class="ref-note">单一来源</span> 作业的网络拓扑约束为 hard 模式时,作业内任务须部署在同一 HyperNode 内。<span class="ref-note">单一来源</span></p>
+    <table class="tbl">
+      <thead><tr><th>维度</th><th>Kueue TAS</th><th>Volcano HyperNode</th></tr></thead>
+      <tbody>
+        <tr><td>表达什么</td><td>数据中心节点的层级,如机柜与块</td><td>网络拓扑性能域,如交换机或 ToR</td></tr>
+        <tr><td>如何组织</td><td>节点标签上的层级约定</td><td>HyperNode 对象按层级连成树</td></tr>
+        <tr><td>约束发生在哪一步(本页只取证 Provisioning 流程)</td><td>Provisioning AdmissionCheck 的 TAS 流程中的拓扑分配阶段</td><td>Volcano 调度时按 HyperNode 约束作业任务</td></tr>
+        <tr><td>集群要提前提供什么</td><td>标识节点位置的标签</td><td>描述网络层级的 HyperNode</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="label">DECISION</p>
+    <h2>选型取决于放置归属;混用、迁移成本与两者并存的情形没有证据,只能列为开放问题</h2>
+    <p class="lead">本节只保留一条推论,其余判断因缺证据列为开放问题。推论的成立依赖前提,前提变了结论也要跟着变。</p>
+    <div class="callout inference">
+      <p>推论 B:需要跨团队共享配额、按名义配额借用时,Kueue 用 Cohort 与 borrowingLimit 表达,Volcano 用 capacity 的 deserved 资源表达;两者都能表达借用;选哪个取决于放置归属与其他前提,本页不给出选边。</p>
+      <p>前提:借用规则是"按队列的名义配额出借"这一形态(依据 <code>kueue-cohort-borrow</code>、<code>volcano-capacity</code>);未取证的假设:Kueue 一侧的资源回收与此相同。</p>
+      <p>失效条件:需要的借用规则不是这个形态(例如按时间段或按优先级另定),两边的文档都没有说明,本页不能给出判断。</p>
+    </div>
+    <div class="callout warn">
+      <p class="t">开放问题:以下判断缺证据</p>
+      <p>两者同时作用于同一批节点时的行为、从一种方案迁到另一种的成本、Volcano 与依赖 kube-scheduler 默认行为的在线服务并存时的表现、allocate 具体如何挑选节点——这四点本页都没有取证。另外,同机柜或同块的约束方式(TAS 的 podset 约束)未取证,本页只说明节点标签表达层级,不推断约束如何生效;Volcano enqueue 的超卖参数与入队判断的关系也未取证。需要回答时,应另外取证,而不是从上面的推论外推。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <footer>
+      <h4>来源与口径</h4>
+      <ul>
+        <li>以下资料均为 2026-12-03 取用。正文中的论断均来自单一来源,并标注「单一来源」;未标注的句子是推论,或由已标注论断直接导出的说明。</li>
+        <li>Kueue v0.21.0 文档,《Concepts / Admission》:支撑准入第一阶段配额预留检查 GPU 等资源。<a href="https://raw.githubusercontent.com/kubernetes-sigs/kueue/v0.21.0/site/content/en/docs/concepts/admission.md">原文</a></li>
+        <li>Kueue v0.21.0 文档,《Concepts / Resource Flavor》:支撑 ResourceFlavor 的 nodeLabels,以及准入后 kube-scheduler 执行完整节点约束。<a href="https://raw.githubusercontent.com/kubernetes-sigs/kueue/v0.21.0/site/content/en/docs/concepts/resource_flavor.md">原文</a></li>
+        <li>Kueue v0.21.0 文档,《Concepts / Cluster Queue》:支撑 ClusterQueue 的资源池定义与 borrowingLimit。<a href="https://raw.githubusercontent.com/kubernetes-sigs/kueue/v0.21.0/site/content/en/docs/concepts/cluster_queue.md">原文</a></li>
+        <li>Kueue v0.21.0 文档,《Concepts / Topology Aware Scheduling》:支撑 TAS 的 API、节点标签层级、机柜与块,以及准入流程中的拓扑分配。<a href="https://raw.githubusercontent.com/kubernetes-sigs/kueue/v0.21.0/site/content/en/docs/concepts/topology_aware_scheduling.md">原文</a></li>
+        <li>Kubernetes 文档,《Manage Resources for Containers》(snapshot-initial-v1.37):支撑扩展资源的定义与不可超售。<a href="https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/concepts/configuration/manage-resources-containers.md">原文</a></li>
+        <li>Kubernetes 文档,《Schedule GPUs》(snapshot-initial-v1.37):支撑设备插件暴露 nvidia.com/gpu 等自定义可调度资源。<a href="https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/tasks/manage-gpus/scheduling-gpus.md">原文</a></li>
+        <li>Kubernetes 文档,《Kubernetes Scheduler》(snapshot-initial-v1.37):支撑未能放置的 Pod 保持未调度。<a href="https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/concepts/scheduling-eviction/kube-scheduler.md">原文</a></li>
+        <li>Volcano v1.16.1 文档,《How to configure scheduler》:支撑 actions 与 tiers 同处 volcano-scheduler-configmap,以及 enqueue、allocate、reclaim 动作。<a href="https://raw.githubusercontent.com/volcano-sh/volcano/v1.16.1/docs/user-guide/how_to_configure_scheduler.md">原文</a></li>
+        <li>Volcano v1.16.1 文档,《Capacity Plugin User Guide》:支撑 capacity 插件以 deserved 资源实现借用与出借。<a href="https://raw.githubusercontent.com/volcano-sh/volcano/v1.16.1/docs/user-guide/how_to_use_capacity_plugin.md">原文</a></li>
+        <li>Volcano v1.16.1 文档,《Network Topology Aware Scheduling》:支撑 HyperNode 表示网络拓扑性能域、按层级成树,以及 hard 模式约束。<a href="https://raw.githubusercontent.com/volcano-sh/volcano/v1.16.1/docs/user-guide/how_to_use_network_topology_aware_scheduling.md">原文</a></li>
+        <li>推论的前提引用证据文件中的 supported 论断;未取证的假设已在前提中写明。本页未经实际集群验证。</li>
+      </ul>
+    </footer>
+  </div>
+</section>
+</main>
+</body>
+</html>
