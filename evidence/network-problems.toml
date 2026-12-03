@@ -32,23 +32,23 @@ used_by = ["network-problems"]
 
 [[claim]]
 id = "llama3-nvlink-intra"
-text = "Llama 3 论文称,同一服务器内的八块 GPU 通过 NVLink 连接。(单一来源,单项目记录)"
+text = "Llama 3 论文称,每台服务器装有八块 GPU,同一服务器内的八块 GPU 通过 NVLink 连接。(单一来源,单项目记录)"
 kind = "measured"
 source = "llama3-paper"
-quote = "Within a server, the eight GPUs are connected via NVLink."
-verified = "partial"
-checked_by = "语义核对 #119(独立会话,逐条对照论断与引文)"
-checked_quote_sha = "13d03d17dc49654dd6e6fb5d45799c5b707278faac4d831fe2233b4127004185"
+quote = "Each server is equipped with eight GPUs and two CPUs. Within a server, the eight GPUs are connected via NVLink."
+verified = "supported"
+checked_by = "语义核对 #188(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "e9fa39378d730f23ea6df9e8159a7cfb79fb19896d6196bc7333fe4216d2971e"
 
 [[claim]]
 id = "llama3-aggregation-oversub"
-text = "Llama 3 论文称,其网络的聚合层不保持全二分带宽,超额订阅比为 1:7。(单一来源,单项目记录)"
+text = "Llama 3 论文称,其 24K GPU 集群在顶层由 Aggregation Switches 把同一楼内的八个 pod 连成集群,聚合层不保持全二分带宽,超额订阅比为 1:7。(单一来源,单项目记录)"
 kind = "measured"
 source = "llama3-paper"
-quote = "However, network connectivity at the aggregation layer does not maintain full bisection bandwidth and instead has an oversubscription ratio of 1:7."
-verified = "partial"
-checked_by = "语义核对 #119(独立会话,逐条对照论断与引文)"
-checked_quote_sha = "cb0423c97f801af7c6f475e304f5bd091872f1baadc7fa5f2c39c7c2948243c2"
+quote = "At the top layer, eight such pods within the same datacenter building are connected via Aggregation Switches to form a cluster of 24K GPUs. However, network connectivity at the aggregation layer does not maintain full bisection bandwidth and instead has an oversubscription ratio of 1:7."
+verified = "supported"
+checked_by = "语义核对 #188(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "0dd0f1409038da6d82caa163e03c0847ed604bcb2df01a9dbb1e6b12b963faf7"
 
 [[claim]]
 id = "llama3-ecmp-fat-flows"
@@ -74,13 +74,13 @@ used_by = ["network-problems"]
 
 [[claim]]
 id = "llama3-backpressure-slow-servers"
-text = "Llama 3 论文称,慢速服务器引起的持续拥塞与网络回压在训练中很常见。(单一来源,单项目记录)"
+text = "Llama 3 论文称,其在 spine 使用深缓冲交换机吸收集合通信造成的瞬时拥塞与缓冲,以限制慢速服务器引起的持续拥塞与网络回压;论文称这类回压在训练中很常见。(单一来源,单项目记录)"
 kind = "measured"
 source = "llama3-paper"
-quote = "This setup helps limit the impact of persistent congestion and network back pressure caused by slow servers, which is common in training."
-verified = "partial"
-checked_by = "语义核对 #119(独立会话,逐条对照论断与引文)"
-checked_quote_sha = "6fa6c8d427cad4f2e240cb20e868e86485b68ae37804310b7e2a97df4a26ebeb"
+quote = "We use deep-buffer switches in the spine ( Gangidi et al., 2024 ) to accommodate transient congestion and buffering caused by collective communication patterns. This setup helps limit the impact of persistent congestion and network back pressure caused by slow servers, which is common in training."
+verified = "supported"
+checked_by = "语义核对 #188(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "90fc4d01fafc321a14f9cf8f948e74c02282434546e150e1c3e43c6d5fc84787"
 
 [[claim]]
 id = "llama3-no-dcqcn"
@@ -216,13 +216,13 @@ used_by = ["network-problems"]
 
 [[claim]]
 id = "mega-loopback-diagnosis"
-text = "MegaScale 论文称,可据端到端带宽结果推断链路特定的带宽下降与 PCIe 配置异常。(单一来源,单项目记录)"
+text = "MegaScale 论文称,其环回测试对主机内全部 RDMA 网卡与各端点(含内存节点与 GPU)做全互联测量,可据端到端带宽结果推断链路特定的带宽下降与 PCIe 配置异常。(单一来源,单项目记录)"
 kind = "measured"
 source = "megascale-paper"
-quote = "This allows us to infer link-specific bandwidth degradation and irregularities in PCIe configurations based on end-to-end bandwidth results."
-verified = "partial"
-checked_by = "语义核对 #119(独立会话,逐条对照论断与引文)"
-checked_quote_sha = "52f3ffca455e78ef9ac95264d7cb16c70c6a057e63609925c70251ac5147d08a"
+quote = "The Loopback test measures the loopback bandwidth from all RDMA NICs (RNICs) to various intra-host endpoints, including memory nodes and GPUs. It conducts a full-mesh test within the host, covering all possible link combinations. This allows us to infer link-specific bandwidth degradation and irregularities in PCIe configurations based on end-to-end bandwidth results."
+verified = "supported"
+checked_by = "语义核对 #188(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "81dd0c68a711a4aa18060925166dd66136afd75eaaf6e2764d4701da439578c1"
 
 [[claim]]
 id = "nccl-interface-hang"
@@ -248,13 +248,13 @@ used_by = ["network-problems"]
 
 [[claim]]
 id = "nccl-rdma-counters"
-text = "NCCL 官方文档称,非零或持续增长的数值通常表示丢包、重试或其他传输层问题。"
+text = "NCCL 官方文档称,测试运行时 rnr_nak_retry_err、packet_seq_err、implied_nak_seq_err 或 local_ack_timeout_err 等计数器非零或持续增长,通常表示丢包、重试或其他传输层问题。"
 kind = "official"
 source = "nccl-networking"
-quote = "Non-zero or growing values here often indicate loss, retries, or other transport-level problems."
-verified = "partial"
-checked_by = "语义核对 #119(独立会话,逐条对照论断与引文)"
-checked_quote_sha = "15afa6fd32aaea9ff7d90ab5d2e3a96bc3819e6ce6d58fc21a07536da279ece0"
+quote = "Look for counters such as ``rnr_nak_retry_err``, ``packet_seq_err``, ``implied_nak_seq_err``, or ``local_ack_timeout_err`` increasing while a test is running. Non-zero or growing values here often indicate loss, retries, or other transport-level problems."
+verified = "supported"
+checked_by = "语义核对 #188(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "4269ea1ec34c11ceac6fd906b0ef94488adca498ede80ca1b5853f169ebcf60d"
 
 [[claim]]
 id = "nccl-roce-not-link-failure"
@@ -269,10 +269,10 @@ used_by = ["network-problems"]
 
 [[claim]]
 id = "nccl-roce-counters-first"
-text = "NCCL 官方文档称,若计数随尾延迟增大或吞吐不稳而上升,应先排查拥塞控制与无损网络配置,再改动 NCCL。"
+text = "NCCL 官方文档称,除 ethtool 外还应查看环境暴露的交换机与网卡 PFC、ECN、CNP 或队列丢弃计数器;这些计数随尾延迟增大或吞吐不稳而上升时,应先排查拥塞控制与无损网络配置,再改动 NCCL。"
 kind = "official"
 source = "nccl-networking"
-quote = "If these counters increase while latency tails grow or throughput becomes unstable, investigate congestion control and lossless-fabric configuration before changing NCCL."
-verified = "partial"
-checked_by = "语义核对 #119(独立会话,逐条对照论断与引文)"
-checked_quote_sha = "5f00c5d8bf11c1550d4040383b80d991b875eb63cbfaec392dea5f28c2041092"
+quote = "In addition to ``ethtool``, inspect the switch and NIC counters that your environment exposes for PFC, ECN, CNP, or queue drops. If these counters increase while latency tails grow or throughput becomes unstable, investigate congestion control and lossless-fabric configuration before changing NCCL."
+verified = "supported"
+checked_by = "语义核对 #188(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "cb4cb4fbf59ec61a7f8578982a08c6a8650d91d554f386aa56522e680692083e"
