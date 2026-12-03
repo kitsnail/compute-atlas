@@ -49,7 +49,7 @@ compute-atlas:AI 算力与 Kubernetes 生态的个人技术研究总结,从芯�
   2. 取证:`evidence fetch` 落盘原文,`evidence excerpt` 定位摘录,写 `evidence/<页名>.toml`,PR 标题 `docs(evidence): …`,开 PR 并 auto-merge。取证只服务于待证清单;清单外的新发现先回写 issue,再补取证。取不到的来源记在 issue 评论。
   3. 语义核对:派 subagent 逐条核对,会话写回 `verified`、`checked_by`、`checked_quote_sha`;`evidence todo` 应为空,另开取证 PR 合并。
   4. 初稿与修订:调用 `writing-technical-docs`,按「页面引用」写页,用 `used_by` 登记依据;推论在取证与语义核对完成后才写,并按写作条结构化;已有相关页须互相回链;最多一轮修订。
-  5. 发布 PR:把 `status` 改为 `reviewed`,`Closes #N`,`build` 后含 `public/`;开 PR 前派独立 subagent 做判断复审(逐条核对推论的前提、失效条件与结论是否自洽,结论是否超出证据),结果写进 PR,不合格退回修订,最多两轮;第二轮仍不过,删去站不住的推论并收窄页面,或把该节改为「开放问题」(写明缺哪些证据),之后可发布(D-012);草稿 PR 用 `Refs #N`,只有发布 PR 才写 `Closes #N`;发布前若 main 已前进,先 rebase 并重新 `build`。
+  5. 发布 PR:把 `status` 改为 `reviewed`,`Closes #N`,`build` 后含 `public/`;开 PR 前派独立 subagent 做判断复审(逐条核对推论的前提、失效条件与结论是否自洽,结论是否超出证据;标题、摘要、一句话与各节 h2 里的结论须对应页内仍存在的推论或 supported 论断,删推论时同步删这些结论),结果写进 PR,不合格退回修订,最多两轮;第二轮仍不过,删去站不住的推论并收窄页面,或把该节改为「开放问题」(写明缺哪些证据),之后可发布(D-012);草稿 PR 用 `Refs #N`,只有发布 PR 才写 `Closes #N`;发布前若 main 已前进,先 rebase 并重新 `build`。
   6. kitsnail 阅读 CI 的 `public` 产物与 summary 清单后手动合并;`verify-live` 通过即完成。
   会话自己做:写 toml、开 issue 与 PR、合并取证与初稿 PR。可派 subagent:语义核对、判断复审、冷读。只有 kitsnail 能做:定主题与读者、发布合并。
 - **issue 是唯一任务登记处。** 只有一个 `task` 模板:问题、可验证的验收标准、依赖;内容页另写读者、中心问题与逻辑线(含枢纽)。勘误用同一模板加 `erratum` 标签。禁用空白 issue。
