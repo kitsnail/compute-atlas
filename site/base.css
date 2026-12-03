@@ -68,6 +68,10 @@ sup.ref a{color:var(--indigo); text-decoration:none}
 .callout.teal{border-color:var(--teal); background:var(--teal-bg)}
 .callout .t{font-weight:700; color:var(--ink); margin:0 0 6px}
 .callout p:last-child{margin-bottom:0}
+/* 推论块:虚线左边框与中性底色,与提示块区分;首段是结论,后续段落是前提与失效条件 */
+.callout.inference{border-left:4px dashed var(--faint); background:#f8fafc}
+.callout.inference p+p{color:var(--muted); font-size:14px}
+.callout.inference code{background:#fff}
 .takeaway{display:flex; gap:12px; align-items:baseline; background:var(--indigo-bg); border:1px solid var(--indigo-line); border-left:4px solid var(--indigo); border-radius:0 10px 10px 0; padding:11px 16px; margin:0 0 18px; font-size:14.5px; color:var(--ink)}
 .takeaway b{color:var(--indigo); white-space:nowrap; font-size:13px; letter-spacing:.02em}
 
