@@ -144,7 +144,9 @@ text = "Kueue 的拓扑感知调度(TAS)提供一组 API,用于利用拓扑信�
 kind = "official"
 source = "kueue-tas"
 quote = "and a set of APIs for Kueue administrators and users to utilize the information to optimize the Pod placement."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #167(独立 subagent,逐条对照论断与引文)"
+checked_quote_sha = "1473038a02a539ac70c23327dcf91c0d2e0e678a5b6f31fa7e08be97e490a9e8"
 used_by = []
 
 [[claim]]
@@ -175,7 +177,9 @@ text = "Volcano 的 allocate 动作尝试为 podgroup 状态为 inqueue 的工�
 kind = "official"
 source = "volcano-scheduler-config"
 quote = "Try to allocate resource to workloads whose corresponding podgroup status is `inqueue`."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #167(独立 subagent,逐条对照论断与引文)"
+checked_quote_sha = "c506945141330bf1bbe3b88a7a4694e9afd94d7cf83193f25baa89bef7f80bc7"
 used_by = []
 
 [[claim]]
@@ -224,7 +228,9 @@ text = "扩展资源是 kubernetes.io 域之外的全限定资源名,由集群�
 kind = "official"
 source = "k8s-resources"
 quote = "Extended resources are fully-qualified resource names outside the `kubernetes.io` domain. They allow cluster operators to advertise and users to consume the non-Kubernetes-built-in resources."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #167(独立 subagent,逐条对照论断与引文)"
+checked_quote_sha = "a62b1a6c281423d44c95422489a6f96e30336ceaa67bc81ae584bef71028941a"
 used_by = []
 
 [[claim]]
@@ -233,7 +239,9 @@ text = "安装设备插件后,集群公布 nvidia.com/gpu 等自定义可调度�
 kind = "official"
 source = "k8s-gpu-scheduling"
 quote = "Once you have installed the plugin, your cluster exposes a custom schedulable resource such as `amd.com/gpu` or `nvidia.com/gpu`."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #167(独立 subagent,逐条对照论断与引文)"
+checked_quote_sha = "aa1de2dbd78cebccdf06411e10a480362fac5e245f404e53fd2788cba966003a"
 used_by = []
 
 [[claim]]
@@ -242,7 +250,9 @@ text = "Kueue 的 TAS 用节点标签表示数据中心中节点的层级结构�
 kind = "official"
 source = "kueue-tas"
 quote = "We propose a lightweight model for representing the hierarchy of nodes within a data center by using node labels."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #167(独立 subagent,逐条对照论断与引文)"
+checked_quote_sha = "605dddd0e71f09aefb22a5b217543c4467e53d702cd89239b8f7862de4470d5d"
 used_by = []
 
 [[claim]]
@@ -251,7 +261,9 @@ text = "数据中心的组织单元呈层级结构,如机柜(rack)与块(block),
 kind = "official"
 source = "kueue-tas"
 quote = "We observe that the data centers have a hierarchical structure of their organizational units, like racks and blocks, where there are multiple nodes within a rack, and there are multiple racks within a block."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #167(独立 subagent,逐条对照论断与引文)"
+checked_quote_sha = "2035e3e7d575118d0bc9ebf80e737304f027c177a959f05511004829267e3b3c"
 used_by = []
 
 [[claim]]
@@ -260,7 +272,9 @@ text = "在 Provisioning AdmissionCheck 的 TAS 流程中,拓扑分配是准入�
 kind = "official"
 source = "kueue-tas"
 quote = "**Topology assignment**: Kueue sets topology assignment, on the Workload object, calculated taking into account any newly provisioned nodes."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #167(独立 subagent,逐条对照论断与引文)"
+checked_quote_sha = "8de599e33182574c6e5affefa3d8766ff314a4386b12ac9f4a130cf1a486aa5a"
 used_by = []
 
 [[claim]]
@@ -269,7 +283,9 @@ text = "Volcano 的多个 HyperNode 按层级连接成树形结构。"
 kind = "official"
 source = "volcano-hypernode"
 quote = "Multiple HyperNodes are connected hierarchically to form a tree structure."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #167(独立 subagent,逐条对照论断与引文)"
+checked_quote_sha = "2a7556c7725b041c07be08ef3de6da5bf723f6475a3c7fc40a155dabedbd6e54"
 used_by = []
 
 [[claim]]
@@ -278,5 +294,7 @@ text = "Volcano 作业的网络拓扑约束为 hard 模式时,作业内任务须
 kind = "official"
 source = "volcano-hypernode"
 quote = "Hard constraint, tasks within the job must be deployed within the same HyperNode."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #167(独立 subagent,逐条对照论断与引文)"
+checked_quote_sha = "304b2f2b4541a9ef7e810fa7615b04e96f75340756eac5a1bbec61be41893841"
 used_by = []
