@@ -77,4 +77,4 @@ jobs:
           printf '%s' "$BODY" > "$d/body"
           git diff --name-only "origin/${{ github.base_ref }}...HEAD" > "$d/files"
           git log --format=%B "origin/${{ github.base_ref }}..HEAD" > "$d/messages"
-          python3 -I tools/atlas.py pr-check --body-file "$d/body" --files-file "$d/files" --messages-file "$d/messages" --branch "$BRANCH" --title "$TITLE"
+          python3 -I tools/atlas.py pr-check --body-file "$d/body" --files-file "$d/files" --messages-file "$d/messages" --branch "$BRANCH" --title "$TITLE" --publish "${{ steps.publish.outputs.pages }}"
