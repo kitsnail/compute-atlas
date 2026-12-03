@@ -1,0 +1,174 @@
+[[source]]
+id = "kueue-admission"
+url = "https://raw.githubusercontent.com/kubernetes-sigs/kueue/v0.21.0/site/content/en/docs/concepts/admission.md"
+version = "Kueue v0.21.0 标签下的文档 Concepts/Admission(site/content/en/docs/concepts/admission.md)"
+fetched = "2026-12-03"
+sha256 = "a9800b56290bc4d625d985e09b447f20cce65c6a13435f40124cbd3494665102"
+
+[[source]]
+id = "kueue-resource-flavor"
+url = "https://raw.githubusercontent.com/kubernetes-sigs/kueue/v0.21.0/site/content/en/docs/concepts/resource_flavor.md"
+version = "Kueue v0.21.0 标签下的文档 Concepts/Resource Flavor(site/content/en/docs/concepts/resource_flavor.md)"
+fetched = "2026-12-03"
+sha256 = "1f6784cbb8968e9cc8e10a7cd26dd57cc7c07b7a0f6c5db999bb66135a325095"
+
+[[source]]
+id = "kueue-cluster-queue"
+url = "https://raw.githubusercontent.com/kubernetes-sigs/kueue/v0.21.0/site/content/en/docs/concepts/cluster_queue.md"
+version = "Kueue v0.21.0 标签下的文档 Concepts/Cluster Queue(site/content/en/docs/concepts/cluster_queue.md)"
+fetched = "2026-12-03"
+sha256 = "fa19830d0ee88d8022e8a3e709b56b704d033c10bf3025980471b000d8214291"
+
+[[source]]
+id = "kueue-tas"
+url = "https://raw.githubusercontent.com/kubernetes-sigs/kueue/v0.21.0/site/content/en/docs/concepts/topology_aware_scheduling.md"
+version = "Kueue v0.21.0 标签下的文档 Concepts/Topology Aware Scheduling(site/content/en/docs/concepts/topology_aware_scheduling.md)"
+fetched = "2026-12-03"
+sha256 = "7954a9bd25f87d128b41582e790ce128f142c6ac45e656bff5739a837a4ab6b4"
+
+[[source]]
+id = "k8s-resources"
+url = "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/concepts/configuration/manage-resources-containers.md"
+version = "kubernetes/website 标签 snapshot-initial-v1.37 下的 Manage Resources for Containers(content/en/docs/concepts/configuration/manage-resources-containers.md)"
+fetched = "2026-12-03"
+sha256 = "68954ab3c92f31653c640bee3523391c4129a24f3e58da4fc7446099b4c8fd7c"
+
+[[source]]
+id = "k8s-kube-scheduler"
+url = "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/concepts/scheduling-eviction/kube-scheduler.md"
+version = "kubernetes/website 标签 snapshot-initial-v1.37 下的 Kubernetes Scheduler(content/en/docs/concepts/scheduling-eviction/kube-scheduler.md)"
+fetched = "2026-12-03"
+sha256 = "a3289ad80b90623b2aa9c37aeefb683699cca0cbe09ba694ceb47d4f13a560c3"
+
+[[source]]
+id = "volcano-scheduler-config"
+url = "https://raw.githubusercontent.com/volcano-sh/volcano/v1.16.1/docs/user-guide/how_to_configure_scheduler.md"
+version = "Volcano v1.16.1 标签下的用户指南 How to configure scheduler(docs/user-guide/how_to_configure_scheduler.md)"
+fetched = "2026-12-03"
+sha256 = "04efce1fd44ba568f71a5ddef8603ab00b0c25a37d9fcb5fbbb32ac1f568043d"
+
+[[source]]
+id = "volcano-capacity"
+url = "https://raw.githubusercontent.com/volcano-sh/volcano/v1.16.1/docs/user-guide/how_to_use_capacity_plugin.md"
+version = "Volcano v1.16.1 标签下的用户指南 Capacity Plugin(docs/user-guide/how_to_use_capacity_plugin.md)"
+fetched = "2026-12-03"
+sha256 = "2e7510d740e3a0d284a7f2cd43de908d78afdf5e75fe24af88b3292dcea51738"
+
+[[source]]
+id = "volcano-hypernode"
+url = "https://raw.githubusercontent.com/volcano-sh/volcano/v1.16.1/docs/user-guide/how_to_use_network_topology_aware_scheduling.md"
+version = "Volcano v1.16.1 标签下的用户指南 Network Topology Aware Scheduling(docs/user-guide/how_to_use_network_topology_aware_scheduling.md)"
+fetched = "2026-12-03"
+sha256 = "920474c7b844297db38a29eda78c3b277e18dedab039501bd673e3ba368d5c5a"
+
+[[claim]]
+id = "kueue-quota-reservation"
+text = "Kueue 的两阶段准入中,第一阶段 Quota Reservation 检查目标 ClusterQueue 的可用配额与资源风味能否容纳所请求的资源,文档列举的资源包括 GPU。"
+kind = "official"
+source = "kueue-admission"
+quote = "The Kueue checks if the targeted ClusterQueue's available quota and resource flavors can accommodate requested resources (CPU, memory, GPUs, etc.)."
+verified = "pending"
+
+[[claim]]
+id = "kueue-admission-split"
+text = "Kueue 准入 Workload 之后,由 kube-scheduler 对照真实 Node 执行 Pod 中完整的 nodeSelector 与 nodeAffinity。"
+kind = "official"
+source = "kueue-resource-flavor"
+quote = "After Kueue admits the `Workload` and injects the matched flavor's `.spec.nodeLabels`, `kube-scheduler` enforces the complete `.nodeSelector` and `nodeAffinity` against actual `Node` objects."
+verified = "pending"
+
+[[claim]]
+id = "k8s-no-overcommit"
+text = "Kubernetes 文档写明:扩展资源不可超售,若同时设置 request 与 limit,二者须相等。"
+kind = "official"
+source = "k8s-resources"
+quote = "Extended resources cannot be overcommitted, so request and limit must be equal if both are present in a container spec."
+verified = "pending"
+
+[[claim]]
+id = "k8s-unschedulable"
+text = "kube-scheduler 文档写明:若没有任何节点合适,Pod 保持未调度,直到调度器能够放置它。"
+kind = "official"
+source = "k8s-kube-scheduler"
+quote = "If none of the nodes are suitable, the pod remains unscheduled until the scheduler is able to place it."
+verified = "pending"
+
+[[claim]]
+id = "kueue-clusterqueue-pool"
+text = "Kueue 的 ClusterQueue 是集群级资源,管理一个资源池,并定义用量上限与公平共享规则。"
+kind = "official"
+source = "kueue-cluster-queue"
+quote = "A cluster-scoped resource that governs a pool of resources, defining usage limits and Fair Sharing rules."
+verified = "pending"
+
+[[claim]]
+id = "kueue-cohort-borrow"
+text = "ClusterQueue 的 borrowingLimit 限定它能从同一 Cohort 内其他 ClusterQueue 借用的未使用名义配额上限。"
+kind = "official"
+source = "kueue-cluster-queue"
+quote = "is the maximum amount of quota that this ClusterQueue is allowed to borrow from the unused nominal quota of other ClusterQueues in the same"
+verified = "pending"
+
+[[claim]]
+id = "kueue-flavor-nodelabels"
+text = "Kueue 的 ResourceFlavor 通过 .spec.nodeLabels 把配额对应到集群中的一个节点子集。"
+kind = "official"
+source = "kueue-resource-flavor"
+quote = "To associate a ResourceFlavor with a subset of nodes of your cluster, you can configure the `.spec.nodeLabels` field"
+verified = "pending"
+
+[[claim]]
+id = "kueue-tas"
+text = "Kueue 的拓扑感知调度(TAS)引入层级节点拓扑信息的约定与一组 API,用于优化 Pod 放置。"
+kind = "official"
+source = "kueue-tas"
+quote = "and a set of APIs for Kueue administrators and users to utilize the information to optimize the Pod placement."
+verified = "pending"
+
+[[claim]]
+id = "volcano-config-single"
+text = "Volcano 调度器的 actions 与 tiers(插件)都配置在同一个 volcano-scheduler-configmap 中。"
+kind = "official"
+source = "volcano-scheduler-config"
+quote = "All the configurations are configured in the configmap `volcano-scheduler-configmap`"
+verified = "pending"
+
+[[claim]]
+id = "volcano-enqueue"
+text = "Volcano 的 enqueue 动作判断集群空闲资源能否满足工作负载的基本需求:满足则把 podgroup 置为 inqueue,否则保持 pending。"
+kind = "official"
+source = "volcano-scheduler-config"
+quote = "Judge whether the idle resource in the cluster can satisfy the basic demand of a workload. If yes, set the podgroup of the workload to be `inqueue`, otherwise keep the podgroup `pending`."
+verified = "pending"
+
+[[claim]]
+id = "volcano-allocate"
+text = "Volcano 的 allocate 动作为状态为 inqueue 的工作负载分配资源。"
+kind = "official"
+source = "volcano-scheduler-config"
+quote = "Try to allocate resource to workloads whose corresponding podgroup status is `inqueue`."
+verified = "pending"
+
+[[claim]]
+id = "volcano-reclaim"
+text = "Volcano 的 reclaim 动作找出资源已被其他队列借用的队列,并把资源收回。"
+kind = "official"
+source = "volcano-scheduler-config"
+quote = "Pick out queues whose resources have been borrowed by other queues and reclaim them back."
+verified = "pending"
+
+[[claim]]
+id = "volcano-capacity"
+text = "Volcano 的 capacity 插件为队列的每个资源维度指定 deserved 资源,由此实现队列之间的资源借用与出借。"
+kind = "official"
+source = "volcano-capacity"
+quote = "it realizes elastic queue capacity management i.e., queue's resource borrowing and lending mechanism by specifying the amount of deserved resources for each dimension resource of the queue"
+verified = "pending"
+
+[[claim]]
+id = "volcano-hypernode"
+text = "Volcano 的 HyperNode 表示一个网络拓扑性能域,通常映射到交换机或 ToR。"
+kind = "official"
+source = "volcano-hypernode"
+quote = "A HyperNode represents a network topology performance domain, typically mapped to a switch or tor."
+verified = "pending"
