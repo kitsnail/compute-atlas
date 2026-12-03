@@ -69,7 +69,7 @@ def _text(fragment):
 
 
 # D-012 之前写成的页面,前提尚无「依据」登记;各页按 D-012 修订时从这里移除。
-PREMISE_LEGACY = {"failure-recovery", "network-triage"}
+PREMISE_LEGACY = {"network-triage"}
 CODE = re.compile(r"<code\b[^>]*>(.*?)</code>", re.S | re.I)
 UNVERIFIED = "未取证的假设"
 
