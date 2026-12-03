@@ -6,6 +6,7 @@ from pages import HEADER
 
 ATTRIBUTION = re.compile(r"^\W*(Co-Authored-By:|Generated with)", re.I | re.M)
 CLOSES = re.compile(r"\b(Closes|Fixes) #\d+")
+REFS = re.compile(r"\bRefs #\d+")
 NO_ISSUE = re.compile(r"No-issue: \S")
 SECTIONS = ["动机与关联 issue", "范围", "验证", "一致性检查"]
 NEEDS_CLOSES = ("content/", "docs/decisions.md")
@@ -14,7 +15,7 @@ TYPES = ("feat", "fix", "docs", "style", "refactor", "perf", "test", "build", "c
 BRANCH_TYPES = TYPES + ("content", "infra", "decision", "evidence", "erratum")
 TITLE = re.compile(rf"^(?:{'|'.join(TYPES)})(?:\([^)]+\))?!?: \S")
 SLUG = r"[a-z][a-z0-9-]*"
-CLOSE_NUMS = re.compile(r"\b(?:Closes|Fixes) #(\d+)")
+CLOSE_NUMS = re.compile(r"\b(?:Closes|Fixes|Refs) #(\d+)")
 
 
 def check_branch(branch, body):
@@ -30,7 +31,8 @@ def check_branch(branch, body):
     return []
 
 
-def check(body, files, messages, branch=None, title=None):
+def check(body, files, messages, branch=None, title=None, publish=False):
+    """publish=True 表示本 PR 把页面改为 reviewed(发布页 PR 必须用 Closes)。"""
     errs = []
     if title is not None and not TITLE.match(title):
         errs.append(f"PR 标题须符合 Conventional Commits(<类型>(范围): 说明):{title!r}")
@@ -43,10 +45,15 @@ def check(body, files, messages, branch=None, title=None):
             errs.append("提交信息含署名行(Co-Authored-By / Generated with),署名只用 kitsnail")
             break
     closes = bool(CLOSES.search(body))
-    if not closes and not NO_ISSUE.search(body):
-        errs.append('PR 正文须含 "Closes #N" 或 "No-issue: 原因"')
-    elif not closes and any(f.startswith(NEEDS_CLOSES) for f in files):
-        errs.append('内容页与决策 PR 须写 "Closes #N",不能用 No-issue')
+    refs = bool(REFS.search(body))
+    needs = any(f.startswith(NEEDS_CLOSES) for f in files)
+    decisions = any(f.startswith("docs/decisions.md") for f in files)
+    if not closes and not refs and not NO_ISSUE.search(body):
+        errs.append('PR 正文须含 "Closes #N"、"Refs #N" 或 "No-issue: 原因"')
+    elif not closes and needs and not refs:
+        errs.append('内容页与决策 PR 须写 "Closes #N"(草稿用 "Refs #N"),不能用 No-issue')
+    elif not closes and (publish or decisions):
+        errs.append('发布页与决策 PR 须写 "Closes #N"(内容草稿用 "Refs #N")')
     for s in SECTIONS:
         if not re.search(rf"^##\s*{re.escape(s)}", body, re.M):
             errs.append(f'PR 正文缺少段落 "## {s}"')

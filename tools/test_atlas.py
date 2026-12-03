@@ -364,14 +364,30 @@ class PrCheckTest(unittest.TestCase):
             self.assertTrue(self.check(body=body, files=[f]), f)
             self.assertEqual(self.check(files=[f]), [])
 
+    def test_content_draft_may_reference_issue(self):
+        body = self.BODY.replace("Closes #1", "Refs #1")
+        self.assertEqual(self.check(body=body, files=["content/a.html"]), [])
+        self.assertTrue(self.check(body=body, files=["content/a.html"], publish=True))
+        self.assertEqual(self.check(files=["content/a.html"], publish=True), [])
+
+    def test_content_cannot_use_no_issue(self):
+        body = self.BODY.replace("Closes #1", "No-issue: 小修")
+        self.assertTrue(self.check(body=body, files=["content/a.html"]))
+
+    def test_decisions_need_closes_even_with_refs(self):
+        self.assertTrue(self.check(body=self.BODY.replace("Closes #1", "Refs #1"),
+                                  files=["docs/decisions.md"]))
+
     def test_branch_names(self):
         ok = [("ci/98-pr-check-branch", self.BODY.replace("#1", "#98")),
               ("content/74-publish-x", self.BODY.replace("#1", "#74")),
+              ("content/159-draft-x", self.BODY.replace("Closes #1", "Refs #159")),
               ("chore/gitignore-claude", "No-issue: x\n" + self.BODY.replace("Closes #1", "无"))]
         for branch, body in ok:
             self.assertEqual(self.check(body=body, **{"branch": branch}), [], branch)
         bad = [("docs/no-cold-read-issues", self.BODY),          # 有 Closes 却没编号
                ("ci/97-x", self.BODY),                           # 编号与 Closes 不一致
+               ("content/159-draft-x", self.BODY.replace("Closes #1", "Refs #160")),  # 编号与 Refs 不一致
                ("worktree-agent-a1", self.BODY),                 # 类型不对
                ("chore/12-x", "No-issue: x\n" + self.BODY.replace("Closes #1", "无")),  # 无 issue 不带编号
                ("Feat/1-X", self.BODY)]

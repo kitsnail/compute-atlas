@@ -159,7 +159,8 @@ def cmd_verify_live(args, fetcher=fetch, sleep=time.sleep):
     return 0
 
 
-PR_CHECK_USAGE = "用法: pr-check --body-file F --files-file F --messages-file F [--branch B] [--title T]"
+PR_CHECK_USAGE = ("用法: pr-check --body-file F --files-file F --messages-file F "
+                  "[--branch B] [--title T] [--publish yes|no]")
 
 
 def cmd_pr_check(args):
@@ -167,12 +168,13 @@ def cmd_pr_check(args):
     need = {"--body-file", "--files-file", "--messages-file"}
     opts = dict(zip(args[::2], args[1::2]))
     if len(args) % 2 or len(opts) != len(args) // 2 or not need <= set(opts) \
-            or set(opts) - need - {"--branch", "--title"}:
+            or set(opts) - need - {"--branch", "--title", "--publish"}:
         print(PR_CHECK_USAGE)
         return 2
     read = lambda k: Path(opts[k]).read_text(encoding="utf-8")
     errs = prcheck.check(read("--body-file"), read("--files-file").split(), [read("--messages-file")],
-                         branch=opts.get("--branch"), title=opts.get("--title"))
+                         branch=opts.get("--branch"), title=opts.get("--title"),
+                         publish=opts.get("--publish") == "yes")
     for e in errs:
         print(f"FAIL {e}")
     if not errs:
