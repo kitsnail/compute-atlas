@@ -175,7 +175,7 @@ figcaption b{color:var(--ink)}
       <thead><tr><th>通信范围</th><th>记录中的网络</th><th>排查含义</th></tr></thead>
       <tbody>
         <tr><td>跨服务器</td><td>RoCE fabric</td><td>来源记录了路径、拥塞、链路与 NCCL 相关线索</td></tr>
-        <tr><td>服务器内</td><td>NVLink</td><td>同样的作业症状不能直接归因于 RoCE</td></tr>
+        <tr><td>服务器内</td><td>NVLink</td><td>Llama 3 记录 NVLink 与 RoCE 混用会增加调试难度</td></tr>
       </tbody>
     </table>
     <p>本页把 RoCE 侧的事件与症状串起来;节点内 GPU 通信和慢卡本身的排查见 <a href="network-triage">训练网络分诊</a> 与 <a href="stragglers-and-hangs">慢与挂</a>。</p>
@@ -209,7 +209,7 @@ figcaption b{color:var(--ink)}
         <tr><td>延迟高或不稳定,带宽同时波动</td><td>可能是拥塞、重传或链路降级</td><td>对照 NCCL 文档中的拥塞与配置线索</td></tr>
       </tbody>
     </table>
-    <p>NCCL 文档还指出,RoCE 性能问题常与拥塞控制或无损网络配置有关,不一定是链路彻底故障。因此先根据指标和接口状态定位，再决定是否修改 NCCL；不要把所有低带宽都归因于 NCCL 参数。</p>
+    <p>NCCL 文档还指出,RoCE 性能问题常与拥塞控制或无损网络配置有关,不一定是链路彻底故障。NCCL 文档把这些现象列为网络侧线索；本页不据此判断具体参数改动。</p>
   </div>
 </section>
 
