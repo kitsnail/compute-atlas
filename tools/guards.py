@@ -68,8 +68,25 @@ def _text(fragment):
     return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", fragment)).strip()
 
 
+# D-012 之前写成的页面,前提尚无「依据」登记;各页按 D-012 修订时从这里移除。
+PREMISE_LEGACY = {"failure-recovery", "network-triage", "gpu-queueing"}
+CODE = re.compile(r"<code\b[^>]*>(.*?)</code>", re.S | re.I)
+UNVERIFIED = "未取证的假设"
+
+
+def premise_claims(page):
+    """各 inference 块「前提」段里用 <code> 标出的论断 id(D-012)。"""
+    ids = []
+    for block in INFERENCE_BLOCK.finditer(FOOTER.sub("", page.body)):
+        for p in PARAGRAPH.finditer(block.group(1)):
+            if _text(p.group(1)).startswith("前提"):
+                ids += [_text(c) for c in CODE.findall(p.group(1))]
+    return ids
+
+
 def inference(page):
-    """推论写作结构:推论段须在 inference 块内,块内须同时有前提与失效条件。"""
+    """推论写作结构:推论段须在 inference 块内,块内须同时有前提与失效条件;
+    前提须用 <code> 引用 supported 论断 id,或写明「未取证的假设」(D-012)。"""
     errs = []
     body = FOOTER.sub("", page.body)
     blocks = list(INFERENCE_BLOCK.finditer(body))
@@ -85,6 +102,11 @@ def inference(page):
             errs.append(f"{page.name}: inference 块缺「前提」段")
         if not any(t.startswith("失效条件") for t in paras):
             errs.append(f"{page.name}: inference 块缺「失效条件」段")
+        if page.name not in PREMISE_LEGACY:
+            for p in PARAGRAPH.finditer(block.group(1)):
+                if _text(p.group(1)).startswith("前提") and not (
+                        CODE.search(p.group(1)) or UNVERIFIED in _text(p.group(1))):
+                    errs.append(f"{page.name}: 前提须用 <code> 引用论断 id,或写明「{UNVERIFIED}」")
     return errs
 
 
