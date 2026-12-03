@@ -67,7 +67,9 @@ text = "Kueue 的两阶段准入中,第一阶段 Quota Reservation 检查目标 
 kind = "official"
 source = "kueue-admission"
 quote = "The Kueue checks if the targeted ClusterQueue's available quota and resource flavors can accommodate requested resources (CPU, memory, GPUs, etc.)."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #158(独立 subagent,逐条对照论断与引文)"
+checked_quote_sha = "d0a7c8b90d6d93f95c655ebf41b7feac532a9ef0b068046788965b3d321693c0"
 
 [[claim]]
 id = "kueue-admission-split"
@@ -75,7 +77,9 @@ text = "Kueue 准入 Workload 之后,由 kube-scheduler 对照真实 Node 执行
 kind = "official"
 source = "kueue-resource-flavor"
 quote = "After Kueue admits the `Workload` and injects the matched flavor's `.spec.nodeLabels`, `kube-scheduler` enforces the complete `.nodeSelector` and `nodeAffinity` against actual `Node` objects."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #158(独立 subagent,逐条对照论断与引文)"
+checked_quote_sha = "b31e8fa857a3072621f8297aafadd0ae336b65c6d9aacb8c8d02031aace3fb88"
 
 [[claim]]
 id = "k8s-no-overcommit"
@@ -83,7 +87,9 @@ text = "Kubernetes 文档写明:扩展资源不可超售,若同时设置 request
 kind = "official"
 source = "k8s-resources"
 quote = "Extended resources cannot be overcommitted, so request and limit must be equal if both are present in a container spec."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #158(独立 subagent,逐条对照论断与引文)"
+checked_quote_sha = "19d0c5494a48a6ad15155e627fae3e632497755dc47389c1aac1a86d9cadc81b"
 
 [[claim]]
 id = "k8s-unschedulable"
@@ -91,7 +97,9 @@ text = "kube-scheduler 文档写明:若没有任何节点合适,Pod 保持未调
 kind = "official"
 source = "k8s-kube-scheduler"
 quote = "If none of the nodes are suitable, the pod remains unscheduled until the scheduler is able to place it."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #158(独立 subagent,逐条对照论断与引文)"
+checked_quote_sha = "07fb377d24584168a74e11d1b091b0cb7dcdbbabe6b7ef5b4b8fc120e0032474"
 
 [[claim]]
 id = "kueue-clusterqueue-pool"
@@ -99,7 +107,9 @@ text = "Kueue 的 ClusterQueue 是集群级资源,管理一个资源池,并定�
 kind = "official"
 source = "kueue-cluster-queue"
 quote = "A cluster-scoped resource that governs a pool of resources, defining usage limits and Fair Sharing rules."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #158(独立 subagent,逐条对照论断与引文)"
+checked_quote_sha = "049b0728e8735999c153036310caf77d41811c617a9a2750074fa35ed4391374"
 
 [[claim]]
 id = "kueue-cohort-borrow"
@@ -107,15 +117,19 @@ text = "ClusterQueue 的 borrowingLimit 限定它能从同一 Cohort 内其他 C
 kind = "official"
 source = "kueue-cluster-queue"
 quote = "is the maximum amount of quota that this ClusterQueue is allowed to borrow from the unused nominal quota of other ClusterQueues in the same"
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #158(独立 subagent,逐条对照论断与引文)"
+checked_quote_sha = "35285ad37649353f07de136d26508f3805621ea798ca01192d386f85c4aa9d3d"
 
 [[claim]]
 id = "kueue-flavor-nodelabels"
-text = "Kueue 的 ResourceFlavor 通过 .spec.nodeLabels 把配额对应到集群中的一个节点子集。"
+text = "Kueue 的 ResourceFlavor 通过 .spec.nodeLabels 关联集群中的一个节点子集。"
 kind = "official"
 source = "kueue-resource-flavor"
 quote = "To associate a ResourceFlavor with a subset of nodes of your cluster, you can configure the `.spec.nodeLabels` field"
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #158(独立 subagent,逐条对照论断与引文)"
+checked_quote_sha = "00d949d6a8970a7529ae588e838554db92fac9bd90d8331484d289b4824b1da2"
 
 [[claim]]
 id = "kueue-tas"
@@ -123,7 +137,9 @@ text = "Kueue 的拓扑感知调度(TAS)引入层级节点拓扑信息的约定�
 kind = "official"
 source = "kueue-tas"
 quote = "and a set of APIs for Kueue administrators and users to utilize the information to optimize the Pod placement."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #158(独立 subagent,逐条对照论断与引文)"
+checked_quote_sha = "1473038a02a539ac70c23327dcf91c0d2e0e678a5b6f31fa7e08be97e490a9e8"
 
 [[claim]]
 id = "volcano-config-single"
@@ -131,7 +147,9 @@ text = "Volcano 调度器的 actions 与 tiers(插件)都配置在同一个 volc
 kind = "official"
 source = "volcano-scheduler-config"
 quote = "All the configurations are configured in the configmap `volcano-scheduler-configmap`"
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #158(独立 subagent,逐条对照论断与引文)"
+checked_quote_sha = "02dae45b287ac022a338901c662f16f7de41cd727926fbcdb54402fcc42b2aed"
 
 [[claim]]
 id = "volcano-enqueue"
@@ -139,7 +157,9 @@ text = "Volcano 的 enqueue 动作判断集群空闲资源能否满足工作负�
 kind = "official"
 source = "volcano-scheduler-config"
 quote = "Judge whether the idle resource in the cluster can satisfy the basic demand of a workload. If yes, set the podgroup of the workload to be `inqueue`, otherwise keep the podgroup `pending`."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #158(独立 subagent,逐条对照论断与引文)"
+checked_quote_sha = "467afc88e986364d0af36e89a67ca63847e0e9eb24af79be6ec7c8289d1fb215"
 
 [[claim]]
 id = "volcano-allocate"
@@ -147,7 +167,9 @@ text = "Volcano 的 allocate 动作为状态为 inqueue 的工作负载分配资
 kind = "official"
 source = "volcano-scheduler-config"
 quote = "Try to allocate resource to workloads whose corresponding podgroup status is `inqueue`."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #158(独立 subagent,逐条对照论断与引文)"
+checked_quote_sha = "c506945141330bf1bbe3b88a7a4694e9afd94d7cf83193f25baa89bef7f80bc7"
 
 [[claim]]
 id = "volcano-reclaim"
@@ -155,7 +177,9 @@ text = "Volcano 的 reclaim 动作找出资源已被其他队列借用的队列,
 kind = "official"
 source = "volcano-scheduler-config"
 quote = "Pick out queues whose resources have been borrowed by other queues and reclaim them back."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #158(独立 subagent,逐条对照论断与引文)"
+checked_quote_sha = "324a6f9e19f69e4e5707778d9b0643019a245672b73555e7c53ddda0af1d74d3"
 
 [[claim]]
 id = "volcano-capacity"
@@ -163,7 +187,9 @@ text = "Volcano 的 capacity 插件为队列的每个资源维度指定 deserved
 kind = "official"
 source = "volcano-capacity"
 quote = "it realizes elastic queue capacity management i.e., queue's resource borrowing and lending mechanism by specifying the amount of deserved resources for each dimension resource of the queue"
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #158(独立 subagent,逐条对照论断与引文)"
+checked_quote_sha = "7d034260009584f1ad3855ee040e377709104c538381cc904bc5c5f5145a300a"
 
 [[claim]]
 id = "volcano-hypernode"
@@ -171,4 +197,6 @@ text = "Volcano 的 HyperNode 表示一个网络拓扑性能域,通常映射到�
 kind = "official"
 source = "volcano-hypernode"
 quote = "A HyperNode represents a network topology performance domain, typically mapped to a switch or tor."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #158(独立 subagent,逐条对照论断与引文)"
+checked_quote_sha = "bc8998a2baccbff6cd84bb47af4560d64e04d80c47f71ed17421162d99ea3060"
