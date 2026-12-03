@@ -140,14 +140,12 @@ used_by = ["gpu-queueing"]
 
 [[claim]]
 id = "kueue-tas"
-text = "Kueue 的拓扑感知调度(TAS)引入层级节点拓扑信息的约定与一组 API,用于优化 Pod 放置。"
+text = "Kueue 的拓扑感知调度(TAS)提供一组 API,用于利用拓扑信息优化 Pod 放置。"
 kind = "official"
 source = "kueue-tas"
 quote = "and a set of APIs for Kueue administrators and users to utilize the information to optimize the Pod placement."
-verified = "supported"
-checked_by = "语义核对 #158(独立 subagent,逐条对照论断与引文)"
-checked_quote_sha = "1473038a02a539ac70c23327dcf91c0d2e0e678a5b6f31fa7e08be97e490a9e8"
-used_by = ["gpu-queueing"]
+verified = "pending"
+used_by = []
 
 [[claim]]
 id = "volcano-config-single"
@@ -173,14 +171,12 @@ used_by = ["gpu-queueing"]
 
 [[claim]]
 id = "volcano-allocate"
-text = "Volcano 的 allocate 动作为状态为 inqueue 的工作负载分配资源。"
+text = "Volcano 的 allocate 动作尝试为 podgroup 状态为 inqueue 的工作负载分配资源。"
 kind = "official"
 source = "volcano-scheduler-config"
 quote = "Try to allocate resource to workloads whose corresponding podgroup status is `inqueue`."
-verified = "supported"
-checked_by = "语义核对 #158(独立 subagent,逐条对照论断与引文)"
-checked_quote_sha = "c506945141330bf1bbe3b88a7a4694e9afd94d7cf83193f25baa89bef7f80bc7"
-used_by = ["gpu-queueing"]
+verified = "pending"
+used_by = []
 
 [[claim]]
 id = "volcano-reclaim"
@@ -214,3 +210,73 @@ verified = "supported"
 checked_by = "语义核对 #158(独立 subagent,逐条对照论断与引文)"
 checked_quote_sha = "bc8998a2baccbff6cd84bb47af4560d64e04d80c47f71ed17421162d99ea3060"
 used_by = ["gpu-queueing"]
+
+[[source]]
+id = "k8s-gpu-scheduling"
+url = "https://raw.githubusercontent.com/kubernetes/website/snapshot-initial-v1.37/content/en/docs/tasks/manage-gpus/scheduling-gpus.md"
+version = "kubernetes/website 标签 snapshot-initial-v1.37 下的 Schedule GPUs(content/en/docs/tasks/manage-gpus/scheduling-gpus.md)"
+fetched = "2026-12-03"
+sha256 = "7fb76398ba775278c5a42adc6566d3649ceec6565445163f5cc2498a84d1b92f"
+
+[[claim]]
+id = "k8s-extended-resource"
+text = "扩展资源是 kubernetes.io 域之外的全限定资源名,由集群运维方公布、用户在 Pod 中申请。"
+kind = "official"
+source = "k8s-resources"
+quote = "Extended resources are fully-qualified resource names outside the `kubernetes.io` domain. They allow cluster operators to advertise and users to consume the non-Kubernetes-built-in resources."
+verified = "pending"
+used_by = []
+
+[[claim]]
+id = "gpu-custom-resource"
+text = "安装设备插件后,集群公布 nvidia.com/gpu 等自定义可调度资源。"
+kind = "official"
+source = "k8s-gpu-scheduling"
+quote = "Once you have installed the plugin, your cluster exposes a custom schedulable resource such as `amd.com/gpu` or `nvidia.com/gpu`."
+verified = "pending"
+used_by = []
+
+[[claim]]
+id = "kueue-tas-node-labels"
+text = "Kueue 的 TAS 用节点标签表示数据中心中节点的层级结构。"
+kind = "official"
+source = "kueue-tas"
+quote = "We propose a lightweight model for representing the hierarchy of nodes within a data center by using node labels."
+verified = "pending"
+used_by = []
+
+[[claim]]
+id = "kueue-tas-racks-blocks"
+text = "数据中心的组织单元呈层级结构,如机柜(rack)与块(block),一个块内含多个机柜。"
+kind = "official"
+source = "kueue-tas"
+quote = "We observe that the data centers have a hierarchical structure of their organizational units, like racks and blocks, where there are multiple nodes within a rack, and there are multiple racks within a block."
+verified = "pending"
+used_by = []
+
+[[claim]]
+id = "kueue-tas-admission-stage"
+text = "在 Provisioning AdmissionCheck 的 TAS 流程中,拓扑分配是准入的一个阶段,结果写在 Workload 对象上。"
+kind = "official"
+source = "kueue-tas"
+quote = "**Topology assignment**: Kueue sets topology assignment, on the Workload object, calculated taking into account any newly provisioned nodes."
+verified = "pending"
+used_by = []
+
+[[claim]]
+id = "volcano-hypernode-tree"
+text = "Volcano 的多个 HyperNode 按层级连接成树形结构。"
+kind = "official"
+source = "volcano-hypernode"
+quote = "Multiple HyperNodes are connected hierarchically to form a tree structure."
+verified = "pending"
+used_by = []
+
+[[claim]]
+id = "volcano-hypernode-hard"
+text = "Volcano 作业的网络拓扑约束为 hard 模式时,作业内任务须部署在同一 HyperNode 内。"
+kind = "official"
+source = "volcano-hypernode"
+quote = "Hard constraint, tasks within the job must be deployed within the same HyperNode."
+verified = "pending"
+used_by = []
