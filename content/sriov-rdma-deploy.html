@@ -1,0 +1,137 @@
+<!--atlas
+title = "训练集群落地 SR-IOV,先核对节点前提,再选独占 VF 还是共享 RDMA 设备"
+status = "draft"
+summary = "AI 训练集群里 SR-IOV 的落地顺序:独占 VF 与共享 RDMA 设备两种形态怎么选,operator 对节点的前提怎么核对,节点策略与网络定义两级配置各以什么代价生效,以及为什么验收要分层做。"
+-->
+<div class="topbar"><div class="wrap"><a class="backlink" href="index">返回入口</a></div></div>
+
+<section class="hero">
+  <div class="wrap">
+    <p class="kicker">网络</p>
+    <h1>训练集群落地 SR-IOV,先核对节点前提,再选独占 VF 还是共享 RDMA 设备</h1>
+    <p class="sub">读完你能判断:给定一批节点和网卡,operator 的前提是否满足;该选独占 VF 还是共享 RDMA 设备;哪个配置改动会重启节点;验收为什么要分层。诊断已经出问题时怎么查,见 <a href="network-triage">训练网络分诊</a>。</p>
+    <div class="verdict">
+      <p><span class="tag">一句话</span>SR-IOV 的价值是让 Pod 独占 RDMA 资源;落地前先对照 operator 文档的前提逐项核对节点,配置上要把会重启节点的 RDMA 模式一次定对。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="label">选型</p>
+    <h2>训练集群要的是 RDMA 设备进容器,SR-IOV 只是其中一种实现,选型先于安装</h2>
+    <p class="lead">把 RDMA 设备送进容器有两条路:独占 VF,或共用宿主机上的 RDMA 设备。</p>
+    <p>operator 文档称,RDMA 让 Pod 独占 RDMA 资源及其硬件计数器,面向 HPC、AI/ML 这类场景。另一条路是共享设备插件:它为选定的宿主 RDMA 设备上报一个 Kubernetes 扩展资源,同时支持 IB 与 RoCE,并以 DaemonSet 运行;rdmaHcaMax 决定该资源池最多提供多少份 RDMA 资源。Kubernetes 文档说明,扩展资源只能按整数申请、不能超卖,设备不能在容器之间共享。</p>
+    <table class="tbl">
+      <thead><tr><th></th><th>独占 VF(SR-IOV)</th><th>共享 RDMA 设备</th></tr></thead>
+      <tbody>
+        <tr><td>隔离</td><td>独占模式把 RDMA 资源分配给单个进程,换来更高的隔离与有保证的性能</td><td>共享模式允许多个进程共用 RDMA 资源,隔离更低、资源利用率更高</td></tr>
+        <tr><td>资源上限</td><td>由节点策略的 numVfs 决定</td><td>由插件配置的 rdmaHcaMax 决定</td></tr>
+        <tr><td>配置载体</td><td>节点策略与网络定义</td><td>插件的 ConfigMap</td></tr>
+      </tbody>
+    </table>
+    <div class="callout inference">
+      <p>推论:训练作业与 GPU 一一对应、要求带宽稳定时偏向独占 VF;Pod 数远多于网卡的混部场景偏向共享设备。</p>
+      <p>前提:<code>rdma-exclusive-tradeoff</code>、<code>rdma-shared-tradeoff</code> 两条论断成立,且作业的瓶颈是 RDMA 隔离而不是别处(未取证的假设)。</p>
+      <p>失效条件:作业对带宽波动不敏感,或交换机侧已有足够的 QoS 隔离时,隔离差异不构成选型依据。</p>
+    </div>
+    <p>两条路都要求节点本身满足 RDMA 的前提,而前提不由 K8s 决定,所以下一步先核对节点。</p>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="label">前提</p>
+    <h2>operator 对节点有明文前提,先逐项核对再安装</h2>
+    <p class="lead">operator 文档把前提写成了明确的几条,不满足时安装本身没有意义。</p>
+    <p>Quickstart 要求:节点上有受支持的 SR-IOV 硬件;集群跑在裸金属节点上;Multus 已部署,并且另有一个默认 CNI 供它使用;RHEL 与 Ubuntu 上必须安装 rdma-core,RHCOS 上不需要。operator 用一份受支持网卡列表约束自己只操作列表内的设备。RDMA 指南另要求 Kubernetes 1.30+ 或 OpenShift 4.16+。具备 SR-IOV 能力的节点可以按 feature.node.kubernetes.io/network-sriov.capable=true 标签筛出。</p>
+    <table class="tbl">
+      <thead><tr><th>核对项</th><th>通过标准</th><th>不通过时</th></tr></thead>
+      <tbody>
+        <tr><td>网卡</td><td>vendor 与 device ID 在受支持列表内</td><td>列表外的网卡不在保证范围</td></tr>
+        <tr><td>节点类型</td><td>裸金属</td><td>不满足 operator 的前提</td></tr>
+        <tr><td>CNI</td><td>Multus 在跑,且存在默认 CNI</td><td>先装 Multus</td></tr>
+        <tr><td>宿主机软件</td><td>RHEL/Ubuntu 已装 rdma-core</td><td>先装包</td></tr>
+        <tr><td>版本</td><td>Kubernetes 1.30+</td><td>先升级,或不走这条路径</td></tr>
+        <tr><td>BIOS 与固件</td><td>未给出阈值;文档只要求在硬件/BIOS 中启用 SR-IOV</td><td>按现场硬件核实</td></tr>
+      </tbody>
+    </table>
+    <p>前提通过之后才有对象可配,而 operator 把配置拆成了两级,代价不同。</p>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="label">机制</p>
+    <h2>operator 把节点配置与 Pod 网络定义拆成两级</h2>
+    <p class="lead">节点策略描述「哪些节点、切几个 VF」,网络定义描述「Pod 怎么用这张网络」,两者靠 resourceName 对齐。</p>
+    <p>节点策略指示 operator 为选定节点渲染节点状态对象,以配置 SR-IOV 接口;它按节点标签选节点(官方示例用 network-sriov.capable=true),numVfs 是要创建的 VF 数量,resourceName 是设备插件资源池的名字,启用 RDMA 的字段是 isRdma。网络定义主要用于生成一份带 SR-IOV CNI 配置的 NetworkAttachmentDefinition,其 resourceName 必须与节点策略一致;metaPluginsConfig 用来叠加 CNI 元插件。另有节点池对象,管理一组节点的并行操作与 RDMA 配置。</p>
+    <table class="tbl">
+      <thead><tr><th>对象</th><th>表达什么</th><th>作用于</th></tr></thead>
+      <tbody>
+        <tr><td>节点策略</td><td>选节点、numVfs、resourceName、isRdma</td><td>节点</td></tr>
+        <tr><td>网络定义</td><td>resourceName、IPAM、元插件,生成 NetworkAttachmentDefinition</td><td>工作负载</td></tr>
+        <tr><td>节点池</td><td>并行操作与 RDMA 模式</td><td>一组节点</td></tr>
+      </tbody>
+    </table>
+    <p>三类对象里,文档只明确写了节点池里改 RDMA 模式的代价,这是下一节的主题。</p>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="label">代价</p>
+    <h2>RDMA 模式是节点池级属性,改动会重启节点,必须一次定对</h2>
+    <p class="lead">文档把「改变 RDMA 模式会重启所有匹配的节点」单列为 Important,模式通过节点池对象设置。</p>
+    <p>重启一组节点意味着其上的作业无法继续,这是本页唯一有原文依据的节点级代价。节点策略与网络定义改动的影响,文档没有给出结论,本页不下判断。</p>
+    <div class="callout warn inference">
+      <p class="t">把重启代价当作排序依据</p>
+      <p>推论:RDMA 模式应在作业上线前先定,与其他需要动节点的变更放进同一个维护窗口。</p>
+      <p>前提:<code>rdma-mode-reboot</code>、<code>rdma-mode-via-pool</code>、<code>pool-config-scope</code> 成立;节点策略改动是否同样中断作业为未取证的假设。</p>
+      <p>失效条件:集群尚无运行中的作业或只有测试节点时,窗口协调没有意义;版本低于 1.30 时没有这条路径。</p>
+    </div>
+    <p>模式定下来之后要验收,而验收若只做一次端到端测试,失败时无法判断出在哪一层。</p>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="label">验收</p>
+    <h2>验收分层做,才能在失败时把范围缩到一层</h2>
+    <p class="lead">从节点到集合通信的路径上每层都可能出错,分层的目的是让失败定位到一层。</p>
+    <p>NCCL 用两个变量分别选择两类接口:NCCL_IB_HCA 指定通信使用的 HCA(RDMA)接口,NCCL_SOCKET_IFNAME 指定通信使用的 IP 接口。GPUDirect RDMA 靠 nvidia-peermem 模块把 GPU 注册进 InfiniBand 子系统。文档给出的 RDMA 验证入口是在 config-daemon 里查看 RDMA 设备与链路状态,以及在 Pod 内查看设备。各层的具体阈值来源未给出。</p>
+    <table class="tbl">
+      <thead><tr><th>层</th><th>看什么</th><th>什么算异常</th><th>去哪</th></tr></thead>
+      <tbody>
+        <tr><td>1. 节点</td><td>节点状态对象与节点上报的资源数量</td><td>数量少于策略的 numVfs</td><td>节点策略与前提表</td></tr>
+        <tr><td>2. Pod</td><td>容器内能否看到 RDMA 设备</td><td>看不到</td><td>网络定义的元插件配置</td></tr>
+        <tr><td>3. 裸链路</td><td>节点间带宽</td><td>未给出阈值,对照同机型基线</td><td>网络与 fabric</td></tr>
+        <tr><td>4. 集合通信</td><td>NCCL 日志里选中的接口</td><td>不是数据面接口</td><td>两个接口变量</td></tr>
+      </tbody>
+    </table>
+    <p>缩到一层之后怎么继续查,见 <a href="network-triage">训练网络分诊</a>,其中接口选择的判据与本页第四层是同一套。</p>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <footer>
+      <h4>来源与口径</h4>
+      <ul>
+        <li>以下资料均为 2026-12-04 取用,取的是各仓库 master 分支的原文文件与文档站点抓取时的版本。本页论断均为单一来源。</li>
+        <li>sriov-network-operator RDMA Configuration Guide:支撑独占与共享模式的取舍、模式由节点池设置、改模式重启节点、Kubernetes 1.30+。<a href="https://raw.githubusercontent.com/k8snetworkplumbingwg/sriov-network-operator/master/doc/rdma-configuration.md">原文</a></li>
+        <li>sriov-network-operator Quickstart Guide:支撑 Multus、rdma-core、裸金属前提。<a href="https://raw.githubusercontent.com/k8snetworkplumbingwg/sriov-network-operator/master/doc/quickstart.md">原文</a></li>
+        <li>sriov-network-operator Supported Hardware:支撑受支持网卡列表的约束。<a href="https://raw.githubusercontent.com/k8snetworkplumbingwg/sriov-network-operator/master/doc/supported-hardware.md">原文</a></li>
+        <li>sriov-network-operator Basic Examples:支撑能力标签筛选。<a href="https://raw.githubusercontent.com/k8snetworkplumbingwg/sriov-network-operator/master/doc/basic-examples.md">原文</a></li>
+        <li>sriov-network-operator API Overview:支撑节点池的职责。<a href="https://raw.githubusercontent.com/k8snetworkplumbingwg/sriov-network-operator/master/doc/api-overview.md">原文</a></li>
+        <li>sriov-network-operator SriovNetworkNodePolicy API:支撑节点策略的作用、numVfs、resourceName、按标签选节点。<a href="https://raw.githubusercontent.com/k8snetworkplumbingwg/sriov-network-operator/master/doc/api/node-policies-api.md">原文</a></li>
+        <li>sriov-network-operator SriovNetwork API:支撑网络定义生成 NetworkAttachmentDefinition、resourceName 对齐。<a href="https://raw.githubusercontent.com/k8snetworkplumbingwg/sriov-network-operator/master/doc/api/sriov-network-api.md">原文</a></li>
+        <li>Kubernetes Device Plugins:支撑扩展资源的整数与不可共享约束。<a href="https://kubernetes.io/docs/concepts/extend-kubernetes/compute-storage-net/device-plugins/">原文</a></li>
+        <li>k8s-rdma-shared-dev-plugin README:支撑共享设备插件的形态与 rdmaHcaMax。<a href="https://raw.githubusercontent.com/Mellanox/k8s-rdma-shared-dev-plugin/master/README.md">原文</a></li>
+        <li>NCCL Environment Variables:支撑两个接口变量的用途。<a href="https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/env.html">原文</a></li>
+        <li>NVIDIA GPUDirect RDMA:支撑 nvidia-peermem 的作用。<a href="https://docs.nvidia.com/cuda/gpudirect-rdma/index.html">原文</a></li>
+        <li>未取证的部分:选型倾向、排序建议、各层阈值、BIOS 与固件的具体要求、节点策略改动对作业的影响,来源均未述,需在现场核实。</li>
+      </ul>
+    </footer>
+  </div>
+</section>
