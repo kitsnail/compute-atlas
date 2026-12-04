@@ -1,17 +1,17 @@
 <!--atlas
-title = "同步训练里一张卡坏了就是整作业坏了:丢多少由检查点间隔定,停多久由替换速度定"
+title = "同步训练里一张卡坏了往往整作业要重启:丢多少由检查点间隔定,停多久与替换机器的时长有关"
 status = "reviewed"
-summary = "同步训练没有局部容错:一张卡坏了,整作业重启并回到最近一次检查点。丢多少由检查点间隔决定,停多久由替换机器的速度决定。"
+summary = "同步训练几乎没有局部容错:一张卡坏了,整作业往往要重启并回到最近一次检查点。丢多少由检查点间隔决定,停多久与替换机器的时长有关。"
 -->
 <div class="topbar"><div class="wrap"><a class="backlink" href="index">返回入口</a></div></div>
 
 <section class="hero">
   <div class="wrap">
     <p class="kicker">故障与恢复</p>
-    <h1>同步训练里一张卡坏了就是整作业坏了:丢多少由检查点间隔定,停多久由替换速度定</h1>
-    <p class="sub">读完你能说清:单卡故障为什么让整个作业停下,停下后丢的为什么是检查点之后的全部工作,以及检查点间隔与备用节点各自压缩的是哪一段。</p>
+    <h1>同步训练里一张卡坏了往往整作业要重启:丢多少由检查点间隔定,停多久与替换机器的时长有关</h1>
+    <p class="sub">读完你能说清:单卡故障为什么会往往让整个作业停下,停下后丢的为什么是检查点之后的全部工作,以及检查点间隔与替换机器各自对应停机里的哪一段。</p>
     <div class="verdict">
-      <p><span class="tag">一句话</span>同步训练没有局部容错。一张卡坏了,整作业要重启并回到最近一次检查点;丢多少由检查点间隔决定,停多久由替换机器的速度决定。两者都有代价,没有免费的一边。</p>
+      <p><span class="tag">一句话</span>同步训练几乎没有局部容错:单卡故障往往要求重启整个作业并回到最近一次检查点;丢多少由检查点间隔决定,停多久与替换机器的时长有关。两者都有代价,没有免费的一边。</p>
     </div>
   </div>
 </section>
@@ -19,11 +19,11 @@ summary = "同步训练没有局部容错:一张卡坏了,整作业重启并回�
 <section class="sec">
   <div class="wrap">
     <p class="label">PROBLEM</p>
-    <h2>同步训练里,一张卡坏了,整作业就停下,停前的进度只能退回检查点</h2>
+    <h2>同步训练里,一张卡坏了往往整作业停下,停前的进度只能退回检查点</h2>
     <p class="lead">故障不是偶发事件。Llama 3 预训练的 54 天快照期内记录了 466 次任务中断,其中 419 次是非计划中断;约 78% 的非计划中断与硬件有关。</p>
     <figure class="fig">
       <div class="figbox">
-        <svg viewBox="0 0 920 230" role="img" aria-label="故障恢复的因果链:一张卡故障,经同步训练导致整作业停下,重启后回到最近检查点,检查点之后的工作丢失;检查点间隔决定丢失的量">
+        <svg viewBox="0 0 920 230" role="img" aria-label="故障恢复的因果链:一张卡故障,同步训练下整作业往往停下,重启后回到最近检查点,检查点之后的工作丢失;检查点间隔决定丢失的量">
           <defs>
             <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#334155"/></marker>
           </defs>
@@ -31,7 +31,7 @@ summary = "同步训练没有局部容错:一张卡坏了,整作业重启并回�
           <text x="105" y="90" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">一张卡故障</text>
           <text x="105" y="112" font-size="12" text-anchor="middle" fill="#56647a">硬件问题为主</text>
           <rect x="250" y="60" width="170" height="70" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
-          <text x="335" y="90" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">整作业停下</text>
+          <text x="335" y="90" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">整作业多要停下</text>
           <text x="335" y="112" font-size="12" text-anchor="middle" fill="#56647a">同步训练不能局部续跑</text>
           <rect x="480" y="60" width="170" height="70" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
           <text x="565" y="90" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">回到最近检查点</text>
@@ -47,9 +47,9 @@ summary = "同步训练没有局部容错:一张卡坏了,整作业重启并回�
           <line x1="565" y1="170" x2="745" y2="136" stroke="#4f46e5" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#ar)"/>
         </svg>
       </div>
-      <figcaption><b>读法:</b>实线箭头从左往右是因果推进:故障导致整作业停下,停下后回到检查点,检查点之后的工作丢失。紫色虚线从下往上,表示检查点间隔决定丢失的那一段有多长。</figcaption>
+      <figcaption><b>读法:</b>实线箭头从左往右是因果推进:故障往往导致整作业停下,停下后回到检查点,检查点之后的工作丢失。紫色虚线从下往上,表示检查点间隔决定丢失的那一段有多长。</figcaption>
     </figure>
-    <p>BLOOM 的训练记录里,一次故障造成了 7.3 小时的工作量损失,故障发生在检查点保存之前的 2 次迭代内。所以问题不在故障本身,而在它把损失放大到整作业的范围。下一节看这段损失的上限由什么决定。</p>
+    <p>问题不在故障本身,而在它把损失放大到整作业的范围。下一节看这段损失的上限由什么决定。</p>
   </div>
 </section>
 
@@ -65,60 +65,52 @@ summary = "同步训练没有局部容错:一张卡坏了,整作业重启并回�
         <tr><td>保存占用的训练时间</td><td>变少</td><td>变多。BLOOM 的检查点为 2.3TB,保存一次约 40 秒,团队因此不想过于频繁地保存</td></tr>
       </tbody>
     </table>
-    <p>Llama 3 的做法是两头同时压:尽量减少检查点时 GPU 的停顿,同时提高检查点频率,以减少恢复后丢失的工作。这说明取舍的关键不在选哪一边,而在把保存的停顿压下来。</p>
+    <p>Llama 3 的目标是两头同时压:尽量减少检查点时 GPU 的停顿,同时提高检查点频率,以减少恢复后丢失的工作。</p>
   </div>
 </section>
 
 <section class="sec">
   <div class="wrap">
     <p class="label">RECOVERY</p>
-    <h2>丢掉的工作靠检查点压缩,停机的时长要靠备用节点压缩</h2>
-    <p class="lead">坏节点不能原地修好,要换机器。OPT-175B 的训练记录称,绝大多数重启是由硬件故障引起的。</p>
+    <h2>丢掉的工作靠检查点间隔压缩,替换机器则可能要数小时</h2>
+    <p class="lead">OPT-175B 的训练记录称,绝大多数重启是由硬件故障引起的。</p>
     <div class="grid g3">
       <div class="card">
         <h3><span class="n">检查点</span>压缩丢工</h3>
         <p>间隔越短,故障后丢的越少;代价是保存更频繁。取舍见上一节。</p>
       </div>
       <div class="card">
-        <h3><span class="n">备用节点</span>压缩替换</h3>
-        <p>因 ECC 错误下线的坏节点需要替换。OPT 的记录里,通过云平台替换单台机器可能要数小时。</p>
+        <h3><span class="n">替换</span>可能数小时</h3>
+        <p>OPT 的记录里,通过云平台替换单台机器可能要数小时。备用节点能否缩短这段时间,本页未取证。</p>
       </div>
       <div class="card">
-        <h3><span class="n">排查</span>压缩定位</h3>
-        <p>先找出坏的卡,再确认是哪个 rank 挂住了。下一节展开。</p>
+        <h3><span class="n">排查</span>看 XID 类别</h3>
+        <p>XID 报错码给出故障类别;作业排空后,这张卡要复位才能再启动作业。下一节展开。</p>
       </div>
     </div>
-    <div class="callout inference">
-      <p>推论(由上面几条合起来得出,没有单个来源直接给出):对多数需要换机的坏节点,停机时长大致等于检测故障、替换机器、从检查点恢复三段之和。备用节点压缩的是中间那一段。</p>
-      <p>前提:多数坏节点不能原地修好(复位只是恢复的前置条件,不算修复),必须走「发现 → 替换 → 从检查点重启」这条链。</p>
-      <p>失效条件:该故障可原地修复、不必换机时,对这部分节点模型不成立。</p>
-    </div>
+    <p>替换时间不在检查点间隔能压缩的范围里。坏节点能否原地修好、备用节点能否缩短替换时间,本页未取证。</p>
   </div>
 </section>
 
 <section class="sec">
   <div class="wrap">
     <p class="label">DIAGNOSIS</p>
-    <h2>先用 XID 找到坏卡,再用 barrier 信息确认挂住的 rank</h2>
-    <p class="lead">两份官方文档分别说明了这两步能看到什么。</p>
+    <h2>XID 报错码能说明是哪一类故障,作业排空后这张卡要复位才能再启动作业</h2>
+    <p class="lead">NVIDIA 的 XID 目录说明了报错码的含义与排空后的状态。定位到具体 rank 的方法,本页未取证。</p>
     <div class="grid g2">
       <div class="card">
-        <h3><span class="n">XID</span>找到坏卡</h3>
-        <p>Xid 48 表示 ECC/DBE 错误,Xid 94 表示读取了被毒化的内存。作业排空后,GPU 进入需要复位的状态,在复位之前不能启动新作业。</p>
+        <h3><span class="n">XID</span>说明故障类型</h3>
+        <p>Xid 48 表示 ECC/DBE 错误,Xid 94 表示读取了被毒化的内存。作业排空后,GPU 进入需要复位的状态,在复位之前不能启动新作业。Acme 论文称,对这类故障及时诊断与恢复,对训练效率至关重要。</p>
       </div>
     </div>
-    <div class="callout inference">
-      <p>推论:处理顺序是先隔离坏卡并复位,再从检查点续跑。这个顺序由两份来源拼出,不是任何一份直接给出的流程。Acme 论文称,对这类故障及时诊断与恢复,对训练效率至关重要。</p>
-      <p>前提:故障已由 XID 定位到具体卡,且作业已排空。</p>
-      <p>失效条件:XID 没有落到具体卡、或作业未排空时,复位顺序可能被其他节点上的残留任务打断。</p>
-    </div>
+
   </div>
 </section>
 
 <section class="sec">
   <div class="wrap">
     <p class="label">LIMITS</p>
-    <h2>最优间隔的公式与规模的影响,这一页没有给出</h2>
+    <h2>最优间隔的公式本页没有取到,规模与故障率的关系只有单一来源的定性说法</h2>
     <p>最优间隔的原始公式(Young、Daly)没有取到,所以这里只给定性取舍。Meta 的可靠性论文称,基础设施故障预计影响大作业:大作业数量少,却占用大量运行时间。这是单一来源,规模与故障率的关系目前没有第二份来源。</p>
     <ul>
       <li>慢卡拖慢整作业、集合通信挂起、loss 尖峰与数值问题,不在本页,留给后续页面。</li>
@@ -133,8 +125,8 @@ summary = "同步训练没有局部容错:一张卡坏了,整作业重启并回�
       <ul>
         <li>以下资料均为 2026-12-02 取用。</li>
         <li>Llama 3 Herd of Models 论文(arXiv 2407.21783v3):支撑中断次数、硬件占比、同步训练的容错与检查点权衡目标。<a href="https://arxiv.org/html/2407.21783v3">原文</a></li>
-        <li>BLOOM-176B 训练记录(chronicles.md):支撑一次故障损失 7.3 小时工作量,以及检查点 2.3TB、保存约 40 秒、每 100 次迭代保存的实测配置(单项目记录)。<a href="https://raw.githubusercontent.com/bigscience-workshop/bigscience/master/train/tr11-176B-ml/chronicles.md">原文</a></li>
-        <li>OPT-175B 训练记录,27% 进度更新(单项目记录):支撑绝大多数重启由硬件引起、备用节点与替换耗时。<a href="https://raw.githubusercontent.com/facebookresearch/metaseq/main/projects/OPT/chronicles/27_percent_update.md">原文</a></li>
+        <li>BLOOM-176B 训练记录(chronicles.md):支撑检查点 2.3TB、保存约 40 秒、每 100 次迭代保存一次、故障最多损失约 3 小时的实测配置(单项目记录)。<a href="https://raw.githubusercontent.com/bigscience-workshop/bigscience/master/train/tr11-176B-ml/chronicles.md">原文</a></li>
+        <li>OPT-175B 训练记录,27% 进度更新(单项目记录):支撑绝大多数重启由硬件引起,以及替换单台机器可能耗时数小时。<a href="https://raw.githubusercontent.com/facebookresearch/metaseq/main/projects/OPT/chronicles/27_percent_update.md">原文</a></li>
         <li>NVIDIA XID Errors 文档(Xid Catalog):支撑 Xid 48、Xid 94 的含义,以及排空后 GPU 需复位。<a href="https://docs.nvidia.com/deploy/xid-errors/analyzing-xid-catalog.html">原文</a></li>
         <li>Characterization of LLM Development in the Datacenter(Acme):支撑及时诊断与恢复对训练效率的重要性。<a href="https://arxiv.org/html/2403.07648">原文</a></li>
         <li>Revisiting Reliability in Large-Scale ML Research Clusters(Meta):支撑基础设施故障预计影响大作业(单一来源)。<a href="https://arxiv.org/html/2410.21680">原文</a></li>

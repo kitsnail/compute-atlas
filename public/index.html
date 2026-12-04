@@ -132,7 +132,7 @@ figcaption b{color:var(--ink)}
 <main>
 <section class="hero"><div class="wrap"><p class="kicker">目录</p><h1>compute-atlas</h1><p class="sub">AI 算力与 Kubernetes 生态的个人技术研究总结,从芯片到集群。每页先给结论,再给推导,页脚列出来源。</p></div></section>
 <section class="sec"><div class="wrap"><ul class="index grid g2">
-<li class="card"><a href="failure-recovery">同步训练里一张卡坏了就是整作业坏了:丢多少由检查点间隔定,停多久由替换速度定</a><p>同步训练没有局部容错:一张卡坏了,整作业重启并回到最近一次检查点。丢多少由检查点间隔决定,停多久由替换机器的速度决定。</p></li>
+<li class="card"><a href="failure-recovery">同步训练里一张卡坏了往往整作业要重启:丢多少由检查点间隔定,停多久与替换机器的时长有关</a><p>同步训练几乎没有局部容错:一张卡坏了,整作业往往要重启并回到最近一次检查点。丢多少由检查点间隔决定,停多久与替换机器的时长有关。</p></li>
 <li class="card"><a href="gang-scheduling">Gang 调度:为什么训练任务要么全部启动,要么都不启动</a><p>分布式训练的一组 Pod 必须同时调度;默认的逐 Pod 调度会让部分 Pod 占着资源干等,gang 调度把它们当作一个整体处理。</p></li>
 <li class="card"><a href="gpu-queueing">GPU 训练作业排不上队:先分清卡在准入还是放置,再看 Kueue 与 Volcano 各在哪一步判断</a><p>训练作业 Pending 常被归因为集群没卡,实际可能卡在配额准入,也可能卡在节点放置;两关的判断者不同。非 TAS 的 Kueue 作业在准入后把放置交给 kube-scheduler;Volcano 的 enqueue、allocate、reclaim 动作配置在同一个调度器中。</p></li>
 <li class="card"><a href="network-problems">训练网络为什么慢:差别在流有没有分开、队列有没有满、链路断没断</a><p>同步训练被网络拖慢,只有三处位置:大流没有分开、队列满后 PFC 把压力传回上游、链路 flapping。给出两条因果链、各段的缓解与代价,以及判断该查哪一条的判据。</p></li>
