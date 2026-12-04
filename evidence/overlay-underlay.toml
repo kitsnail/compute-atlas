@@ -28,11 +28,13 @@ sha256 = "9788e7fc4d5673c6cb53ea343613c79b7604905bd37aced7298224d2e41bfff2"
 
 [[claim]]
 id = "encap-default"
-text = "Cilium 未配置路由模式时默认启用封装,文档称其是对底层网络要求最少的模式。(单一来源)。"
+text = "未提供任何配置时,Cilium 自动运行在对底层网络要求最少的模式(该模式即封装模式,见原文所在小节标题)。(单一来源)。"
 kind = "official"
 source = "cilium-routing"
 quote = "When no configuration is provided, Cilium automatically runs in this mode as it is the mode with the fewest requirements on the underlying networking infrastructure."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #194(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "9a44d321a1dcbc74d60cc7b8611ca46461ad359917e330852575d38fb242eecd"
 
 [[claim]]
 id = "encap-mesh"
@@ -40,7 +42,9 @@ text = "封装模式下所有集群节点组成 VXLAN 或 Geneve 的 UDP 隧道�
 kind = "official"
 source = "cilium-routing"
 quote = "In this mode, all cluster nodes form a mesh of tunnels using the UDP-based encapsulation protocols VXLAN or Geneve . All traffic between Cilium nodes is encapsulated."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #194(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "ee09520e3ea242d0e91942199758c5425bd09d462f884f9b776856d7798ef4f0"
 
 [[claim]]
 id = "encap-node-reach"
@@ -48,23 +52,29 @@ text = "封装只要求节点之间正常连通;节点能互相到达时,全部�
 kind = "official"
 source = "cilium-routing"
 quote = "Encapsulation relies on normal node to node connectivity. This means that if Cilium nodes can already reach each other, all routing requirements are already met."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #194(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "beb5df0be7216642e32cd4afa6cc8f14bb68bc46c1f63adee5625d798cdfefab"
 
 [[claim]]
 id = "encap-no-podcidr"
-text = "封装的简化之处在于连接节点的底层网络不必知道 PodCIDR。(单一来源)。"
+text = "连接集群节点的底层网络不必知道 PodCIDR。(单一来源)。"
 kind = "official"
 source = "cilium-routing"
 quote = "The network which connects the cluster nodes does not need to be made aware of the PodCIDRs."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #194(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "198f38671518f4bab9f8fef2e7691f1bc88a3e3e17c35e61b1943884c3d16525"
 
 [[claim]]
 id = "encap-ports"
-text = "封装要求底层网络与防火墙放行封装包:VXLAN 默认 8472/UDP,Geneve 默认 6081/UDP。(单一来源)。"
+text = "封装要求底层网络与防火墙放行封装包:VXLAN(默认封装模式)8472/UDP,Geneve 6081/UDP。(单一来源)。"
 kind = "official"
 source = "cilium-routing"
 quote = "The underlying network and firewalls must allow encapsulated packets: Encapsulation Mode Port Range / Protocol VXLAN (Default) 8472/UDP Geneve 6081/UDP"
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #194(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "c07826d0992903092dbbf817463c3b9502eb1c010ac88b9b7bea493d1914a1b4"
 
 [[claim]]
 id = "encap-mtu-50"
@@ -72,7 +82,9 @@ text = "VXLAN 封装每包增加 50 字节头,Pod 可用 MTU 低于原生路由�
 kind = "official"
 source = "cilium-routing"
 quote = "Due to adding encapsulation headers, the effective MTU available for payload is lower than with native-routing (50 bytes per network packet for VXLAN). This results in a lower maximum throughput rate for a particular network connection."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #194(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "f4515b9f668704b435095383dbf7c3166df422bd04aa541b472aa5a687851c1d"
 
 [[claim]]
 id = "mtu-table"
@@ -80,7 +92,9 @@ text = "网络 MTU 为 1500 时,Calico 的 Pod MTU 在原生路由下为 1500,IP
 kind = "official"
 source = "calico-mtu"
 quote = "Common MTU sizes Network MTU Calico MTU Calico MTU with IP-in-IP (IPv4) Calico MTU with VXLAN (IPv4) Calico MTU with VXLAN (IPv6) Calico MTU with WireGuard (IPv4) Calico MTU with WireGuard (IPv6) 1500 1500 1480 1450 1430 1440 1420"
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #194(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "6f86646fbf12dc2f8f28998e2eb98222f616c7b1f1694472d5a35895e002fc38"
 
 [[claim]]
 id = "hdr-sizes"
@@ -88,7 +102,9 @@ text = "Calico 给出各封装头大小:IP-in-IP 20 字节,IPv4 VXLAN 50 字节,
 kind = "official"
 source = "calico-mtu"
 quote = "(IP in IP uses a 20-byte header, IPv4 VXLAN uses a 50-byte header, IPv6 VXLAN uses a 70-byte header, IPv4 WireGuard uses a 60-byte header and IPv6 WireGuard uses an 80-byte header)."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #194(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "e3cc64cb24d862cadacae68ea4dd746cc3159a3f05bc3cdf4852328ae567c5c0"
 
 [[claim]]
 id = "calico-prefers-no-overlay"
@@ -96,7 +112,9 @@ text = "Calico 一般推荐不加封装运行:性能最高、网络最简单,离
 kind = "official"
 source = "calico-overlay"
 quote = "In general, we recommend running Calico without network overlay/encapsulation. This gives you the highest performance and simplest network; the packet that leaves your workload is the packet that goes on the wire."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #194(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "a2e67e73ce757cb71963e2fa583ad3463f34fd6e0c80c66bc9e85e99845726ba"
 
 [[claim]]
 id = "calico-cross-subnet"
@@ -104,23 +122,29 @@ text = "Calico 支持只在跨子网时封装:跨 VPC/子网的流量封装,子�
 kind = "official"
 source = "calico-overlay"
 quote = "Calico can selectively encapsulate only the traffic that is routed between the VPCs/subnets, and run without encapsulation within each VPC/subnet."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #194(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "0fccfd470f18e9be436faea5eecca279554ccc89dd44afa15f4625ae753f22f0"
 
 [[claim]]
 id = "cilium-multicast-vxlan"
-text = "Cilium 的组播能力要求集群配置为 vxlan 模式,该功能在文档中标为 Beta。(单一来源)。"
+text = "Cilium 的组播能力要求集群配置为 vxlan 模式。(单一来源)。"
 kind = "official"
 source = "cilium-multicast"
 quote = "This guide also assumes Cilium is configured with vxlan mode, which is required when using multicast capability."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #194(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "fed2df433ce7f745037b9276067e9978c28b4f9da89b1bec549033394e1b5967"
 
 [[claim]]
 id = "route-not-all-networks"
-text = "网络通过静态路由、BGP 路由分发或二层地址学习认识 workload IP;但并非所有网络都能路由 workload IP,公有云、跨 VPC 子网、无法与 underlay 做 BGP 对等等场景就是例子。(单一来源)。"
+text = "网络通过静态路由、BGP 路由分发或二层地址学习认识 workload IP;但并非所有网络都能路由 workload IP,例如你不拥有硬件的公有云环境、AWS 跨 VPC 子网边界,以及无法与 underlay 做 BGP 对等或难以配置静态路由的场景。(单一来源)。"
 kind = "official"
 source = "calico-overlay"
 quote = "Networks become aware of workload IP addresses through layer 3 routing techniques like static routes or BGP route distribution, or layer 2 address learning. As such, they can route unencapsulated traffic to the right host for the endpoint that is the ultimate destination. However, not all networks are able to route workload IP addresses. For example, public cloud environments where you don’t own the hardware, AWS across VPC subnet boundaries, and other scenarios where you cannot peer Calico over BGP to the underlay, or easily configure static routes."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #194(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "87d4e71bcbc28e5db98990071df243d317875ec75938a076ebc157cf064bceb2"
 
 [[claim]]
 id = "encap-without-awareness"
@@ -128,7 +152,9 @@ text = "Calico 支持封装,是为了在底层网络不认识 workload IP 的情
 kind = "official"
 source = "calico-overlay"
 quote = "This is why Calico supports encapsulation, so you can send traffic between workloads without requiring the underlying network to be aware of workload IP addresses."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #194(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "c6024e677d1342a27f4e19b7e8a753359fa0ad5adca0b08aa8172119722ad3fa"
 
 [[claim]]
 id = "encap-as-shortcut"
@@ -136,7 +162,9 @@ text = "Calico 把整体封装视为快速起步方式,可省去在底层网络�
 kind = "official"
 source = "calico-overlay"
 quote = "You might also decide to run your entire Calico network with encapsulation as an overlay network -- as a quick way to get started without setting up BGP peering or other routing information in your underlying network."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #194(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "762e773f8b016be645ab883556e0ede201982ab58100cd07aa0f94bc3c3d5f6c"
 
 [[claim]]
 id = "native-kernel-routing"
@@ -144,7 +172,9 @@ text = "原生路由模式下 Cilium 把非本地端点的包交给 Linux 内核
 kind = "official"
 source = "cilium-routing"
 quote = "In native routing mode, Cilium will delegate all packets which are not addressed to another local endpoint to the routing subsystem of the Linux kernel. This means that the packet will be routed as if a local process would have emitted the packet. As a result, the network connecting the cluster nodes must be capable of routing PodCIDRs."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #194(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "6b4ed434045e0010944189e03ba20bd10784ff4adf3f2c2d1bfd4e7155848cb8"
 
 [[claim]]
 id = "native-two-models"
@@ -152,7 +182,9 @@ text = "原生路由有两种实现:一台认识所有 Pod 的路由器(节点�
 kind = "official"
 source = "cilium-routing"
 quote = "The node itself does not know how to route all pod IPs but a router exists on the network that knows how to reach all other pods. In this scenario, the Linux node is configured to contain a default route to point to such a router. This model is used for cloud provider network integration. See Google Cloud , AWS ENI , and Azure IPAM for more details. Each individual node is made aware of all pod IPs of all other nodes and routes are inserted into the Linux kernel routing table to represent this. If all nodes share a single L2 network, then this can be taken care of by enabling the option auto-direct-node-routes: true . Otherwise, an additional system component such as a BGP daemon must be run to distribute the routes."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #194(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "99b30f4c0d089f34c4949cd5718910e74820d67340486acd55b50970952b52ca"
 
 [[claim]]
 id = "calico-cluster-routes"
@@ -160,7 +192,9 @@ text = "Calico 把每个节点到其他节点 Pod 的路由叫 cluster routes;�
 kind = "official"
 source = "calico-overlay"
 quote = "Each Calico node needs routes to pods on other nodes; these are called cluster routes . By default, Felix programs cluster routes for VXLAN IP pools, while BGP distributes cluster routes for IP-in-IP pools and for pools with no encapsulation."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #194(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "b4575d0ed789703ac38c3b9f319d871ad2925505d5fef835082bfb3216e8df0b"
 
 [[claim]]
 id = "calico-cross-subnet-best"
@@ -168,4 +202,26 @@ text = "Calico 建议在 IP-in-IP 或 VXLAN 下使用 cross-subnet 选项,只在
 kind = "official"
 source = "calico-overlay"
 quote = "Calico has an option to selectively encapsulate only traffic that crosses subnet boundaries. We recommend using the cross-subnet option with IP in IP or VXLAN to minimize encapsulation overhead."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #194(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "1e33f5e131df081ba3605ced30d74db3a15ff40b948af1433915554ad28b0c2e"
+
+[[claim]]
+id = "encap-ports-default"
+text = "Cilium 封装端口的默认值:VXLAN 8472、Geneve 6081。(单一来源)。"
+kind = "official"
+source = "cilium-routing"
+quote = "tunnel-port : Set the port for the encapsulation protocol. Defaults to 8472 for vxlan and 6081 for geneve ."
+verified = "supported"
+checked_by = "语义核对 #194(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "557688ee2efa4b526cc812e749f2500e52c8d3e234711442c698f4c2cb5b14d7"
+
+[[claim]]
+id = "cilium-multicast-beta"
+text = "Cilium 文档把组播功能标为 Beta。(单一来源)。"
+kind = "official"
+source = "cilium-multicast"
+quote = "Multicast Support in Cilium (Beta)"
+verified = "supported"
+checked_by = "语义核对 #194(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "8581d768bbe0e3d8a1e2a90dbfaf08967cb1f88a0a81da8cc33d9a5f677d652b"
