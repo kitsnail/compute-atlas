@@ -268,3 +268,123 @@ verified = "supported"
 checked_by = "语义核对 #202(独立会话,逐条对照论断与引文)"
 checked_quote_sha = "d19fae0507bfe7ba18f7de5dc923db3af21f71744e55d3a561079dbd9c3dc8e1"
 used_by = ["sriov-rdma-deploy"]
+
+[[source]]
+id = "sriov-node-policies"
+url = "https://raw.githubusercontent.com/k8snetworkplumbingwg/sriov-network-operator/master/doc/api/node-policies-api.md"
+version = "sriov-network-operator 文档 SriovNetworkNodePolicy API Reference,master 分支的原文文件"
+fetched = "2026-12-04"
+sha256 = "09a6a4739b8fb8b4182ffb3aa6d12153ee01a2759db5f7791df69da9cd3517ba"
+
+[[source]]
+id = "sriov-network-api"
+url = "https://raw.githubusercontent.com/k8snetworkplumbingwg/sriov-network-operator/master/doc/api/sriov-network-api.md"
+version = "sriov-network-operator 文档 SriovNetwork API Reference,master 分支的原文文件"
+fetched = "2026-12-04"
+sha256 = "fa920ec1ce1f18b393bb0f135195152ac9cf7e019eefa81518ff0c7bd9f7854b"
+
+[[claim]]
+id = "node-policy-role"
+text = "节点策略指示 operator 为选定节点渲染节点状态对象,以配置 SR-IOV 接口。"
+kind = "official"
+source = "sriov-node-policies"
+quote = "Render the spec of SriovNetworkNodeState CR for selected nodes to configure SR-IOV interfaces"
+verified = "supported"
+checked_by = "语义核对 #202(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "a3462f345c38ba1a5f9661c1a94b354a50acd567ba097af21996bf010f5dba7b"
+used_by = ["sriov-rdma-deploy"]
+
+[[claim]]
+id = "node-policy-resource-name"
+text = "resourceName 是设备插件资源池的名字。"
+kind = "official"
+source = "sriov-node-policies"
+quote = "Name for the device plugin resource pool"
+verified = "partial"
+checked_by = "语义核对 #202(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "0770223a858bf1006360a7254d204728761183fd7a108808916d9c34c60f38e3"
+
+[[claim]]
+id = "node-policy-numvfs"
+text = "numVfs 是要创建的虚拟功能数量。"
+kind = "official"
+source = "sriov-node-policies"
+quote = "Number of Virtual Functions to create"
+verified = "supported"
+checked_by = "语义核对 #202(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "333d5157a112a4e8dcb7f2c44152cddd5250b816353c8c8e27f1ec44967bec14"
+used_by = ["sriov-rdma-deploy"]
+
+[[claim]]
+id = "node-policy-label"
+text = "节点策略按标签选择节点，能力标签 network-sriov.capable=true 就是官方示例用的选择条件。"
+kind = "official"
+source = "sriov-node-policies"
+quote = "This example configures Intel XL710 NICs (vendor 8086, device 1583) on nodes labeled with `network-sriov.capable=true`"
+verified = "supported"
+checked_by = "语义核对 #202(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "833e496a2698ebee0daa16c5543a1113426661519cad23cb688dbe5b23a92aa0"
+used_by = ["sriov-rdma-deploy"]
+
+[[claim]]
+id = "sriovnetwork-to-nad"
+text = "SriovNetwork 主要用于生成一份带 SR-IOV CNI 配置的 NetworkAttachmentDefinition。"
+kind = "official"
+source = "sriov-network-api"
+quote = "It is primarily used to generate a NetworkAttachmentDefinition CR with an SR-IOV CNI plugin configuration."
+verified = "supported"
+checked_by = "语义核对 #202(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "101c51297b3681b177a4ccf84aef97ef89cf36ea20ed69b000cc53215ee15eae"
+used_by = ["sriov-rdma-deploy"]
+
+[[claim]]
+id = "resource-name-match"
+text = "网络定义的 resourceName 必须与节点策略的 resourceName 一致。"
+kind = "official"
+source = "sriov-network-api"
+quote = "Must match the resourceName in SriovNetworkNodePolicy"
+verified = "supported"
+checked_by = "语义核对 #202(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "9fddbfeeb66aaca9b6f324097085099d47a2fbb4dd12a4900f6fbf4bfdb68a25"
+used_by = ["sriov-rdma-deploy"]
+
+[[claim]]
+id = "metapluginsconfig-field"
+text = "metaPluginsConfig 字段承载一份或多份附加配置,用来构建网络配置列表,从而叠加 CNI 元插件。"
+kind = "official"
+source = "sriov-network-api"
+quote = "The `metaPluginsConfig` field contains one or more additional configurations used to build a network configuration list."
+verified = "partial"
+checked_by = "语义核对 #202(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "28e151aa1a17fb36ad648d4e2cb933ea23dd44ea414d11a325f127a9014adb4a"
+
+[[claim]]
+id = "rdma-bios-prereq"
+text = "用 SR-IOV Network Operator 配置 RDMA 时,硬件前提之一是在硬件/BIOS 中启用 SR-IOV 能力。"
+kind = "official"
+source = "sriov-rdma"
+quote = "**SR-IOV capabilities** enabled in hardware/BIOS"
+verified = "partial"
+checked_by = "语义核对 #202(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "b97ffb05b7dad8008f3e438d6cb542f690439c04bea23d1b9d7fdd0df9f0a0a3"
+
+[[claim]]
+id = "rdma-isrdma"
+text = "节点策略把 isRdma 置为 true 来启用 RDMA 能力。"
+kind = "official"
+source = "sriov-rdma"
+quote = "isRdma: true # Enable RDMA capabilities"
+verified = "partial"
+checked_by = "语义核对 #202(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "2b222da327e741b903da7ee1d54f342ea47f5f25f29f8afbe710b1466c5be0c5"
+
+[[claim]]
+id = "shared-resource-capacity"
+text = "rdmaHcaMax 决定设备插件资源池最多能提供多少份 RDMA 资源。"
+kind = "official"
+source = "rdma-shared-plugin"
+quote = "Maximum number of RDMA resources that can be provided by the device plugin resource"
+verified = "supported"
+checked_by = "语义核对 #202(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "59b99d66494c047e16af7e09255df439d3f61b222a20ae5427df1d9eb813f7ce"
+used_by = ["sriov-rdma-deploy"]
