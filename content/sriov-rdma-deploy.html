@@ -1,0 +1,135 @@
+<!--atlas
+title = "训练集群落地 SR-IOV,先判断 VF 能不能生成,再决定用独占 VF 还是共享 RDMA 设备"
+status = "draft"
+summary = "AI 训练集群里 SR-IOV 的落地顺序:四种形态怎么选,硬件与 fabric 的四层前提怎么查,operator 的两级配置各以什么代价生效,以及为什么验收必须分层做。"
+-->
+<div class="topbar"><div class="wrap"><a class="backlink" href="index">返回入口</a></div></div>
+
+<section class="hero">
+  <div class="wrap">
+    <p class="kicker">网络</p>
+    <h1>训练集群落地 SR-IOV,先判断 VF 能不能生成,再决定用独占 VF 还是共享 RDMA 设备</h1>
+    <p class="sub">读完你能判断:给定一批节点和网卡,SR-IOV 这条路线走不走得通;该选独占 VF 还是共享 RDMA 设备;哪些配置改动会打断节点上的训练作业;以及验收要按什么顺序做。诊断已经出问题时怎么查,见 <a href="network-triage">训练网络分诊</a>。</p>
+    <div class="verdict">
+      <p><span class="tag">一句话</span>SR-IOV 在训练集群里的价值是「让 Pod 独占 RDMA 资源」,而 VF 能不能生成根本不取决于 K8s:它由 BIOS、IOMMU、驱动与固件决定。所以顺序是先查硬件前提,再装 operator,最后才是写 Pod。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="label">选型</p>
+    <h2>训练集群要的是 RDMA 设备进容器,SR-IOV 只是其中一种实现,选型先于安装</h2>
+    <p class="lead">集合通信的速度取决于 Pod 里的数据面能不能绕开内核网络栈与 overlay,而把 RDMA 设备送进容器有两条路,代价完全不同。</p>
+    <p>SR-IOV 把一块物理网卡切成多个虚拟功能(VF),每个 VF 可以独立分配给一个 Pod。operator 文档把这件事的价值说得很直接:RDMA 让 Pod 独占 RDMA 资源及其硬件计数器,面向 HPC、AI/ML 这类对延迟敏感的场景。另一条路是共用宿主机上已有的 RDMA 设备:共享设备插件为选定的宿主 RDMA 设备上报一个 Kubernetes 扩展资源,容器申请到它就能用同一个设备。</p>
+    <p>两条路的差别不在功能,在隔离与密度。Kubernetes 文档说明,扩展资源只能按整数申请、不能超卖,且设备不能在容器之间共享。这条约束同时决定了两种形态的上限:独占 VF 时,节点上能跑几个带 RDMA 的 Pod 直接由 VF 数封顶;共享设备时上限由插件配置决定,但物理口是同一个。</p>
+    <table class="tbl">
+      <thead><tr><th></th><th>独占 VF(SR-IOV)</th><th>共享 RDMA 设备</th></tr></thead>
+      <tbody>
+        <tr><td>Pod 拿到什么</td><td>一个 VF,独立 MAC 与 IP,独立的 RDMA 设备</td><td>宿主机同一个 RDMA 设备的一份使用权</td></tr>
+        <tr><td>隔离</td><td>独占模式把 RDMA 资源分配给单个进程,换来更高的隔离与有保证的性能</td><td>多个进程共用 RDMA 资源,隔离更差</td></tr>
+        <tr><td>密度上限</td><td>等于该 PF 的 VF 数,且改配置要动节点</td><td>由插件配置决定,不受 VF 数限制</td></tr>
+        <tr><td>适用</td><td>训练作业与 GPU 一一对应、要求带宽稳定</td><td>推理与微调混部、Pod 数远大于网卡数</td></tr>
+      </tbody>
+    </table>
+    <p>表里没有「哪个更好」,只有「哪个代价能接受」。而这两种形态都建立在同一个前提上:宿主机上的网卡确实能被切成 VF,并且 RDMA 设备在宿主机上已经是活的。这两件事在 K8s 里都改不了,所以下一步是查硬件。</p>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="label">前提</p>
+    <h2>VF 能否生成由 BIOS、IOMMU、驱动与固件决定,K8s 层改不了</h2>
+    <p class="lead">operator 只能在已经具备 SR-IOV 能力的节点上工作,它不会替你打开 BIOS 里的开关,也不会替你装宿主机驱动。</p>
+    <p>operator 的 Quickstart 把前提写成了四条:节点上有受支持的 SR-IOV 硬件、集群跑在裸金属上、Multus 已作为 CNI 部署且另有一个默认 CNI 供它使用、RHEL 与 Ubuntu 上必须装 rdma-core(该包提供 RDMA 资源的供给,RHCOS 上则不需要)。其中「裸金属」与 rdma-core 这两条最容易被忽略:前者排除了所有把网卡虚拟化掉的云主机,后者意味着容器镜像里装 rdma-core 不算数,宿主机上必须有。</p>
+    <p>受支持的硬件不是「Mellanox 就行」。operator 自带一份网卡列表,并用它来强制自己只操作列表内的网卡;列表外的网卡不在保证范围内,要支持得先改配置再重启 config daemon。选型时按 vendor 与 device ID 对照一次,比事后排查省事。</p>
+    <p>节点是否具备 SR-IOV 能力可以直接筛:具备该能力的节点带有 feature.node.kubernetes.io/network-sriov.capable 标签,按这个标签列一遍节点,就能知道哪些机器可能可用。后面的节点策略也正是按标签选节点的,所以这个标签既是盘点手段,也是配置的落点。</p>
+    <table class="tbl">
+      <thead><tr><th>要查什么</th><th>什么算通过</th><th>不通过时去哪</th></tr></thead>
+      <tbody>
+        <tr><td>BIOS 的 SR-IOV、VT-d/IOMMU、Above 4G 三项</td><td>三项都开;写入 VF 数不返回参数错误</td><td>BIOS 设置,需重启节点</td></tr>
+        <tr><td>网卡是否在 operator 的受支持列表</td><td>vendor 与 device ID 能在列表里对上</td><td>换网卡,或按文档改列表并重启 config daemon</td></tr>
+        <tr><td>宿主机 RDMA 状态</td><td>RDMA 设备可见,端口为活动状态</td><td>固件与驱动;全集群版本须一致</td></tr>
+        <tr><td>集群是否裸金属</td><td>网卡直接暴露给节点</td><td>云主机或不透传网卡的虚拟化平台不满足前提</td></tr>
+        <tr><td>Multus 与默认 CNI</td><td>Multus 在跑,且存在一个默认 CNI</td><td>先装 Multus,再装 operator</td></tr>
+      </tbody>
+    </table>
+    <p>这五项都通过,才轮到 K8s 层。而 K8s 层并没有把配置做成一个对象,它拆成了两级,两级改动的代价并不相同。</p>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="label">机制</p>
+    <h2>operator 把节点硬件配置与 Pod 网络定义拆成两级,生效代价不同</h2>
+    <p class="lead">「把网卡切成 VF」和「让某个 Pod 用上这张网络」是两件事,operator 用不同的对象分别表达,它们的生效范围也不同。</p>
+    <p>第一级是节点策略:它描述在哪些节点、把哪块物理网卡切成几个 VF、以 netdevice 还是别的设备类型暴露、是否启用 RDMA。它作用于节点,写下去之后由 config daemon 在各节点上执行,节点状态可以从对应的节点状态对象看出来。第二级是网络定义:它描述 Pod 侧怎么用这张网络,包括由哪个扩展资源供给、IP 怎么分配、要不要把 RDMA 设备一起搬进 Pod 的网络命名空间。它作用于工作负载,生成的是 Multus 消费的网络附加定义。</p>
+    <p>两级之外还有一个节点池对象,用来管理一组节点的并行操作与 RDMA 配置。它不产生新的网络,只影响「一次动多少节点」和「RDMA 子系统用什么模式」,而后者是唯一会重启节点的配置。</p>
+    <table class="tbl">
+      <thead><tr><th>对象</th><th>表达什么</th><th>作用于</th><th>改动后发生什么</th></tr></thead>
+      <tbody>
+        <tr><td>节点策略</td><td>哪块卡、切几个 VF、是否启用 RDMA</td><td>节点</td><td>config daemon 重新配置该节点,期间节点上的 Pod 受影响</td></tr>
+        <tr><td>网络定义</td><td>Pod 怎么用这张网络、IP 从哪来、RDMA 设备怎么进容器</td><td>工作负载</td><td>生成网络附加定义,只影响之后新建的 Pod</td></tr>
+        <tr><td>节点池</td><td>一组节点的并行度与 RDMA 模式</td><td>节点组</td><td>改 RDMA 模式会重启所有匹配节点</td></tr>
+      </tbody>
+    </table>
+    <p>把代价列出来之后,排序原则就清楚了:所有会打断作业的改动应该合并到一次维护窗口里完成,而不是按组件的依赖顺序逐个改。这条原则在 RDMA 模式上最硬,因为它不是 drain 而是重启。</p>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="label">代价</p>
+    <h2>RDMA 模式是节点级属性,改动会重启节点,必须一次定对</h2>
+    <p class="lead">RDMA 子系统有两种模式:共享模式允许多个进程共用 RDMA 资源,隔离更差;独占模式把 RDMA 资源分配给单个进程,换来更高的隔离与有保证的性能。模式通过节点池对象设置,而文档把「改变 RDMA 模式会重启所有匹配节点」单列为 Important。</p>
+    <p>这条约束的含义是:模式不是一个可以随作业调优的参数,而是节点的部署属性。它一旦定错,修正的代价是整组节点重启一次,而且重启期间该节点上的训练作业全部中断。文档同时给出了版本门槛:这一套要求 Kubernetes 1.30+ 或 OpenShift 4.16+,低于这个版本的集群没有对应的模式开关。</p>
+    <div class="callout warn inference">
+      <p class="t">把生效代价当作排序依据</p>
+      <p>推论:部署顺序应该按「打断作业的代价」从高到低倒排——先定 RDMA 模式与节点策略,最后才建网络定义与 Pod;任何需要重启或重新配置节点的项,都应放进同一个维护窗口,避免多次打断同一批作业。</p>
+      <p>前提:<code>rdma-mode-reboot</code>、<code>rdma-mode-via-pool</code>、<code>pool-config-scope</code> 三条论断成立,即模式变更确实重启节点、模式确实由节点池设置、节点池确实作用于一组节点。</p>
+      <p>失效条件:集群没有启用 RDMA、只用共享设备插件而完全不碰 SR-IOV 时,这条排序不适用;版本低于 1.30 时也不存在模式开关,代价转移到升级本身。</p>
+    </div>
+    <p>模式与节点策略定下来之后,剩下的工作是验收。而验收如果只做一次端到端测试,失败时无法判断问题在哪一层——这正是下一节要解决的问题。</p>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="label">验收</p>
+    <h2>验收必须分层做,否则所有故障都表现为 NCCL 变慢</h2>
+    <p class="lead">从 VF 生成到集合通信要穿过四层,任何一层不达标,上层看到的都是同一个现象:训练变慢。</p>
+    <p>第一层看 VF 是否真的生成、节点上报的扩展资源数量是否与策略一致。第二层进 Pod 看设备:RDMA 设备是否在容器的网络命名空间里可见、端口是否处于活动状态。这一层要接上 RDMA 相关的 CNI 元插件,否则设备不会随网络接口一起搬进来。第三层是裸链路带宽,用大包测,不能只测小包。第四层才是集合通信。</p>
+    <p>第四层最容易出现「测试通过但训练仍慢」的原因是接口选择。NCCL 用两个变量分别选择两类接口:NCCL_IB_HCA 指定通信使用的 HCA(RDMA)接口,NCCL_SOCKET_IFNAME 指定通信使用的 IP 接口。这两个名字相近、作用不同,写错时 NCCL 不会报错,只会选到另一张卡。要判断是否走了 GPU 直接访问的路径,还要确认 nvidia-peermem 模块把 GPU 注册进了 InfiniBand 子系统,否则功能正常但数据会多绕一次主机内存。</p>
+    <table class="tbl">
+      <thead><tr><th>层</th><th>看什么</th><th>什么算异常</th><th>异常指向</th></tr></thead>
+      <tbody>
+        <tr><td>1. 节点</td><td>VF 数与节点上报的扩展资源</td><td>数量少于策略声明</td><td>BIOS、IOMMU、驱动、config daemon</td></tr>
+        <tr><td>2. Pod</td><td>容器内的 RDMA 设备与端口状态</td><td>看不到设备,或端口未激活</td><td>RDMA 元插件、链路、VLAN</td></tr>
+        <tr><td>3. 裸链路</td><td>大包带宽相对链路速率的比例</td><td>明显低于链路速率</td><td>MTU、无损队列(PFC)、路由过滤</td></tr>
+        <tr><td>4. 集合通信</td><td>NCCL 日志里选中的 HCA 与实测带宽</td><td>选中的 HCA 不是数据面网卡</td><td>NCCL_IB_HCA、NCCL_SOCKET_IFNAME</td></tr>
+      </tbody>
+    </table>
+    <p>分层验收的价值不在通过,在失败时能把范围缩到一层。缩到一层之后怎么继续查——是停还是慢、是节点内还是节点间、什么时候该放弃网络假设——见 <a href="network-triage">训练网络分诊</a>;分诊里用到的接口选择判据与本页第四层是同一套,不重复展开。</p>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <footer>
+      <h4>来源与口径</h4>
+      <ul>
+        <li>以下资料均为 2026-12-04 取用。取用的是各仓库 master 分支的原文文件与文档站点抓取时的版本,未固定到发布标签。</li>
+        <li>sriov-network-operator 文档 RDMA Configuration Guide:支撑 RDMA 让 Pod 独占资源、两种模式的隔离与性能代价、模式由节点池设置、改模式重启节点、Kubernetes 1.30+ 门槛。<a href="https://raw.githubusercontent.com/k8snetworkplumbingwg/sriov-network-operator/master/doc/rdma-configuration.md">原文</a></li>
+        <li>sriov-network-operator 文档 Quickstart Guide:支撑四条前提(受支持硬件、裸金属、Multus 与默认 CNI、rdma-core)与 Helm chart 默认关闭 webhook。<a href="https://raw.githubusercontent.com/k8snetworkplumbingwg/sriov-network-operator/master/doc/quickstart.md">原文</a></li>
+        <li>sriov-network-operator 文档 Basic Examples:支撑按节点标签筛出具备 SR-IOV 能力的节点。<a href="https://raw.githubusercontent.com/k8snetworkplumbingwg/sriov-network-operator/master/doc/basic-examples.md">原文</a></li>
+        <li>sriov-network-operator 文档 Supported Hardware:支撑 operator 只对受支持网卡列表内的设备生效。<a href="https://raw.githubusercontent.com/k8snetworkplumbingwg/sriov-network-operator/master/doc/supported-hardware.md">原文</a></li>
+        <li>sriov-network-operator 文档 API Overview:支撑节点池对象管理一组节点的并行操作与 RDMA 配置。<a href="https://raw.githubusercontent.com/k8snetworkplumbingwg/sriov-network-operator/master/doc/api-overview.md">原文</a></li>
+        <li>Kubernetes 文档 Device Plugins:支撑扩展资源只能按整数申请、不能超卖、设备不能跨容器共享。<a href="https://kubernetes.io/docs/concepts/extend-kubernetes/compute-storage-net/device-plugins/">原文</a></li>
+        <li>k8s-rdma-shared-dev-plugin README:支撑共享设备插件的形态(宿主机 DaemonSet、支持 IB 与 RoCE)与「为选定宿主 RDMA 设备上报扩展资源」。<a href="https://raw.githubusercontent.com/Mellanox/k8s-rdma-shared-dev-plugin/master/README.md">原文</a></li>
+        <li>NCCL 官方文档 Environment Variables:支撑两个接口选择变量各自的用途。<a href="https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/env.html">原文</a></li>
+        <li>NVIDIA GPUDirect RDMA 文档:支撑 nvidia-peermem 模块把 GPU 注册进 InfiniBand 子系统。<a href="https://docs.nvidia.com/cuda/gpudirect-rdma/index.html">原文</a></li>
+        <li>未被来源覆盖的部分:四种形态的适用判断、按生效代价排序的部署顺序、分四层验收的做法,均为本页推论,前提与失效条件见各节;具体网卡的 VF 上限、无损队列与 MTU 的配置值、固件与驱动的版本要求,来源均未给出,需按现场硬件与 fabric 核实。</li>
+      </ul>
+    </footer>
+  </div>
+</section>
