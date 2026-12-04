@@ -1,0 +1,214 @@
+[[source]]
+id = "sriov-quickstart"
+url = "https://raw.githubusercontent.com/k8snetworkplumbingwg/sriov-network-operator/master/doc/quickstart.md"
+version = "sriov-network-operator 文档 Quickstart Guide,master 分支的原文文件"
+fetched = "2026-12-04"
+sha256 = "ece7c3d857755a92c4c839ff67958d021281aa1ee4701f76922cff1015c75106"
+
+[[source]]
+id = "sriov-basic-examples"
+url = "https://raw.githubusercontent.com/k8snetworkplumbingwg/sriov-network-operator/master/doc/basic-examples.md"
+version = "sriov-network-operator 文档 Basic Examples,master 分支的原文文件"
+fetched = "2026-12-04"
+sha256 = "ba73cc620af86dce411215b9b2251a80d87cc762ded382474412abb724f93e05"
+
+[[source]]
+id = "sriov-rdma"
+url = "https://raw.githubusercontent.com/k8snetworkplumbingwg/sriov-network-operator/master/doc/rdma-configuration.md"
+version = "sriov-network-operator 文档 RDMA Configuration Guide,master 分支的原文文件"
+fetched = "2026-12-04"
+sha256 = "6a5334e1274676d6977d8a27777598a4a05c7fe2de1f73ef2e4eec496f9667f5"
+
+[[source]]
+id = "sriov-supported-hardware"
+url = "https://raw.githubusercontent.com/k8snetworkplumbingwg/sriov-network-operator/master/doc/supported-hardware.md"
+version = "sriov-network-operator 文档 Supported Hardware,master 分支的原文文件"
+fetched = "2026-12-04"
+sha256 = "c35c25126de5aaf53d613d86e9754ba6f7680537ee816589a646e2b270c43494"
+
+[[source]]
+id = "sriov-api"
+url = "https://raw.githubusercontent.com/k8snetworkplumbingwg/sriov-network-operator/master/doc/api-overview.md"
+version = "sriov-network-operator 文档 API Overview,master 分支的原文文件"
+fetched = "2026-12-04"
+sha256 = "31dda280ad4f672ab04ec61aed23a33038eec84625613965b0dccbb030c0d65e"
+
+[[source]]
+id = "k8s-device-plugins"
+url = "https://kubernetes.io/docs/concepts/extend-kubernetes/compute-storage-net/device-plugins/"
+version = "Kubernetes 官方文档 Device Plugins(抓取时的当前版本)"
+fetched = "2026-12-04"
+sha256 = "9cc847353205c4fb2288b04ab4ab5fd3379035ab18fe04b1578ad6222a205a53"
+
+[[source]]
+id = "rdma-shared-plugin"
+url = "https://raw.githubusercontent.com/Mellanox/k8s-rdma-shared-dev-plugin/master/README.md"
+version = "k8s-rdma-shared-dev-plugin 仓库 README,master 分支的原文文件"
+fetched = "2026-12-04"
+sha256 = "f32fe165a31be446cdbca494e0f18095646ce2159016fedc46e5fdb6039dd5a3"
+
+[[source]]
+id = "nccl-env"
+url = "https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/env.html"
+version = "NCCL 官方文档 Environment Variables(抓取时的当前版本)"
+fetched = "2026-12-04"
+sha256 = "6616591fb8597bad06a201f1fa69a95da3d58f9f21f4fe40ca4cdd67c5a62faf"
+
+[[source]]
+id = "gpudirect-rdma"
+url = "https://docs.nvidia.com/cuda/gpudirect-rdma/index.html"
+version = "NVIDIA GPUDirect RDMA 文档 Overview(抓取时的当前版本)"
+fetched = "2026-12-04"
+sha256 = "b0b0a99594eb4ff351a05afe9e0b12aea274c800601314b637d2a3d0f8cf47c7"
+
+[[claim]]
+id = "rdma-pod-exclusive"
+text = "SR-IOV 把 RDMA 资源及其硬件计数器独占给 Pod,面向 HPC、AI/ML 这类对延迟敏感的场景。"
+kind = "official"
+source = "sriov-rdma"
+quote = "RDMA enables Pod exclusive access to RDMA resources and their associated hardware counters, providing high-performance, low-latency networking for demanding applications like HPC, AI/ML, and high-frequency trading."
+verified = "pending"
+
+[[claim]]
+id = "rdma-mode-reboot"
+text = "改变 RDMA 模式会重启所有匹配的节点,文档把这一条单列为 Important。"
+kind = "official"
+source = "sriov-rdma"
+quote = "Changing RDMA mode triggers a reboot of all matching nodes."
+verified = "pending"
+
+[[claim]]
+id = "rdma-k8s-version"
+text = "该文档要求 Kubernetes 1.30+ 或 OpenShift 4.16+。"
+kind = "official"
+source = "sriov-rdma"
+quote = "Kubernetes 1.30+ or OpenShift 4.16+"
+verified = "pending"
+
+[[claim]]
+id = "rdma-mode-via-pool"
+text = "RDMA 模式通过 SriovNetworkPoolConfig 设置。"
+kind = "official"
+source = "sriov-rdma"
+quote = "Set the RDMA mode using SriovNetworkPoolConfig"
+verified = "pending"
+
+[[claim]]
+id = "rdma-shared-tradeoff"
+text = "共享模式允许多个进程共用 RDMA 资源,代价是隔离更差。"
+kind = "official"
+source = "sriov-rdma"
+quote = "Multiple processes can share RDMA resources"
+verified = "pending"
+
+[[claim]]
+id = "rdma-exclusive-tradeoff"
+text = "独占模式把 RDMA 资源分配给单个进程,换来更高的隔离与有保证的性能。"
+kind = "official"
+source = "sriov-rdma"
+quote = "RDMA resources exclusively assigned to single process"
+verified = "pending"
+
+[[claim]]
+id = "pool-config-scope"
+text = "SriovNetworkPoolConfig 用来管理一组节点的并行操作与 RDMA 配置。"
+kind = "official"
+source = "sriov-api"
+quote = "Manage groups of nodes for parallel operations and RDMA configuration"
+verified = "pending"
+
+[[claim]]
+id = "multus-prereq"
+text = "operator 要求 Multus 作为 CNI 部署,并且另有一个默认 CNI 供 Multus 使用。"
+kind = "official"
+source = "sriov-quickstart"
+quote = "Multus-cni is deployed as default CNI plugin, and there is a default CNI plugin (flannel, ovn-kubernetes etc.) available for Multus-cni."
+verified = "pending"
+
+[[claim]]
+id = "rdma-core-prereq"
+text = "RHEL 与 Ubuntu 上必须安装 rdma-core 包才能提供 RDMA 资源,RHCOS 上则不需要。"
+kind = "official"
+source = "sriov-quickstart"
+quote = "On RedHat Enterprise Linux and Ubuntu operating systems, the `rdma-core` package must be installed to support RDMA resource provisioning. On RedHat CoreOS the package installation is not required."
+verified = "pending"
+
+[[claim]]
+id = "bare-metal-prereq"
+text = "该 operator 要求集群运行在裸金属节点上。"
+kind = "official"
+source = "sriov-quickstart"
+quote = "Kubernetes or Openshift cluster running on bare metal nodes."
+verified = "pending"
+
+[[claim]]
+id = "helm-webhooks-default-off"
+text = "Helm chart 默认不启用 webhook,需要显式打开。"
+kind = "official"
+source = "sriov-quickstart"
+quote = "By default, the Helm chart disables webhooks."
+verified = "pending"
+
+[[claim]]
+id = "sriov-capable-label"
+text = "具备 SR-IOV 能力的节点用 feature.node.kubernetes.io/network-sriov.capable=true 标签筛出。"
+kind = "official"
+source = "sriov-basic-examples"
+quote = "kubectl get nodes -l feature.node.kubernetes.io/network-sriov.capable=true"
+verified = "pending"
+
+[[claim]]
+id = "supported-nic-list"
+text = "operator 只对受支持网卡列表内的设备生效,列表外的网卡行为不受保证。"
+kind = "official"
+source = "sriov-supported-hardware"
+quote = "The operator uses this list to enforce it only operates on NICs that are supported."
+verified = "pending"
+
+[[claim]]
+id = "ext-resource-no-overcommit"
+text = "扩展资源只能按整数申请、不能超卖,且设备不能在容器之间共享。"
+kind = "official"
+source = "k8s-device-plugins"
+quote = "Extended resources are only supported as integer resources and cannot be overcommitted. Devices cannot be shared between containers."
+verified = "pending"
+
+[[claim]]
+id = "rdma-shared-plugin-advertise"
+text = "RDMA 共享设备插件为选定的宿主 RDMA 设备上报一个 Kubernetes 扩展资源。"
+kind = "official"
+source = "rdma-shared-plugin"
+quote = "The RDMA shared device plugin advertises a Kubernetes extended resource for selected host RDMA devices."
+verified = "pending"
+
+[[claim]]
+id = "rdma-shared-plugin-role"
+text = "该插件是一个以宿主机 DaemonSet 形式运行的 RDMA 设备插件,同时支持 IB 与 RoCE。"
+kind = "official"
+source = "rdma-shared-plugin"
+quote = "This is simple rdma device plugin that support IB and RoCE HCA."
+verified = "pending"
+
+[[claim]]
+id = "nccl-ib-hca"
+text = "NCCL_IB_HCA 指定通信使用的 HCA(RDMA)接口。"
+kind = "official"
+source = "nccl-env"
+quote = "The NCCL_IB_HCA variable specifies which Host Channel Adapter (RDMA) interfaces to use for communication."
+verified = "pending"
+
+[[claim]]
+id = "nccl-socket-ifname"
+text = "NCCL_SOCKET_IFNAME 指定通信使用的 IP 接口。"
+kind = "official"
+source = "nccl-env"
+quote = "The NCCL_SOCKET_IFNAME variable specifies which IP interfaces to use for communication."
+verified = "pending"
+
+[[claim]]
+id = "gpudirect-peermem"
+text = "GPUDirect RDMA 靠 nvidia-peermem 模块把 GPU 注册进 InfiniBand 子系统。"
+kind = "official"
+source = "gpudirect-rdma"
+quote = "The nvidia-peermem module registers the NVIDIA GPU with the InfiniBand subsystem by using peer-to-peer APIs provided by the NVIDIA GPU driver."
+verified = "pending"
