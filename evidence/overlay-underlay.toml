@@ -35,6 +35,7 @@ quote = "When no configuration is provided, Cilium automatically runs in this mo
 verified = "supported"
 checked_by = "语义核对 #194(独立会话,逐条对照论断与引文)"
 checked_quote_sha = "9a44d321a1dcbc74d60cc7b8611ca46461ad359917e330852575d38fb242eecd"
+used_by = ["overlay-underlay"]
 
 [[claim]]
 id = "encap-mesh"
@@ -45,6 +46,7 @@ quote = "In this mode, all cluster nodes form a mesh of tunnels using the UDP-ba
 verified = "supported"
 checked_by = "语义核对 #194(独立会话,逐条对照论断与引文)"
 checked_quote_sha = "ee09520e3ea242d0e91942199758c5425bd09d462f884f9b776856d7798ef4f0"
+used_by = ["overlay-underlay"]
 
 [[claim]]
 id = "encap-node-reach"
@@ -55,6 +57,7 @@ quote = "Encapsulation relies on normal node to node connectivity. This means th
 verified = "supported"
 checked_by = "语义核对 #194(独立会话,逐条对照论断与引文)"
 checked_quote_sha = "beb5df0be7216642e32cd4afa6cc8f14bb68bc46c1f63adee5625d798cdfefab"
+used_by = ["overlay-underlay"]
 
 [[claim]]
 id = "encap-no-podcidr"
@@ -65,6 +68,7 @@ quote = "The network which connects the cluster nodes does not need to be made a
 verified = "supported"
 checked_by = "语义核对 #194(独立会话,逐条对照论断与引文)"
 checked_quote_sha = "198f38671518f4bab9f8fef2e7691f1bc88a3e3e17c35e61b1943884c3d16525"
+used_by = ["overlay-underlay"]
 
 [[claim]]
 id = "encap-ports"
@@ -75,6 +79,7 @@ quote = "The underlying network and firewalls must allow encapsulated packets: E
 verified = "supported"
 checked_by = "语义核对 #194(独立会话,逐条对照论断与引文)"
 checked_quote_sha = "c07826d0992903092dbbf817463c3b9502eb1c010ac88b9b7bea493d1914a1b4"
+used_by = ["overlay-underlay"]
 
 [[claim]]
 id = "encap-mtu-50"
@@ -85,6 +90,7 @@ quote = "Due to adding encapsulation headers, the effective MTU available for pa
 verified = "supported"
 checked_by = "语义核对 #194(独立会话,逐条对照论断与引文)"
 checked_quote_sha = "f4515b9f668704b435095383dbf7c3166df422bd04aa541b472aa5a687851c1d"
+used_by = ["overlay-underlay"]
 
 [[claim]]
 id = "mtu-table"
@@ -95,6 +101,7 @@ quote = "Common MTU sizes Network MTU Calico MTU Calico MTU with IP-in-IP (IPv4)
 verified = "supported"
 checked_by = "语义核对 #194(独立会话,逐条对照论断与引文)"
 checked_quote_sha = "6f86646fbf12dc2f8f28998e2eb98222f616c7b1f1694472d5a35895e002fc38"
+used_by = ["overlay-underlay"]
 
 [[claim]]
 id = "hdr-sizes"
@@ -105,6 +112,7 @@ quote = "(IP in IP uses a 20-byte header, IPv4 VXLAN uses a 50-byte header, IPv6
 verified = "supported"
 checked_by = "语义核对 #194(独立会话,逐条对照论断与引文)"
 checked_quote_sha = "e3cc64cb24d862cadacae68ea4dd746cc3159a3f05bc3cdf4852328ae567c5c0"
+used_by = ["overlay-underlay"]
 
 [[claim]]
 id = "calico-prefers-no-overlay"
@@ -115,6 +123,7 @@ quote = "In general, we recommend running Calico without network overlay/encapsu
 verified = "supported"
 checked_by = "语义核对 #194(独立会话,逐条对照论断与引文)"
 checked_quote_sha = "a2e67e73ce757cb71963e2fa583ad3463f34fd6e0c80c66bc9e85e99845726ba"
+used_by = ["overlay-underlay"]
 
 [[claim]]
 id = "calico-cross-subnet"
@@ -125,6 +134,7 @@ quote = "Calico can selectively encapsulate only the traffic that is routed betw
 verified = "supported"
 checked_by = "语义核对 #194(独立会话,逐条对照论断与引文)"
 checked_quote_sha = "0fccfd470f18e9be436faea5eecca279554ccc89dd44afa15f4625ae753f22f0"
+used_by = ["overlay-underlay"]
 
 [[claim]]
 id = "cilium-multicast-vxlan"
@@ -135,6 +145,7 @@ quote = "This guide also assumes Cilium is configured with vxlan mode, which is 
 verified = "supported"
 checked_by = "语义核对 #194(独立会话,逐条对照论断与引文)"
 checked_quote_sha = "fed2df433ce7f745037b9276067e9978c28b4f9da89b1bec549033394e1b5967"
+used_by = ["overlay-underlay"]
 
 [[claim]]
 id = "route-not-all-networks"
@@ -145,6 +156,7 @@ quote = "Networks become aware of workload IP addresses through layer 3 routing 
 verified = "supported"
 checked_by = "语义核对 #194(独立会话,逐条对照论断与引文)"
 checked_quote_sha = "87d4e71bcbc28e5db98990071df243d317875ec75938a076ebc157cf064bceb2"
+used_by = ["overlay-underlay"]
 
 [[claim]]
 id = "encap-without-awareness"
@@ -155,6 +167,7 @@ quote = "This is why Calico supports encapsulation, so you can send traffic betw
 verified = "supported"
 checked_by = "语义核对 #194(独立会话,逐条对照论断与引文)"
 checked_quote_sha = "c6024e677d1342a27f4e19b7e8a753359fa0ad5adca0b08aa8172119722ad3fa"
+used_by = ["overlay-underlay"]
 
 [[claim]]
 id = "encap-as-shortcut"
@@ -165,6 +178,7 @@ quote = "You might also decide to run your entire Calico network with encapsulat
 verified = "supported"
 checked_by = "语义核对 #194(独立会话,逐条对照论断与引文)"
 checked_quote_sha = "762e773f8b016be645ab883556e0ede201982ab58100cd07aa0f94bc3c3d5f6c"
+used_by = ["overlay-underlay"]
 
 [[claim]]
 id = "native-kernel-routing"
@@ -175,6 +189,7 @@ quote = "In native routing mode, Cilium will delegate all packets which are not 
 verified = "supported"
 checked_by = "语义核对 #194(独立会话,逐条对照论断与引文)"
 checked_quote_sha = "6b4ed434045e0010944189e03ba20bd10784ff4adf3f2c2d1bfd4e7155848cb8"
+used_by = ["overlay-underlay"]
 
 [[claim]]
 id = "native-two-models"
@@ -185,6 +200,7 @@ quote = "The node itself does not know how to route all pod IPs but a router exi
 verified = "supported"
 checked_by = "语义核对 #194(独立会话,逐条对照论断与引文)"
 checked_quote_sha = "99b30f4c0d089f34c4949cd5718910e74820d67340486acd55b50970952b52ca"
+used_by = ["overlay-underlay"]
 
 [[claim]]
 id = "calico-cluster-routes"
@@ -195,6 +211,7 @@ quote = "Each Calico node needs routes to pods on other nodes; these are called 
 verified = "supported"
 checked_by = "语义核对 #194(独立会话,逐条对照论断与引文)"
 checked_quote_sha = "b4575d0ed789703ac38c3b9f319d871ad2925505d5fef835082bfb3216e8df0b"
+used_by = ["overlay-underlay"]
 
 [[claim]]
 id = "calico-cross-subnet-best"
@@ -205,6 +222,7 @@ quote = "Calico has an option to selectively encapsulate only traffic that cross
 verified = "supported"
 checked_by = "语义核对 #194(独立会话,逐条对照论断与引文)"
 checked_quote_sha = "1e33f5e131df081ba3605ced30d74db3a15ff40b948af1433915554ad28b0c2e"
+used_by = ["overlay-underlay"]
 
 [[claim]]
 id = "encap-ports-default"
@@ -215,6 +233,7 @@ quote = "tunnel-port : Set the port for the encapsulation protocol. Defaults to 
 verified = "supported"
 checked_by = "语义核对 #194(独立会话,逐条对照论断与引文)"
 checked_quote_sha = "557688ee2efa4b526cc812e749f2500e52c8d3e234711442c698f4c2cb5b14d7"
+used_by = ["overlay-underlay"]
 
 [[claim]]
 id = "cilium-multicast-beta"
@@ -225,3 +244,5 @@ quote = "Multicast Support in Cilium (Beta)"
 verified = "supported"
 checked_by = "语义核对 #194(独立会话,逐条对照论断与引文)"
 checked_quote_sha = "8581d768bbe0e3d8a1e2a90dbfaf08967cb1f88a0a81da8cc33d9a5f677d652b"
+used_by = ["overlay-underlay"]
+
