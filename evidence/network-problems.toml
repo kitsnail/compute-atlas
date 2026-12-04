@@ -39,6 +39,7 @@ quote = "Each server is equipped with eight GPUs and two CPUs. Within a server, 
 verified = "supported"
 checked_by = "语义核对 #188(独立会话,逐条对照论断与引文)"
 checked_quote_sha = "e9fa39378d730f23ea6df9e8159a7cfb79fb19896d6196bc7333fe4216d2971e"
+used_by = ["network-problems"]
 
 [[claim]]
 id = "llama3-aggregation-oversub"
@@ -49,6 +50,7 @@ quote = "At the top layer, eight such pods within the same datacenter building a
 verified = "supported"
 checked_by = "语义核对 #188(独立会话,逐条对照论断与引文)"
 checked_quote_sha = "0dd0f1409038da6d82caa163e03c0847ed604bcb2df01a9dbb1e6b12b963faf7"
+used_by = ["network-problems"]
 
 [[claim]]
 id = "llama3-ecmp-fat-flows"
@@ -223,6 +225,7 @@ quote = "The Loopback test measures the loopback bandwidth from all RDMA NICs (R
 verified = "supported"
 checked_by = "语义核对 #188(独立会话,逐条对照论断与引文)"
 checked_quote_sha = "81dd0c68a711a4aa18060925166dd66136afd75eaaf6e2764d4701da439578c1"
+used_by = ["network-problems"]
 
 [[claim]]
 id = "nccl-interface-hang"
@@ -255,6 +258,7 @@ quote = "Look for counters such as ``rnr_nak_retry_err``, ``packet_seq_err``, ``
 verified = "supported"
 checked_by = "语义核对 #188(独立会话,逐条对照论断与引文)"
 checked_quote_sha = "4269ea1ec34c11ceac6fd906b0ef94488adca498ede80ca1b5853f169ebcf60d"
+used_by = ["network-problems"]
 
 [[claim]]
 id = "nccl-roce-not-link-failure"
@@ -276,3 +280,4 @@ quote = "In addition to ``ethtool``, inspect the switch and NIC counters that yo
 verified = "supported"
 checked_by = "语义核对 #188(独立会话,逐条对照论断与引文)"
 checked_quote_sha = "cb4cb4fbf59ec61a7f8578982a08c6a8650d91d554f386aa56522e680692083e"
+used_by = ["network-problems"]
