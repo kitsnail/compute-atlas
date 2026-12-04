@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>从零部署 SR-IOV:让训练 Pod 拿到 RDMA 设备的完整步骤</title>
+<meta name="description" content="AI 训练集群部署 SR-IOV 的操作顺序:只读核对、节点准备、fabric 对账、组件安装、节点策略与网络定义、Pod 验证与排障,每步给出命令与通过标准。">
+<style>
+/* 站点样式。版式沿用 chip-to-cluster/src/shared/base.css,删除未用的页型样式。
+   全部系统字体,不引外部资源;样式在构建时内联。 */
+:root{
+  --ink:#0f172a; --body:#334155; --muted:#56647a; --faint:#5d6c81;
+  --line:#e2e8f0; --bg:#f6f8fb; --card:#ffffff;
+  --indigo:#4f46e5; --indigo-bg:#eef2ff; --indigo-line:#c7d2fe;
+  --teal:#0d9488; --teal-bg:#f0fdfa; --teal-line:#99f6e4;
+  --amber:#b45309; --amber-bg:#fffbeb; --amber-line:#fcd34d;
+  --rose:#be123c; --rose-bg:#fff1f2; --rose-line:#fecdd3;
+  --mono:'SF Mono',ui-monospace,Menlo,Consolas,'Liberation Mono',monospace;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--bg); color:var(--body);
+  font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans CJK SC',sans-serif;
+  font-size:15px; line-height:1.75;
+}
+main{display:block}
+.wrap{max-width:1080px; margin:0 auto; padding:0 20px}
+
+/* 页顶返回入口 */
+.topbar{background:var(--bg); border-bottom:1px solid var(--line)}
+.topbar .wrap{padding-top:9px; padding-bottom:9px}
+.backlink{display:inline-block; font-size:13px; color:var(--muted); text-decoration:none; padding:2px 10px 2px 8px; border:1px solid var(--line); border-radius:999px; background:#fff}
+.backlink::before{content:"←"; margin-right:6px}
+.backlink:hover{color:var(--indigo); border-color:var(--indigo-line)}
+
+/* 顶部 */
+.hero{background:linear-gradient(160deg,#1e1b4b 0%,#312e81 58%,#0f766e 100%); color:#e2e8f0; padding:42px 0 34px}
+.kicker{font-size:12.5px; letter-spacing:.16em; color:#a5b4fc; margin:0 0 10px}
+.hero h1{font-size:29px; line-height:1.35; margin:0 0 10px; color:#fff; font-weight:700; max-width:34em; text-wrap:balance}
+.hero .sub{margin:0 0 22px; color:#c7d2fe; font-size:14.5px; max-width:78ch}
+.verdict{background:rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.22); border-radius:12px; padding:14px 18px}
+.verdict p{margin:0}
+.verdict b{color:#fff}
+.verdict .tag{display:inline-block; font-size:12px; color:#0f172a; background:#5eead4; border-radius:999px; padding:1px 10px; margin-right:10px; font-weight:700}
+
+/* 版块 */
+.sec{padding:38px 0 6px}
+.sec .label{font-size:12px; letter-spacing:.14em; color:var(--faint); margin:0 0 6px}
+.sec h2{font-size:22px; color:var(--ink); margin:0 0 8px; line-height:1.4}
+.sec .lead{margin:0 0 20px; color:var(--body); font-size:15px; max-width:80ch}
+.sec h3{font-size:16px; color:var(--ink); margin:26px 0 10px}
+p{margin:0 0 12px}
+a{color:var(--indigo)}
+strong{color:var(--ink)}
+code{font-family:var(--mono); font-size:.88em; background:#f1f5f9; border:1px solid var(--line); border-radius:4px; padding:1px 5px; color:#0f172a; overflow-wrap:break-word}
+sup.ref{margin-left:.12em; font-size:.72em; line-height:0}
+sup.ref a{color:var(--indigo); text-decoration:none}
+
+/* 卡片 / 标记 */
+.grid{display:grid; gap:14px; margin:0 0 18px}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+@media (max-width:820px){.g3{grid-template-columns:1fr} .g2{grid-template-columns:1fr}}
+.card{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 18px}
+.card h3,.card h4{margin:0 0 6px; font-size:15px; color:var(--ink)}
+.card p:last-child{margin-bottom:0}
+.card .n{display:inline-block; font-family:var(--mono); font-size:11.5px; color:var(--indigo); background:var(--indigo-bg); border-radius:4px; padding:0 6px; margin-right:8px}
+.card.teal{border-color:var(--teal-line); background:var(--teal-bg)}
+.card.warn{border-color:var(--amber-line); background:var(--amber-bg)}
+.card.grey{background:#fbfcfe}
+
+/* 提示块 */
+.callout{border-left:4px solid var(--indigo); background:var(--indigo-bg); border-radius:0 10px 10px 0; padding:14px 18px; margin:0 0 16px}
+.callout.warn{border-color:var(--amber); background:var(--amber-bg)}
+.callout.danger{border-color:var(--rose); background:var(--rose-bg)}
+.callout.teal{border-color:var(--teal); background:var(--teal-bg)}
+.callout .t{font-weight:700; color:var(--ink); margin:0 0 6px}
+.callout p:last-child{margin-bottom:0}
+/* 推论块:虚线左边框与中性底色,与提示块区分;首段是结论,后续段落是前提与失效条件 */
+.callout.inference{border-left:4px dashed var(--faint); background:#f8fafc}
+.callout.inference p+p{color:var(--muted); font-size:14px}
+.callout.inference code{background:#fff}
+.takeaway{display:flex; gap:12px; align-items:baseline; background:var(--indigo-bg); border:1px solid var(--indigo-line); border-left:4px solid var(--indigo); border-radius:0 10px 10px 0; padding:11px 16px; margin:0 0 18px; font-size:14.5px; color:var(--ink)}
+.takeaway b{color:var(--indigo); white-space:nowrap; font-size:13px; letter-spacing:.02em}
+
+/* 表格 */
+.tbl{width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line); border-radius:12px; overflow:hidden; font-size:13.5px; margin:0 0 16px}
+.tbl th{background:#f1f5f9; color:var(--ink); text-align:left; font-weight:700; padding:10px 12px; border-bottom:1px solid var(--line); white-space:nowrap}
+.tbl td{padding:10px 12px; border-bottom:1px solid #eef2f7; vertical-align:top}
+.tbl tr:last-child td{border-bottom:0}
+.tbl tbody tr:nth-child(even){background:#fcfdfe}
+.tbl code{white-space:nowrap}
+@media (max-width:820px){.tbl{display:block; overflow-x:auto}}
+
+/* 页脚 */
+footer{margin-top:46px; padding:20px 0 64px; border-top:1px solid var(--line); font-size:13px; color:var(--muted)}
+footer a{color:var(--muted)}
+footer h4{color:var(--ink); font-size:13.5px; margin:16px 0 6px}
+footer h4:first-child{margin-top:0}
+footer ul{margin:0 0 10px; padding-left:20px}
+footer li{margin:0 0 3px}
+footer code{font-size:12.5px}
+
+/* 入口页 */
+ul.index{list-style:none; margin:0; padding:0}
+ul.index li{height:100%}
+ul.index a{font-weight:700; color:var(--ink); text-decoration:none}
+ul.index a:hover{color:var(--indigo); text-decoration:underline}
+ul.index p{margin:6px 0 0; color:var(--muted); font-size:13.5px}
+
+/* 404 */
+.notfound{padding-top:12vh; text-align:center}
+.notfound h1{font-size:24px; color:var(--ink); margin:0 0 8px}
+
+@media print{
+  body{background:#fff; font-size:10.5pt}
+  .topbar,.hero{background:#fff; color:#000; border-bottom:1px solid #ccc}
+  .hero h1,.hero .sub,.kicker{color:#000}
+  .verdict{border-color:#999}
+  footer{break-inside:avoid}
+}
+/* 图框与图说(取自 chip-to-cluster src/shared/base.css 的「图」一节,供故障恢复页的结构图) */
+figure.fig{margin:0 0 20px; background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px 16px 10px}
+figure.fig svg{display:block; width:100%; height:auto}
+figcaption{font-size:12.5px; color:var(--muted); margin-top:10px; padding-top:10px; border-top:1px dashed var(--line)}
+figcaption b{color:var(--ink)}
+.figbox{overflow-x:auto}
+.figbox svg{min-width:760px}
+
+/* 运维手册的命令与配置块 */
+pre{margin:0 0 16px; padding:12px 14px; background:#0f172a; color:#e2e8f0; border-radius:10px; overflow-x:auto; font-family:var(--mono); font-size:12.5px; line-height:1.6; white-space:pre}
+pre code{background:none; border:0; padding:0; color:inherit; font-size:inherit; white-space:inherit}
+</style>
+</head>
+<body>
+<main>
+<div class="topbar"><div class="wrap"><a class="backlink" href="index">返回入口</a></div></div>
+
+<section class="hero">
+  <div class="wrap">
+    <p class="kicker">网络</p>
+    <h1>从零部署 SR-IOV:让训练 Pod 拿到 RDMA 设备的完整步骤</h1>
+    <p class="sub">从一台裸机节点开始,到 Pod 里跑通 NCCL 集合通信。每一步给出要执行的命令与通过标准;顺序不能调换,前置条件不满足时后面每一步都会失败。已经出问题时的诊断路径见 <a href="network-triage">训练网络分诊</a>。</p>
+    <div class="verdict">
+      <p><span class="tag">一句话</span>先只读核对,确认网卡、BIOS、fabric 三件事都成立再动手;组件顺序是 NFD → Multus → operator → 节点策略 → 网络定义 → Pod,顺序反了会卡在容器创建阶段。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="label">读法</p>
+    <h2>命令按顺序执行,两类内容分开看</h2>
+    <p class="lead">命令里的节点名、网卡名、地址段都是占位值,执行前换成现场的。</p>
+    <div class="callout">
+      <p class="t">文档依据与工程惯例</p>
+      <p>标「文档」的结论引自 sriov-network-operator、Kubernetes 与 NCCL 的官方文档,页脚有原文链接。其余步骤(内核参数、NetworkManager、fabric 配置、验收阈值)是工程惯例,官方文档没有给出,执行前按现场硬件与交换机核实。</p>
+    </div>
+    <p>全程需要 cluster-admin 权限,以及能登录节点、能改交换机的能力。改动节点与策略会中断节点上正在跑的作业,先确认没有训练任务受影响。</p>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="label">STEP 0</p>
+    <h2>前提核对:这一步只读,不改任何东西</h2>
+    <p class="lead">任何一项不过,先停下来修节点,不要进下一步。装完 operator 再回头改 BIOS 意味着全集群重启。</p>
+    <h3>0.1 网卡与 BIOS</h3>
+<pre><code># 网卡是否被识别,Mellanox 的 vendor 是 15b3
+lspci -nn | grep -i -E 'ethernet|infiniband'
+
+# 支持的最大 VF 数,0 表示 BIOS 里没开 SR-IOV 或网卡不支持
+cat /sys/class/net/ens1f0np0/device/sriov_totalvfs
+
+# IOMMU 是否启用
+dmesg | grep -i -E 'DMAR|IOMMU enabled'
+ls /sys/kernel/iommu_groups/ | wc -l
+
+# 当前已启用的 VF 数(首次部署应为 0)
+cat /sys/class/net/ens1f0np0/device/sriov_numvfs</code></pre>
+    <h3>0.2 RDMA 设备与链路</h3>
+<pre><code># 哪些 IB/RDMA 设备对应哪张网卡
+ibdev2netdev
+
+# 端口状态与速率
+ibstat | grep -E 'State|Rate|Link_layer'
+# 期望:State: Active,RoCE 为 Ethernet,IB 为 InfiniBand
+
+# 固件与驱动版本,全集群必须一致
+mlxfwmanager --query | head -20
+ofed_info -s</code></pre>
+    <h3>0.3 集群侧</h3>
+<pre><code># 版本门槛:RDMA 指南要求 Kubernetes 1.30+
+kubectl version --short
+
+# Multus 是否已部署
+kubectl -n kube-system get ds | grep -i multus
+
+# 具备 SR-IOV 能力的节点(NFD 打过标签才有)
+kubectl get nodes -l feature.node.kubernetes.io/network-sriov.capable=true
+
+# 宿主机是否装了 rdma-core(RHCOS 不需要)
+rpm -q rdma-core || dpkg -l rdma-core</code></pre>
+    <table class="tbl">
+      <thead><tr><th>核对项</th><th>通过标准</th><th>不通过时</th></tr></thead>
+      <tbody>
+        <tr><td>网卡在受支持列表</td><td>vendor 与 device ID 能对上</td><td>换网卡;列表外的设备 operator 不保证支持</td></tr>
+        <tr><td>sriov_totalvfs</td><td>大于 0</td><td>回 BIOS 开 SR-IOV</td></tr>
+        <tr><td>IOMMU</td><td>内核已启用</td><td>改内核参数并重启</td></tr>
+        <tr><td>ibstat</td><td>State: Active</td><td>查链路、交换机端口、速率协商</td></tr>
+        <tr><td>固件与驱动</td><td>全集群同版本</td><td>统一后再继续,版本不一致会造成部分节点掉速</td></tr>
+        <tr><td>节点形态</td><td>裸金属</td><td>网卡被虚拟化掉的平台不满足前提</td></tr>
+        <tr><td>集群版本</td><td>1.30 及以上</td><td>先升级</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="label">STEP 1</p>
+    <h2>节点准备:改完要重启,一次改完</h2>
+    <p class="lead">这一步在每台计算节点上执行,改完统一重启。分散着改会造成多次重启。</p>
+    <h3>1.1 BIOS</h3>
+    <p>三项必须开:<code>SR-IOV</code>、<code>VT-d</code>(AMD 平台为 <code>AMD-Vi</code>)、<code>Above 4G Decoding</code>。缺任意一项,写 <code>sriov_numvfs</code> 会返回参数错误。顺便确认 GPU 与计算网卡在同一 NUMA node 下。</p>
+    <h3>1.2 内核参数</h3>
+<pre><code># /etc/default/grub 的 GRUB_CMDLINE_LINUX 追加
+intel_iommu=on iommu=pt default_hugepagesz=1G hugepagesz=1G hugepages=64
+
+# 生效
+update-grub          # Debian/Ubuntu;RHEL 系用 grub2-mkconfig -o /boot/grub2/grub.cfg
+reboot</code></pre>
+    <h3>1.3 别让 NetworkManager 管 VF</h3>
+    <p>NetworkManager 会给 VF 抢配地址、把 VF 拉起来,和 config daemon 打架,表现为 VF 数与期望不符。</p>
+<pre><code># /etc/NetworkManager/conf.d/99-sriov.conf
+[keyfile]
+unmanaged-devices=interface-name:*v0;interface-name:*v1;interface-name:*vf*
+
+systemctl restart NetworkManager</code></pre>
+    <h3>1.4 宿主机 RDMA 驱动</h3>
+    <p>容器里的 rdma-core 只提供用户态,内核模块永远来自宿主机。训练集群建议装 DOCA-OFED,并与容器内 rdma-core 版本对齐。</p>
+<pre><code># 以 DOCA 官方仓库安装为例,版本按现场选择
+# 装完确认
+ofed_info -s
+lsmod | grep -E 'mlx5_core|mlx5_ib'</code></pre>
+    <h3>1.5 网络参数</h3>
+<pre><code># 非对称路由场景下 rp_filter 会静默丢包
+sysctl -w net.ipv4.conf.all.rp_filter=0
+sysctl -w net.ipv4.conf.default.rp_filter=0
+
+# 与 fabric 一致的 MTU
+ip link set dev ens1f0np0 mtu 9000</code></pre>
+    <p>节点准备完成后,<code>sriov_totalvfs</code> 与 <code>ibstat</code> 应回到 STEP 0 的通过状态。</p>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="label">STEP 2</p>
+    <h2>fabric 对账:交换机侧不对,K8s 层怎么配都白搭</h2>
+    <p class="lead">这一步不碰 Kubernetes,但决定了后面所有测试能不能通过。</p>
+    <p>RoCE 需要无损队列。PFC 没配好的典型表现是:小包测试通过,大包全量重传,而 NCCL 因为有自适应会掩盖它。所以验收必须单独跑大包带宽,不能只看集合通信。</p>
+<pre><code># 网卡侧的优先级与 PFC 配置(以 priority 3 为例)
+mlnx_qos -i ens1f0np0 --pfc 0,0,0,1,0,0,0,0
+
+# 确认 GID 表:RoCEv2 的 IPv4 GID 通常在 index 3
+show_gids
+
+# 端到端 MTU 必须一致,任一段不一致就会分片
+ping -M do -s 8972 <对端IP></code></pre>
+    <table class="tbl">
+      <thead><tr><th>项</th><th>要求</th><th>检查方式</th></tr></thead>
+      <tbody>
+        <tr><td>MTU</td><td>端到端 9000(IB 为 4096)</td><td>节点与交换机逐跳对账</td></tr>
+        <tr><td>PFC</td><td>与规划一致的优先级开启</td><td>网卡 mlnx_qos、交换机 show dcb pfc</td></tr>
+        <tr><td>ECN</td><td>按 fabric 规划配置阈值</td><td>交换机侧确认</td></tr>
+        <tr><td>GID index</td><td>与后面 NCCL 设置的索引一致</td><td>show_gids</td></tr>
+        <tr><td>IB 场景</td><td>Subnet Manager 在跑</td><td>ibstat 的 State</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="label">STEP 3</p>
+    <h2>装组件:NFD → Multus → operator,顺序不能反</h2>
+    <p class="lead">Multus 必须在 operator 之前装,否则生成的网络定义没人消费。</p>
+    <h3>3.1 Node Feature Discovery</h3>
+<pre><code>helm repo add nfd https://kubernetes-sigs.github.io/node-feature-discovery/charts
+helm repo update
+helm install nfd nfd/node-feature-discovery -n node-feature-discovery --create-namespace
+
+kubectl get nodes -l feature.node.kubernetes.io/network-sriov.capable=true</code></pre>
+    <h3>3.2 Multus</h3>
+<pre><code>kubectl apply -f https://raw.githubusercontent.com/k8snetworkplumbingwg/multus-cni/master/deployments/multus-daemonset-thick.yml
+
+kubectl -n kube-system get ds kube-multus-ds
+# 期望 READY 数等于节点数</code></pre>
+    <h3>3.3 SR-IOV Network Operator</h3>
+<pre><code>helm install -n sriov-network-operator --create-namespace \
+  --set sriovOperatorConfig.deploy=true \
+  sriov-network-operator \
+  oci://ghcr.io/k8snetworkplumbingwg/sriov-network-operator-chart
+
+kubectl -n sriov-network-operator get pods
+# 期望:operator、config-daemon(每节点一个)、network-resources-injector、operator-webhook</code></pre>
+    <p>Helm chart 默认不启用 webhook,需要的话按 chart 文档加 <code>operator.admissionControllers.enabled=true</code> 并配证书。webhook 的作用是提前拒掉写错的对象,建议开。</p>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="label">STEP 4</p>
+    <h2>配置 operator:先看全局配置,再下发节点策略</h2>
+    <p class="lead">先确认资源名前缀与 config-daemon 的作用范围,这两项决定后面 Pod 里怎么写资源名。</p>
+    <h3>4.1 检查全局配置</h3>
+<pre><code>kubectl -n sriov-network-operator get sriovoperatorconfig default -o yaml</code></pre>
+    <p>重点看四项:<code>resourcePrefix</code>(生成的扩展资源前缀,最终资源名是 <code>&lt;prefix&gt;/&lt;resourceName&gt;</code>,默认值随发行版不同,以实际输出为准)、<code>configDaemonNodeSelector</code>(限制在计算节点)、<code>enableInjector</code>、<code>disableDrain</code>。资源名一旦下发就写进 Node 的 allocatable,改前缀要全量重建策略。</p>
+    <h3>4.2 写节点策略</h3>
+    <p>先看节点上的实际网卡名与 PCI 地址,不要凭型号猜。</p>
+<pre><code>kubectl -n sriov-network-operator get sriovnetworknodestate &lt;节点名&gt; -o yaml | grep -A20 interfaces</code></pre>
+<pre><code>apiVersion: sriovnetwork.openshift.io/v1
+kind: SriovNetworkNodePolicy
+metadata:
+  name: rdma-rail0
+  namespace: sriov-network-operator
+spec:
+  resourceName: rdma_rail0        # 后面 Pod 与网络定义都用这个名字
+  numVfs: 8                       # 按每 GPU 一个 VF 规划
+  priority: 99
+  deviceType: netdevice           # 训练用 netdevice;vfio-pci 只给虚拟机
+  isRdma: true                    # 启用 RDMA,并由 RDMA 元插件处理设备
+  linkType: eth                   # IB 网卡写 ib
+  mtu: 9000
+  nicSelector:
+    vendor: "15b3"
+    deviceID: "101d"
+    pfNames: ["ens1f0np0"]
+  nodeSelector:
+    feature.node.kubernetes.io/network-sriov.capable: "true"
+    gpu-node: "true"</code></pre>
+    <p>多 rail 就复制成 <code>rdma-rail1</code>、<code>rdma-rail2</code>,各自指向不同的 PF,<code>resourceName</code> 不同。</p>
+    <h3>4.3 观察生效过程</h3>
+    <p>策略写下去后,config daemon 会重新配置匹配的节点。RDMA 模式变更会重启节点,这一步安排进维护窗口。</p>
+<pre><code># 同步状态,Configuring 超过十分钟要去看 config-daemon 日志
+kubectl -n sriov-network-operator get sriovnetworknodestates
+
+# 节点上 VF 是否真的建出来
+kubectl debug node/&lt;节点名&gt; -it --image=busybox -- sh -c \
+  'cat /sys/class/net/ens1f0np0/device/sriov_numvfs'
+
+# 资源是否上报到 allocatable
+kubectl get node &lt;节点名&gt; -o json | jq '.status.allocatable | with_entries(select(.key|contains("rdma_rail")))'
+# 期望 {"openshift.io/rdma_rail0": "8"} 之类,前缀以 4.1 的输出为准</code></pre>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="label">STEP 5</p>
+    <h2>网络定义:生成网络附加定义,IP 与元插件一起配</h2>
+    <p class="lead">网络定义的 resourceName 必须与节点策略一致,否则 Pod 申请不到设备。</p>
+<pre><code>apiVersion: sriovnetwork.openshift.io/v1
+kind: SriovNetwork
+metadata:
+  name: rdma-rail0
+  namespace: sriov-network-operator
+spec:
+  networkNamespace: ai-training      # 网络附加定义生成到哪个命名空间
+  resourceName: rdma_rail0           # 必须与节点策略一致
+  vlan: 100
+  spoofChk: "off"
+  trust: "on"
+  linkState: enable
+  capabilities: '{ "mac": true, "ips": true }'
+  ipam: |
+    {
+      "type": "whereabouts",
+      "range": "10.20.0.0/16",
+      "exclude": ["10.20.0.0/24"]
+    }
+  metaPluginsConfig: |
+    {
+      "type": "rdma"
+    }</code></pre>
+    <p><code>metaPluginsConfig</code> 用来叠加 CNI 元插件;其中的 <code>rdma</code> 元插件负责把 RDMA 设备随网络接口一起搬进 Pod 的命名空间。字段名是 <code>metaPluginsConfig</code>,旧版本的 <code>metaPlugins</code> 已弃用。</p>
+<pre><code>kubectl -n ai-training get network-attachment-definitions
+kubectl -n ai-training get net-attach-def rdma-rail0 -o yaml | grep -A6 config</code></pre>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="label">STEP 6</p>
+    <h2>跑一个 Pod:先看设备进没进来,再测带宽</h2>
+    <p class="lead">Pod 里同时要申请 GPU 与网络资源,并加上 IPC_LOCK 能力。</p>
+<pre><code>apiVersion: v1
+kind: Pod
+metadata:
+  name: nccl-test
+  namespace: ai-training
+  annotations:
+    k8s.v1.cni.cncf.io/networks: rdma-rail0
+spec:
+  containers:
+  - name: app
+    image: registry.internal/nccl-tests:2.20
+    command: ["sleep", "infinity"]
+    resources:
+      limits:
+        openshift.io/rdma_rail0: '1'
+        nvidia.com/gpu: '8'
+    securityContext:
+      capabilities:
+        add: ["IPC_LOCK"]</code></pre>
+    <p>扩展资源不可超卖,<code>requests</code> 与 <code>limits</code> 必须相等。<code>IPC_LOCK</code> 用于内存注册锁页,缺了会在第一次集合通信时崩在驱动里,而不是启动时报错。</p>
+    <h3>6.1 第一层:设备是否进了 Pod</h3>
+<pre><code>kubectl exec -it nccl-test -- bash -lc '
+  ip -br addr                 # 期望多出 net1,IP 落在网络定义的地址段
+  ibv_devices                 # 期望列出 RDMA 设备
+  ibv_devinfo -d mlx5_2 | grep -E "state|link_layer|phys_state"
+  # 期望 PORT_ACTIVE / Ethernet / LINK_UP
+'</code></pre>
+    <h3>6.2 第二层:裸链路带宽</h3>
+    <p>用大包测。小包通过不代表无损配置正确。</p>
+<pre><code># 服务端 Pod
+ib_write_bw -d mlx5_2 -F --report_gbits -q 4 -s 8388608
+
+# 客户端 Pod,填服务端 Pod 的 net1 地址
+ib_write_bw -d mlx5_2 -F --report_gbits -q 4 -s 8388608 10.20.0.11
+
+# 判据:达到链路速率的 85% 以上;明显偏低先查 MTU 与 PFC</code></pre>
+    <h3>6.3 第三层:集合通信</h3>
+<pre><code>mpirun -np 16 \
+  -x NCCL_IB_HCA=mlx5_2 \
+  -x NCCL_IB_GID_INDEX=3 \
+  -x NCCL_SOCKET_IFNAME=net1 \
+  -x NCCL_DEBUG=INFO \
+  all_reduce_perf -b 8 -e 8G -f 2 -g 8</code></pre>
+    <p>两个变量分管两类接口:<code>NCCL_IB_HCA</code> 填 RDMA 设备名(<code>mlx5_2</code>),<code>NCCL_SOCKET_IFNAME</code> 填网卡名(<code>net1</code>)。写反了不会报错,只会选到另一张卡,表现为「裸链路达标而集合通信不达标」。日志里应出现 <code>Using network IB</code> 与正确的 HCA 名。</p>
+    <p>要确认走的是 GPU 直接访问路径,需确认 <code>nvidia-peermem</code> 模块已把 GPU 注册进 InfiniBand 子系统;没有它,数据会多绕一次主机内存。</p>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="label">STEP 7</p>
+    <h2>多 rail:一个 Pod 同时挂满所有 rail</h2>
+    <p class="lead">rail 数决定网络定义与资源申请的数量,不是简单的复制。</p>
+<pre><code>  annotations:
+    k8s.v1.cni.cncf.io/networks: rdma-rail0,rdma-rail1,rdma-rail2,rdma-rail3
+  resources:
+    limits:
+      openshift.io/rdma_rail0: '1'
+      openshift.io/rdma_rail1: '1'
+      openshift.io/rdma_rail2: '1'
+      openshift.io/rdma_rail3: '1'</code></pre>
+<pre><code>-x NCCL_IB_HCA=mlx5_2,mlx5_3,mlx5_4,mlx5_5
+-x NCCL_CROSS_NIC=1
+-x NCCL_IB_QPS_PER_CONNECTION=4</code></pre>
+    <p>把「GPU 编号 → rail → 设备名」写成一张表贴在机柜上。映射错了会出现「压测快、训练慢」:跨 rail 建环时带宽看起来正常,延迟分布是歪的。</p>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="label">验收</p>
+    <h2>验收清单:七项全过才算部署完成</h2>
+    <table class="tbl">
+      <thead><tr><th>项</th><th>命令</th><th>通过标准</th></tr></thead>
+      <tbody>
+        <tr><td>VF 已创建</td><td>cat /sys/class/net/&lt;pf&gt;/device/sriov_numvfs</td><td>等于策略的 numVfs</td></tr>
+        <tr><td>策略已同步</td><td>kubectl get sriovnetworknodestates</td><td>Succeeded</td></tr>
+        <tr><td>资源已上报</td><td>kubectl get node -o json 看 allocatable</td><td>有 &lt;prefix&gt;/rdma_railN</td></tr>
+        <tr><td>设备进容器</td><td>Pod 内 ibv_devices 与 ibv_devinfo</td><td>设备可见,PORT_ACTIVE</td></tr>
+        <tr><td>裸链路</td><td>ib_write_bw -s 8M</td><td>链路速率的 85% 以上</td></tr>
+        <tr><td>集合通信</td><td>all_reduce_perf</td><td>日志出现 Using network IB,带宽达标</td></tr>
+        <tr><td>GPUDirect</td><td>lsmod | grep nvidia_peermem</td><td>模块已加载</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="label">排障</p>
+    <h2>常见故障:按现象定位到一层</h2>
+    <table class="tbl">
+      <thead><tr><th>现象</th><th>先查什么</th><th>常见原因</th></tr></thead>
+      <tbody>
+        <tr><td>Pod 卡在 ContainerCreating</td><td>Multus 与网络附加定义</td><td>Multus 未装、定义不在该命名空间</td></tr>
+        <tr><td>Pod 报资源不足</td><td>allocatable 与 resourceName</td><td>前缀不对、策略未同步、网络定义 resourceName 与策略不一致</td></tr>
+        <tr><td>sriov_numvfs 小于期望</td><td>config-daemon 日志</td><td>NetworkManager 抢占、BIOS 未开、网卡不在受支持列表</td></tr>
+        <tr><td>Pod 里看不到 RDMA 设备</td><td>metaPluginsConfig</td><td>缺 rdma 元插件、isRdma 未开</td></tr>
+        <tr><td>小包通、大包慢</td><td>MTU 与 PFC</td><td>MTU 不一致、无损队列未配</td></tr>
+        <tr><td>裸链路正常但 NCCL 慢</td><td>两个接口变量</td><td>NCCL_IB_HCA 与 NCCL_SOCKET_IFNAME 写反或指向错误设备</td></tr>
+        <tr><td>部分节点掉速</td><td>固件与驱动版本</td><td>版本不一致</td></tr>
+      </tbody>
+    </table>
+    <p>定位到具体层之后,继续查的方法见 <a href="network-triage">训练网络分诊</a>。</p>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="label">回滚</p>
+    <h2>回滚:先删负载,再删策略</h2>
+<pre><code># 1. 删掉使用该网络的 Pod 与网络定义
+kubectl -n ai-training delete pod,netauthdefinition rdma-rail0 --ignore-not-found
+
+# 2. 删策略,config daemon 会清掉 VF
+kubectl -n sriov-network-operator delete srivoNetworkNodePolicy rdma-rail0
+
+# 3. 需要退回未装状态时再卸 operator
+helm uninstall -n sriov-network-operator sriov-network-operator</code></pre>
+    <p>删策略同样会重新配置节点,不要在训练高峰执行。</p>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <footer>
+      <h4>来源与口径</h4>
+      <ul>
+        <li>以下资料均为 2026-12-04 取用,取的是各仓库 master 分支的原文文件与文档站点抓取时的版本。本页论断均为单一来源。</li>
+        <li>sriov-network-operator RDMA Configuration Guide:支撑 RDMA 硬件前提、独占与共享模式、RDMA 模式通过节点池设置且改动会重启节点、Kubernetes 1.30+。<a href="https://raw.githubusercontent.com/k8snetworkplumbingwg/sriov-network-operator/master/doc/rdma-configuration.md">原文</a></li>
+        <li>sriov-network-operator Quickstart Guide:支撑 Multus、rdma-core、裸金属前提与 Helm 安装、webhook 默认关闭。<a href="https://raw.githubusercontent.com/k8snetworkplumbingwg/sriov-network-operator/master/doc/quickstart.md">原文</a></li>
+        <li>sriov-network-operator Supported Hardware:支撑受支持网卡列表的约束。<a href="https://raw.githubusercontent.com/k8snetworkplumbingwg/sriov-network-operator/master/doc/supported-hardware.md">原文</a></li>
+        <li>sriov-network-operator Basic Examples:支撑能力标签筛选。<a href="https://raw.githubusercontent.com/k8snetworkplumbingwg/sriov-network-operator/master/doc/basic-examples.md">原文</a></li>
+        <li>sriov-network-operator API Overview:支撑节点池的职责。<a href="https://raw.githubusercontent.com/k8snetworkplumbingwg/sriov-network-operator/master/doc/api-overview.md">原文</a></li>
+        <li>sriov-network-operator SriovNetworkNodePolicy API:支撑节点策略的字段与作用。<a href="https://raw.githubusercontent.com/k8snetworkplumbingwg/sriov-network-operator/master/doc/api/node-policies-api.md">原文</a></li>
+        <li>sriov-network-operator SriovNetwork API:支撑网络定义生成 NetworkAttachmentDefinition、resourceName 对齐、metaPluginsConfig。<a href="https://raw.githubusercontent.com/k8snetworkplumbingwg/sriov-network-operator/master/doc/api/sriov-network-api.md">原文</a></li>
+        <li>Kubernetes Device Plugins:支撑扩展资源的整数与不可共享约束。<a href="https://kubernetes.io/docs/concepts/extend-kubernetes/compute-storage-net/device-plugins/">原文</a></li>
+        <li>k8s-rdma-shared-dev-plugin README:支撑共享设备插件形态与 rdmaHcaMax。<a href="https://raw.githubusercontent.com/Mellanox/k8s-rdma-shared-dev-plugin/master/README.md">原文</a></li>
+        <li>NCCL Environment Variables:支撑两个接口变量的用途。<a href="https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/env.html">原文</a></li>
+        <li>NVIDIA GPUDirect RDMA:支撑 nvidia-peermem 的作用。<a href="https://docs.nvidia.com/cuda/gpudirect-rdma/index.html">原文</a></li>
+        <li>文档未覆盖、按工程惯例写的部分:BIOS 三项与内核参数、NetworkManager 配置、fabric 的 MTU 与 PFC 值、验收阈值(链路速率 85%)、回滚命令序列。执行前按现场硬件与交换机核实。</li>
+      </ul>
+    </footer>
+  </div>
+</section>
+</main>
+</body>
+</html>
