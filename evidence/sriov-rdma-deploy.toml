@@ -67,7 +67,9 @@ text = "SR-IOV 把 RDMA 资源及其硬件计数器独占给 Pod,面向 HPC、AI
 kind = "official"
 source = "sriov-rdma"
 quote = "RDMA enables Pod exclusive access to RDMA resources and their associated hardware counters, providing high-performance, low-latency networking for demanding applications like HPC, AI/ML, and high-frequency trading."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #202(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "cc924267300361186ac5cf3799a735be00c052baa61199c18351519744f2f27c"
 
 [[claim]]
 id = "rdma-mode-reboot"
@@ -75,7 +77,9 @@ text = "改变 RDMA 模式会重启所有匹配的节点,文档把这一条单�
 kind = "official"
 source = "sriov-rdma"
 quote = "Changing RDMA mode triggers a reboot of all matching nodes."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #202(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "8ec2f819bb2f360710565442c48ff8f4ce462da7b0e8a649b38e035c34bd383d"
 
 [[claim]]
 id = "rdma-k8s-version"
@@ -83,7 +87,9 @@ text = "该文档要求 Kubernetes 1.30+ 或 OpenShift 4.16+。"
 kind = "official"
 source = "sriov-rdma"
 quote = "Kubernetes 1.30+ or OpenShift 4.16+"
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #202(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "28e43079d0aaeee5a6bed1b47e2024b9ba41efb25935d9662c44ade4b85e0bfa"
 
 [[claim]]
 id = "rdma-mode-via-pool"
@@ -91,23 +97,29 @@ text = "RDMA 模式通过 SriovNetworkPoolConfig 设置。"
 kind = "official"
 source = "sriov-rdma"
 quote = "Set the RDMA mode using SriovNetworkPoolConfig"
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #202(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "d5aa3f718dfb14051e4b036e3b8970a046a749dbb55cdf7182293d1783518837"
 
 [[claim]]
 id = "rdma-shared-tradeoff"
 text = "共享模式允许多个进程共用 RDMA 资源,代价是隔离更差。"
 kind = "official"
 source = "sriov-rdma"
-quote = "Multiple processes can share RDMA resources"
-verified = "pending"
+quote = "Multiple processes can share RDMA resources - Lower isolation but higher resource utilization"
+verified = "supported"
+checked_by = "语义核对 #202(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "24dff1b08329b093dd526b69b0e0842883e29c2163b8d80a421790cb49acac24"
 
 [[claim]]
 id = "rdma-exclusive-tradeoff"
 text = "独占模式把 RDMA 资源分配给单个进程,换来更高的隔离与有保证的性能。"
 kind = "official"
 source = "sriov-rdma"
-quote = "RDMA resources exclusively assigned to single process"
-verified = "pending"
+quote = "RDMA resources exclusively assigned to single process - Higher isolation and guaranteed performance"
+verified = "supported"
+checked_by = "语义核对 #202(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "a3c266821e9aece54269431cfe843712778e213d86be4fec632debe399e173bc"
 
 [[claim]]
 id = "pool-config-scope"
@@ -115,7 +127,9 @@ text = "SriovNetworkPoolConfig 用来管理一组节点的并行操作与 RDMA �
 kind = "official"
 source = "sriov-api"
 quote = "Manage groups of nodes for parallel operations and RDMA configuration"
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #202(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "ec38c9540d3682dd82c42816b3f317a867ec6d2795ab9ace134e35745db5d614"
 
 [[claim]]
 id = "multus-prereq"
@@ -123,7 +137,9 @@ text = "operator 要求 Multus 作为 CNI 部署,并且另有一个默认 CNI �
 kind = "official"
 source = "sriov-quickstart"
 quote = "Multus-cni is deployed as default CNI plugin, and there is a default CNI plugin (flannel, ovn-kubernetes etc.) available for Multus-cni."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #202(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "d6f309730bc81dc4e2e251594164440f8e5005cfaf8395bbeea754a3647adacc"
 
 [[claim]]
 id = "rdma-core-prereq"
@@ -131,7 +147,9 @@ text = "RHEL 与 Ubuntu 上必须安装 rdma-core 包才能提供 RDMA 资源,RH
 kind = "official"
 source = "sriov-quickstart"
 quote = "On RedHat Enterprise Linux and Ubuntu operating systems, the `rdma-core` package must be installed to support RDMA resource provisioning. On RedHat CoreOS the package installation is not required."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #202(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "71363fa9df6696efdd24f3e8b45636629011c8abd4c924a55adf95b728e28353"
 
 [[claim]]
 id = "bare-metal-prereq"
@@ -139,7 +157,9 @@ text = "该 operator 要求集群运行在裸金属节点上。"
 kind = "official"
 source = "sriov-quickstart"
 quote = "Kubernetes or Openshift cluster running on bare metal nodes."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #202(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "13628abb74fa2e18196d01f5e3f5cc084712b8cd1f73feb48646960b61adb504"
 
 [[claim]]
 id = "helm-webhooks-default-off"
@@ -147,7 +167,9 @@ text = "Helm chart 默认不启用 webhook,需要显式打开。"
 kind = "official"
 source = "sriov-quickstart"
 quote = "By default, the Helm chart disables webhooks."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #202(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "b1fb379e83fc8f56fc54aadc277601d4ad5c0e84babadad3e266358bc20b31f9"
 
 [[claim]]
 id = "sriov-capable-label"
@@ -155,15 +177,19 @@ text = "具备 SR-IOV 能力的节点用 feature.node.kubernetes.io/network-srio
 kind = "official"
 source = "sriov-basic-examples"
 quote = "kubectl get nodes -l feature.node.kubernetes.io/network-sriov.capable=true"
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #202(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "70900d649c0eadcbf19c5ce499dc23133489178375da87ea5447f18638560925"
 
 [[claim]]
 id = "supported-nic-list"
 text = "operator 只对受支持网卡列表内的设备生效,列表外的网卡行为不受保证。"
 kind = "official"
 source = "sriov-supported-hardware"
-quote = "The operator uses this list to enforce it only operates on NICs that are supported."
-verified = "pending"
+quote = "The operator uses this list to enforce it only operates on NICs that are supported. For unsupported SR-IOV NICs, that is not guaranteed, but might work as well."
+verified = "supported"
+checked_by = "语义核对 #202(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "2b851f6a2e965e2bc630e3f6aeedfb0564ce3c85249a584fcc4fbe5112d7f410"
 
 [[claim]]
 id = "ext-resource-no-overcommit"
@@ -171,7 +197,9 @@ text = "扩展资源只能按整数申请、不能超卖,且设备不能在容�
 kind = "official"
 source = "k8s-device-plugins"
 quote = "Extended resources are only supported as integer resources and cannot be overcommitted. Devices cannot be shared between containers."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #202(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "97243b44cbae89931efd7702515a1baa39b960ea4550781100cad6ecc8d7f421"
 
 [[claim]]
 id = "rdma-shared-plugin-advertise"
@@ -179,15 +207,19 @@ text = "RDMA 共享设备插件为选定的宿主 RDMA 设备上报一个 Kubern
 kind = "official"
 source = "rdma-shared-plugin"
 quote = "The RDMA shared device plugin advertises a Kubernetes extended resource for selected host RDMA devices."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #202(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "bd595644ef1e26f4525e9c2df7e79bed6f02d1bc8e2cd3bd79aa4f63eb079000"
 
 [[claim]]
 id = "rdma-shared-plugin-role"
 text = "该插件是一个以宿主机 DaemonSet 形式运行的 RDMA 设备插件,同时支持 IB 与 RoCE。"
 kind = "official"
 source = "rdma-shared-plugin"
-quote = "This is simple rdma device plugin that support IB and RoCE HCA."
-verified = "pending"
+quote = "This is simple rdma device plugin that support IB and RoCE HCA. This plugin runs as daemonset."
+verified = "supported"
+checked_by = "语义核对 #202(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "feba6e6bf5480dfc9191883a0819d5c1260134a3c1f285c185c7ad7057184b55"
 
 [[claim]]
 id = "nccl-ib-hca"
@@ -195,7 +227,9 @@ text = "NCCL_IB_HCA 指定通信使用的 HCA(RDMA)接口。"
 kind = "official"
 source = "nccl-env"
 quote = "The NCCL_IB_HCA variable specifies which Host Channel Adapter (RDMA) interfaces to use for communication."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #202(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "45e29adb056b3d0a240d876b1e4a09ccedf7fc96b641abf20891dbc38f118a17"
 
 [[claim]]
 id = "nccl-socket-ifname"
@@ -203,7 +237,9 @@ text = "NCCL_SOCKET_IFNAME 指定通信使用的 IP 接口。"
 kind = "official"
 source = "nccl-env"
 quote = "The NCCL_SOCKET_IFNAME variable specifies which IP interfaces to use for communication."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #202(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "7af896e254d9c7d6f01a1cbe21c2fec93f31cbeacf5d23350348cc1ca8d298a4"
 
 [[claim]]
 id = "gpudirect-peermem"
@@ -211,4 +247,6 @@ text = "GPUDirect RDMA 靠 nvidia-peermem 模块把 GPU 注册进 InfiniBand 子
 kind = "official"
 source = "gpudirect-rdma"
 quote = "The nvidia-peermem module registers the NVIDIA GPU with the InfiniBand subsystem by using peer-to-peer APIs provided by the NVIDIA GPU driver."
-verified = "pending"
+verified = "supported"
+checked_by = "语义核对 #202(独立会话,逐条对照论断与引文)"
+checked_quote_sha = "d19fae0507bfe7ba18f7de5dc923db3af21f71744e55d3a561079dbd9c3dc8e1"
