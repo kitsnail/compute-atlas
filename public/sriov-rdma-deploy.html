@@ -140,10 +140,64 @@ pre code{background:none; border:0; padding:0; color:inherit; font-size:inherit;
   <div class="wrap">
     <p class="kicker">网络</p>
     <h1>从零部署 SR-IOV:让训练 Pod 拿到 RDMA 设备的完整步骤</h1>
-    <p class="sub">从一台裸机节点开始,到 Pod 里跑通 NCCL 集合通信。每一步给出要执行的命令与通过标准;顺序不能调换,前置条件不满足时后面每一步都会失败。已经出问题时的诊断路径见 <a href="network-triage">训练网络分诊</a>。</p>
+    <p class="sub">从一台裸机节点开始,到 Pod 里跑通 NCCL 集合通信。每一步给出要执行的命令与通过标准;顺序不能调换,前置条件不满足时后面每一步都会失败。先看下一节的前置条件表,标「必须」的项不成立时不要往下走。已经出问题时的诊断路径见 <a href="network-triage">训练网络分诊</a>。</p>
     <div class="verdict">
       <p><span class="tag">一句话</span>先只读核对,确认网卡、BIOS、fabric 三件事都成立再动手;组件顺序是 NFD → Multus → operator → 节点策略 → 网络定义 → Pod,顺序反了会卡在容器创建阶段。</p>
     </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <p class="label">开工前</p>
+    <h2>前置条件:五条必须项,缺一条就走不到验收</h2>
+    <p class="lead">这一张表决定这件事能不能做,后面的 STEP 0 只是把这里逐条核一遍。标「必须」的项不成立时,不要靠调参数绕过 —— 命令会直接失败,或者设备根本不会被创建出来。</p>
+    <table class="tbl">
+      <thead><tr><th>级别</th><th>条件</th><th>不满足时会发生什么</th><th>核对位置</th></tr></thead>
+      <tbody>
+        <tr><td><b>必须</b></td><td>裸金属节点,计算网卡直通给主机</td><td>虚拟化层不暴露 PF,<code>sriov_totalvfs</code> 读不到或恒为 0</td><td>STEP 0.1</td></tr>
+        <tr><td><b>必须</b></td><td>网卡在 operator 的受支持列表内</td><td>列表外设备不被保证能配置,可能装完看起来正常但 VF 起不来</td><td>STEP 0.1</td></tr>
+        <tr><td><b>必须</b></td><td>BIOS 开启 SR-IOV、<code>VT-d</code>(AMD 平台为 <code>AMD-Vi</code>)、<code>Above 4G Decoding</code></td><td>写 <code>sriov_numvfs</code> 返回参数错误,且无法在运行时补救</td><td>STEP 0.1 / STEP 1.1</td></tr>
+        <tr><td><b>必须</b></td><td>Kubernetes 1.30 及以上</td><td>operator 的 RDMA 路径不保证可用,建议先在测试集群验证</td><td>STEP 0.3</td></tr>
+        <tr><td><b>必须</b></td><td>cluster-admin,能登录节点,能改交换机,有可中断的维护窗口</td><td>STEP 1 与 STEP 2 无法执行;RDMA 模式变更会重启节点,没有窗口就只能中断训练</td><td>—</td></tr>
+        <tr><td>建议</td><td>全集群网卡固件与驱动同版本</td><td>能跑通,但会有一部分节点掉速,且这种掉速最难定位</td><td>STEP 0.2</td></tr>
+        <tr><td>建议</td><td>GPU 与计算网卡在同一个 NUMA node 下</td><td>带宽数字正常,延迟偏高,训练吞吐达不到预期</td><td><code>nvidia-smi topo -m</code></td></tr>
+        <tr><td>按场景</td><td>IB 网络需要 Subnet Manager 在跑</td><td>端口停在 Down,<code>ibstat</code> 的 State 不是 Active</td><td>STEP 0.2</td></tr>
+      </tbody>
+    </table>
+    <div class="callout warn">
+      <p class="t">「必须」不是优化项</p>
+      <p>这五条的失败方式不一样,但共同点是:装完再回头改都要重启节点,而且集群规模越大越难安排。BIOS 与内核参数一次性在同一个维护窗口内改完,不要边装边补。</p>
+    </div>
+
+    <h3>动手前先定下来的五个值</h3>
+    <p>下面这些会直接写进 YAML,中途改要重建策略并再次重启节点,先定好再开工。</p>
+    <table class="tbl">
+      <thead><tr><th>值</th><th>用在哪</th><th>怎么定</th></tr></thead>
+      <tbody>
+        <tr><td>rail 数</td><td>节点策略与网络定义的份数</td><td>按每张 GPU 一条并行链路规划,常见 1、4、8;rail 越多,单卡承受的流量越小</td></tr>
+        <tr><td><code>numVfs</code></td><td>节点策略</td><td>不小于「整卡 Pod 数 × rail 数」;一个 VF 只能被一个容器占用,不能共享</td></tr>
+        <tr><td><code>resourceName</code></td><td>节点策略、网络定义、Pod <code>limits</code></td><td>三处必须逐字一致,建议 <code>rdma_rail0</code> 这种带序号的写法</td></tr>
+        <tr><td>Pod 网段</td><td>网络定义的 IPAM</td><td>独立于集群 Pod 与 Service 网段,也不要与 fabric 管理网重叠</td></tr>
+        <tr><td>VLAN 与 GID index</td><td>网络定义与 NCCL 变量</td><td>向网络侧确认;MTU、PFC、ECN 和它属于同一份规划</td></tr>
+      </tbody>
+    </table>
+
+    <h3>几个反复出现的词</h3>
+    <p>后面不重复解释,先花半分钟对齐。</p>
+    <table class="tbl">
+      <thead><tr><th>词</th><th>一句话</th></tr></thead>
+      <tbody>
+        <tr><td>PF / VF</td><td>一块物理网卡是 PF,可以切出多份虚拟功能 VF;每个 VF 在系统里是一张独立网卡,Pod 拿到的就是 VF。</td></tr>
+        <tr><td><code>netdevice</code> / <code>vfio-pci</code></td><td>VF 交出去时的形态。<code>netdevice</code> 保留内核网络栈,容器场景用这个;<code>vfio-pci</code> 是整块设备直通给虚拟机。</td></tr>
+        <tr><td>扩展资源</td><td>节点上以 <code>&lt;prefix&gt;/&lt;resourceName&gt;</code> 形式出现的可分配名额。只能按整数申请、不能超卖,一个设备不能同时给两个容器。</td></tr>
+        <tr><td>Multus / NetworkAttachmentDefinition</td><td>Multus 让 Pod 在默认网络之外再挂网卡;每张附加网卡由一份 NetworkAttachmentDefinition 描述。</td></tr>
+        <tr><td>whereabouts</td><td>IPAM 插件,给附加网卡分配 IP 并记录分配结果,避免跨节点分到同一个地址。</td></tr>
+        <tr><td>rail</td><td>一个对等的网络平面:同一 rail 上各节点的同号网卡互联,训练时每张 GPU 走自己那条。</td></tr>
+        <tr><td>PFC / ECN</td><td>RoCE 的无损手段。PFC 在拥塞时逐跳暂停而不是丢包,ECN 在队满前打标记让发送端降速;两者都配在网卡与交换机两侧。</td></tr>
+        <tr><td>GID index</td><td>RoCE 端点地址在 GID 表里的位置。<code>show_gids</code> 里看到的 v2 行号,就是后面 <code>NCCL_IB_GID_INDEX</code> 要填的值。</td></tr>
+      </tbody>
+    </table>
   </div>
 </section>
 
@@ -191,7 +245,8 @@ mlxfwmanager --query | head -20
 ofed_info -s</code></pre>
     <h3>0.3 集群侧</h3>
 <pre><code># 版本门槛:RDMA 指南要求 Kubernetes 1.30+
-kubectl version --short
+# 注意 --short 在 1.28 起已移除,直接看输出的 Server Version
+kubectl version
 
 # Multus 是否已部署
 kubectl -n kube-system get ds | grep -i multus
@@ -264,6 +319,7 @@ ip link set dev ens1f0np0 mtu 9000</code></pre>
 mlnx_qos -i ens1f0np0 --pfc 0,0,0,1,0,0,0,0
 
 # 确认 GID 表:RoCEv2 的 IPv4 GID 通常在 index 3
+# 记下 v2 那一行的行号,后面 NCCL_IB_GID_INDEX 要填同一个值
 show_gids
 
 # 端到端 MTU 必须一致,任一段不一致就会分片
@@ -306,6 +362,7 @@ kubectl -n kube-system get ds kube-multus-ds
 kubectl -n sriov-network-operator get pods
 # 期望:operator、config-daemon(每节点一个)、network-resources-injector、operator-webhook</code></pre>
     <p>Helm chart 默认不启用 webhook,需要的话按 chart 文档加 <code>operator.admissionControllers.enabled=true</code> 并配证书。webhook 的作用是提前拒掉写错的对象,建议开。</p>
+    <p>生产环境请固定版本(<code>--version</code>),不要用 latest:operator 与 NFD、Multus 的版本组合是经过验证的,滚动升级会把这层关系打乱。</p>
   </div>
 </section>
 
@@ -431,6 +488,16 @@ ib_write_bw -d mlx5_2 -F --report_gbits -q 4 -s 8388608
 ib_write_bw -d mlx5_2 -F --report_gbits -q 4 -s 8388608 10.20.0.11
 
 # 判据:达到链路速率的 85% 以上;明显偏低先查 MTU 与 PFC</code></pre>
+    <p>按 85% 折算成具体数字,方便现场直接对照:</p>
+    <table class="tbl">
+      <thead><tr><th>链路速率</th><th>85% 下限(Gb/s)</th><th>低于这个数先查</th></tr></thead>
+      <tbody>
+        <tr><td>100 Gb/s</td><td>约 85</td><td>MTU 与 GID index</td></tr>
+        <tr><td>200 Gb/s</td><td>约 170</td><td>PFC 是否只开了单向</td></tr>
+        <tr><td>400 Gb/s</td><td>约 340</td><td>PCIe 代数与 NUMA 位置</td></tr>
+      </tbody>
+    </table>
+    <p>这个 85% 是工程惯例里的经验线,不是文档给出的指标;拿链路速率的 85% 当基线即可,不必纠结到个位数。</p>
     <h3>6.3 第三层:集合通信</h3>
 <pre><code>mpirun -np 16 \
   -x NCCL_IB_HCA=mlx5_2 \
@@ -506,11 +573,12 @@ ib_write_bw -d mlx5_2 -F --report_gbits -q 4 -s 8388608 10.20.0.11
   <div class="wrap">
     <p class="label">回滚</p>
     <h2>回滚:先删负载,再删策略</h2>
-<pre><code># 1. 删掉使用该网络的 Pod 与网络定义
-kubectl -n ai-training delete pod,netauthdefinition rdma-rail0 --ignore-not-found
+<pre><code># 1. 删掉使用该网络的 Pod,再删网络定义
+kubectl -n ai-training delete pod -l app=nccl-test --ignore-not-found
+kubectl -n ai-training delete network-attachment-definition rdma-rail0 --ignore-not-found
 
 # 2. 删策略,config daemon 会清掉 VF
-kubectl -n sriov-network-operator delete srivoNetworkNodePolicy rdma-rail0
+kubectl -n sriov-network-operator delete sriovnetworknodepolicy rdma-rail0
 
 # 3. 需要退回未装状态时再卸 operator
 helm uninstall -n sriov-network-operator sriov-network-operator</code></pre>
@@ -535,7 +603,7 @@ helm uninstall -n sriov-network-operator sriov-network-operator</code></pre>
         <li>k8s-rdma-shared-dev-plugin README:支撑共享设备插件形态与 rdmaHcaMax。<a href="https://raw.githubusercontent.com/Mellanox/k8s-rdma-shared-dev-plugin/master/README.md">原文</a></li>
         <li>NCCL Environment Variables:支撑两个接口变量的用途。<a href="https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/env.html">原文</a></li>
         <li>NVIDIA GPUDirect RDMA:支撑 nvidia-peermem 的作用。<a href="https://docs.nvidia.com/cuda/gpudirect-rdma/index.html">原文</a></li>
-        <li>文档未覆盖、按工程惯例写的部分:BIOS 三项与内核参数、NetworkManager 配置、fabric 的 MTU 与 PFC 值、验收阈值(链路速率 85%)、回滚命令序列。执行前按现场硬件与交换机核实。</li>
+        <li>文档未覆盖、按工程惯例写的部分:前置条件的分级与「必须」判定、BIOS 三项与内核参数、NetworkManager 配置、fabric 的 MTU 与 PFC 值、验收阈值(链路速率 85%)、回滚命令序列。执行前按现场硬件与交换机核实。</li>
       </ul>
     </footer>
   </div>
