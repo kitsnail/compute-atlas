@@ -1,17 +1,17 @@
 <!--atlas
-title = "Pod 网络选封装还是路由:看集群外要不要直连 Pod IP"
+title = "Pod 网络选封装还是路由:外部可达、底层可改、MTU 有余,三问定方案"
 status = "draft"
-summary = "底层网络不认识 Pod IP,只有两条路:把它藏进外层包(封装),或让网络学会它(路由)。三个问题决定选哪条。"
+summary = "底层网络通常不认识 Pod IP,有两条路:把它藏进外层包(封装),或让网络学会它(路由)。三个问题决定选哪条。"
 -->
 <div class="topbar"><div class="wrap"><a class="backlink" href="index">返回入口</a></div></div>
 
 <section class="hero">
   <div class="wrap">
     <p class="kicker">网络</p>
-    <h1>Pod 网络选封装还是路由:看集群外要不要直连 Pod IP</h1>
+    <h1>Pod 网络选封装还是路由:外部可达、底层可改、MTU 有余,三问定方案</h1>
     <p class="sub">读完你能回答三个问题,并据此选出方案:集群外有没有东西要直连 Pod IP,底层网络能不能改,物理 MTU 能不能让出封装头的空间。</p>
     <div class="verdict">
-      <p><span class="tag">一句话</span>底层网络不知道 Pod IP 在哪个节点上。封装把 Pod IP 藏起来,只要求底层节点互通;路由让网络认识 Pod IP,换来性能与外部可达,代价是有人要维护路由。</p>
+      <p><span class="tag">一句话</span>底层网络通常不知道 Pod IP 在哪个节点上。封装把 Pod IP 藏起来,把对底层的要求压到最低;路由让网络认识 Pod IP,换来性能与外部可达,代价是有人要维护路由。</p>
     </div>
   </div>
 </section>
@@ -19,9 +19,9 @@ summary = "底层网络不认识 Pod IP,只有两条路:把它藏进外层包(�
 <section class="sec">
   <div class="wrap">
     <p class="label">问题</p>
-    <h2>底层网络只认识节点 IP,不知道 Pod IP 在哪个节点上</h2>
-    <p class="lead">Pod 之间的包头里写的是 Pod IP,而交换机与路由器的转发表里没有它。</p>
-    <p>节点内部好办:本机知道哪些 Pod 挂在自己身上,包直接交给对应的虚拟网卡。问题出在跨节点:目的 Pod 在另一台机器上,节点得把这个包交给知道它的人。网络要认识 Pod IP,只能靠三类手段:静态路由、BGP 之类的路由分发,或二层地址学习。</p>
+    <h2>底层网络通常只认识节点 IP,不知道 Pod IP 在哪个节点上</h2>
+    <p class="lead">Pod 之间的包头里写的是 Pod IP,而交换机与路由器的转发表里通常没有它。</p>
+    <p>节点内部好办:本机知道哪些 Pod 挂在自己身上,包直接交给对应的虚拟网卡。问题出在跨节点:目的 Pod 在另一台机器上,节点得把这个包交给知道它的人。网络要认识 Pod IP,常见有三类手段:静态路由、BGP 之类的路由分发,或二层地址学习。</p>
     <p>但并非所有网络都能做到。Calico 的文档举了几种常见缺口:公有云里你不拥有硬件、AWS 跨 VPC 子网、以及无法与 underlay 做 BGP 对等的环境(Calico 3.33,单一来源)。集群跑在这类网络上时,Pod IP 就没人转。</p>
     <p>这个缺口只有两种补法,下一节先给出全貌。</p>
   </div>
@@ -30,10 +30,10 @@ summary = "底层网络不认识 Pod IP,只有两条路:把它藏进外层包(�
 <section class="sec">
   <div class="wrap">
     <p class="label">两条路</p>
-    <h2>补缺口只有两种办法:让网络看不到 Pod IP,或让网络认识 Pod IP</h2>
-    <p class="lead">前者叫封装(overlay),后者叫路由(underlay,原生路由)。</p>
-    <p>封装的做法是在 Pod 的包外面再包一层,Cilium 在节点之间建 VXLAN 或 Geneve 隧道;Calico 的描述更直接:之所以支持封装,就是为了在底层网络不认识 workload IP 时也能让工作负载互通。原生路由相反,包原样交给网络,Cilium 称它"利用网络自带的路由能力,而不是做封装"。</p>
-    <p>选哪条,先看底层网络能不能被改:能配路由或做 BGP 对等,就可以走原生路由;不能,封装是不依赖底层的办法。Calico 也把整体封装当作快速起步方式,可以省去在底层配置 BGP 对等或路由信息(Calico 3.33,单一来源)。</p>
+    <h2>补缺口的两条路:让网络看不到 Pod IP,或让网络认识 Pod IP</h2>
+    <p class="lead">前者叫封装(overlay);后者叫原生路由,让底层网络(underlay)直接路由 Pod IP。</p>
+    <p>封装的做法是在 Pod 的包外面再包一层,Cilium 在节点之间建 VXLAN 或 Geneve 隧道;Calico 的描述更直接:之所以支持封装,就是为了在底层网络不认识 workload IP 时也能让工作负载互通。原生路由相反,包原样交给网络,由网络自己按 Pod IP 转发。</p>
+    <p>选哪条要综合三件事,怎么选一节汇总;这里先记住一条:底层能不能被你改,决定原生路由可不可行。能配路由或做 BGP 对等,就可以走原生路由;不能,封装是不依赖底层的办法。Calico 也把整体封装当作快速起步方式,可以省去在底层配置 BGP 对等或路由信息(Calico 3.33,单一来源)。</p>
     <p>先看封装,它是 Cilium 的默认,也是对底层要求最低的一条。</p>
   </div>
 </section>
@@ -74,7 +74,7 @@ summary = "底层网络不认识 Pod IP,只有两条路:把它藏进外层包(�
       </div>
       <figcaption>封装不改变 Pod 的收发地址,只是让底层网络只看到节点地址。</figcaption>
     </figure>
-    <p>对底层的要求因此只剩一条:节点之间能互相到达。Cilium 的原话是,如果 Cilium 节点已经能互相到达,那么全部路由要求就已满足;连接节点的网络不需要被告知 PodCIDR,底层拓扑也与封装无关。省下的这部分工作去哪了,对照下一节的路由才看得清:路由正是把这份工作留给了你。</p>
+    <p>在可达性上,封装对底层的要求因此很窄:节点之间能互相到达即可。Cilium 的原话是,如果 Cilium 节点已经能互相到达,那么全部路由要求就已满足;连接节点的网络不需要被告知 PodCIDR,底层拓扑也与封装无关。省下的这部分工作去哪了,对照下一节的路由才看得清:路由正是把这份工作留给了你。</p>
   </div>
 </section>
 
@@ -87,16 +87,16 @@ summary = "底层网络不认识 Pod IP,只有两条路:把它藏进外层包(�
     <p>第一条:网络里有一台认识所有 Pod 的路由器,节点只配一条指向它的默认路由。公有云厂商的网络集成走这条,Cilium 的 AWS ENI、Google Cloud 等模式都属于这一类。</p>
     <p>第二条:每个节点自己知道其他节点的 Pod 路由,写进内核路由表。所有节点在同一二层网段时,打开 <code>auto-direct-node-routes</code> 就够;不在同一网段,就得运行 BGP daemon 之类的组件来分发路由。</p>
     <p>Calico 的做法可以对照:它把节点到其他节点 Pod 的路由叫 cluster routes;默认情况下 VXLAN 池由 Felix 直接编程 cluster routes,IP-in-IP 池与不封装的池由 BGP 分发(Calico 3.33,单一来源)。</p>
-    <p>两条路都落在同一件事上:得有人配路由,或有人维护路由协议。反过来,如果底层不允许你改路由——比如跨 VPC 子网——这条就断了,只能回到封装。路由的代价是运维工作,封装的代价是下一节要列的四项。</p>
+    <p>两条路都落在同一件事上:得有人配路由,或有人维护路由协议。反过来,如果底层不允许你改路由——比如跨 VPC 子网——这条就断了,就回到封装。路由的代价是运维工作,封装的代价是下一节要列的四项。</p>
   </div>
 </section>
 
 <section class="sec">
   <div class="wrap">
     <p class="label">封装的代价</p>
-    <h2>封装并非零成本:MTU 变小、UDP 端口要放行、外部不能直连 Pod IP、组播要求封装</h2>
-    <p class="lead">前三项落在物理网络上,最后一项约束功能选择。</p>
-    <p><strong>一是 MTU 变小。</strong>Cilium 的 VXLAN 每个包增加 50 字节头,Pod 可用的有效 MTU 低于原生路由,单连接最高吞吐随之下降;开 jumbo frames 能摊薄这部分开销。Calico 的 MTU 表给出了同样的账:网络 MTU 为 1500 时,原生路由下 Pod 仍用 1500,IP-in-IP(IPv4)降到 1480,VXLAN(IPv4)降到 1450,VXLAN(IPv6)降到 1430。差额就是各封装头的大小:IP-in-IP 20 字节,IPv4 VXLAN 50 字节,IPv6 VXLAN 70 字节。</p>
+    <h2>封装并非零成本:MTU 变小、端口要放行;外部可达性与组播是另外两项约束</h2>
+    <p class="lead">前两项落在物理网络上,后两项分别是可达性与功能约束。</p>
+    <p><strong>一是 MTU 变小。</strong>Cilium 的 VXLAN 每个包增加 50 字节头,Pod 可用的有效 MTU 低于原生路由,单连接最高吞吐随之下降。Calico 的 MTU 表给出了同样的账:网络 MTU 为 1500 时,原生路由下 Pod 仍用 1500,IP-in-IP(IPv4)降到 1480,VXLAN(IPv4)降到 1450,VXLAN(IPv6)降到 1430。差额就是各封装头的大小:IP-in-IP 20 字节,IPv4 VXLAN 50 字节,IPv6 VXLAN 70 字节。</p>
     <table class="tbl">
       <thead><tr><th>网络 MTU</th><th>原生路由</th><th>IP-in-IP(IPv4)</th><th>VXLAN(IPv4)</th><th>VXLAN(IPv6)</th></tr></thead>
       <tbody>
@@ -104,11 +104,11 @@ summary = "底层网络不认识 Pod IP,只有两条路:把它藏进外层包(�
       </tbody>
     </table>
     <p><strong>二是端口要放行。</strong>封装不是"什么都不用配":底层网络与防火墙必须放行封装包,VXLAN 默认 8472/UDP,Geneve 默认 6081/UDP(Cilium 1.20.5,单一来源)。</p>
-    <p><strong>三是外部不能直连 Pod IP。</strong>这一条是从机制推出来的,不是文档直接给出的结论。</p>
+    <p><strong>三是外部默认不能直连 Pod IP。</strong>这一条是从机制推出来的,不是文档直接给出的结论。</p>
     <div class="callout inference">
-      <p>推论:封装下,集群外的设备默认无法直接路由到 Pod IP,集群外要访问 Pod 必须经过 Service、Ingress 或 hostNetwork。</p>
+      <p>推论:封装下,集群外的设备默认无法直接路由到 Pod IP,集群外要访问 Pod 通常得经过 Service 或 Ingress。</p>
       <p>前提:未取证的假设(底层网络只认识节点 IP;集群外设备与节点走同一张底层网络)。</p>
-      <p>失效条件:底层另有到 PodCIDR 的路由,或该工作负载本身就用了 hostNetwork。</p>
+      <p>失效条件:底层另有到 PodCIDR 的路由,或该工作负载用 hostNetwork 把自己暴露在节点上。</p>
     </div>
     <p><strong>四是组播要求封装。</strong>Cilium 的组播能力要求集群配置为 vxlan 模式,该功能在文档里标为 Beta(Cilium 1.20.5,单一来源)。</p>
     <p>四项代价里,MTU 和端口是只要用封装就要付的固定成本,外部可达性则取决于你的部署形态。两边都有代价,选择就变成看你的环境能承担哪一边。</p>
@@ -121,19 +121,20 @@ summary = "底层网络不认识 Pod IP,只有两条路:把它藏进外层包(�
     <h2>先问三个问题:外部要不要直连、底层能不能改、MTU 够不够</h2>
     <p class="lead">三个问题的答案直接给出倾向;介于两者之间的场景有折中方案。</p>
     <p>问一:集群外有没有东西要直连 Pod IP?有,倾向原生路由——封装下 Pod IP 默认不对集群外可见。没有,封装就够。</p>
-    <p>问二:底层网络能不能改?能配路由或与 underlay 做 BGP 对等,原生路由可行;不能(公有云、跨 VPC 子网),选封装。</p>
-    <p>问三:物理 MTU 能不能让出封装头的空间?常规 1500 的网络让出 50 字节后是 1450,通常可以;如果链路上已有接近 1500 的隧道,再套一层会把可用 MTU 压得更低。三个问题的答案组合起来,落到下表。</p>
+    <p>问二:底层网络能不能改?能配路由或与 underlay 做 BGP 对等,原生路由可行;不能改路由,又用不上云厂商把 Pod IP 直接放进 VPC 的集成(如 AWS ENI、Google Cloud),就选封装。</p>
+    <p>问三:物理 MTU 能不能让出封装头的空间?物理 MTU 就是上限,封装头的空间要从这里让出来;常规 1500 的网络让出 50 字节后是 1450。三个问题的答案组合起来,落到下表。</p>
     <table class="tbl">
       <thead><tr><th>场景</th><th>倾向</th><th>原因</th></tr></thead>
       <tbody>
         <tr><td>只有集群内通信,底层只要 IP/UDP 可达</td><td>封装</td><td>对底层要求最低,代价是 MTU 与放行端口</td></tr>
         <tr><td>集群外要直接访问 Pod IP</td><td>原生路由</td><td>封装下 Pod IP 默认不对集群外可见</td></tr>
         <tr><td>性能与网络简洁优先,且有人能配路由或 BGP</td><td>原生路由</td><td>Calico 一般推荐不加封装</td></tr>
-        <tr><td>流量大多在同一子网内</td><td>cross-subnet</td><td>子网内不封装,跨子网才付 MTU 开销</td></tr>
+        <tr><td>流量大多在同一子网内</td><td>封装(cross-subnet)</td><td>子网内不封装,跨子网才付 MTU 开销</td></tr>
+        <tr><td>物理 MTU 已被现有隧道占去大半</td><td>原生路由,或先调整链路 MTU</td><td>封装头会进一步压缩可用 MTU</td></tr>
         <tr><td>要用 Cilium 组播</td><td>封装(vxlan)</td><td>组播要求 vxlan 模式</td></tr>
       </tbody>
     </table>
-    <p>折中就摆在中间行:只在跨子网时封装。Calico 明确推荐 cross-subnet 模式,IP-in-IP 或 VXLAN 都能配,同一子网内不封装,跨子网才付封装开销(Calico 3.33,单一来源)。</p>
+    <p>折中就摆在表里:只在跨子网时封装。Calico 明确推荐 cross-subnet 模式,IP-in-IP 或 VXLAN 都能配,同一子网内不封装,跨子网才付封装开销(Calico 3.33,单一来源)。</p>
     <p>这张表是从前面机制推出来的作者综合,不是官方准则——Calico 并没有给出正式的选型标准。可信范围见下一节。</p>
   </div>
 </section>
@@ -142,11 +143,11 @@ summary = "底层网络不认识 Pod IP,只有两条路:把它藏进外层包(�
   <div class="wrap">
     <p class="label">口径</p>
     <h2>结论依据的是 Cilium 与 Calico 的文档,取舍表是综合,几处边界没覆盖</h2>
-    <p>机制与数字来自两家官方文档,版本是 Cilium 1.20.5 与 Calico 3.33;本页论断都是单一来源,文中已逐处标注"单一来源"。以下几点边界需要知道:</p>
+    <p>机制与数字来自两家官方文档,版本是 Cilium 1.20.5 与 Calico 3.33;本页论断都是单一来源,页脚与证据文件已标注。以下几点边界需要知道:</p>
     <ul>
       <li>取舍表的倾向是作者综合,Calico 没有给出正式的选型标准。</li>
       <li>Cilium 只给出 VXLAN 每包 50 字节这一项开销,没有按它的实现给 IPv6 数字;表里的 IPv6 值来自 Calico,两家实现是否一致未核对。</li>
-      <li>Cilium 文档没有说明自己如何与机架交换机做 BGP 对等,只有一份已弃用的 kube-router 指南。</li>
+      <li>Cilium 与机架交换机做 BGP 对等的做法,不在本页范围内。</li>
       <li>SR-IOV、Multus 等与 Pod 网络形态相关的话题不在本页范围内。</li>
     </ul>
     <footer>
